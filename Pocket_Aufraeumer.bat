@@ -378,7 +378,6 @@ function Get-LauncherStats([string]$root, $c, $pinfo) {
                 if ($fnm -match '\.(sav|cfg|srm|nv|eeprom|mcr|sta|ovr|pal|png|bmp|jpg|txt|cht)$') { continue }
                 $names += $fnm
             }
-            if ($names.Count -eq 0) { continue }
             $launch++
             $allThere = $true
             foreach ($fn in $names) {
