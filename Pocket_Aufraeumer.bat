@@ -115,7 +115,7 @@ T 'readAssets' 'Prüfe Assets-Ordner ... {0} von {1}  ({2})' 'Checking Assets fo
 T 'loadImg' 'Lade Bilder ... {0} von {1}' 'Loading images ... {0} of {1}' 'Cargando imágenes ... {0} de {1}'
 T 'scanCount' '{0} Cores auf der Karte.' '{0} cores on the card.' '{0} cores en la tarjeta.'
 T 'scanStats' 'Ohne Spieledateien: {0}   Nur .bin: {1}   Ohne Assets-Ordner: {2}   Ohne Plattform: {3}   Mit Spieledateien: {4}   Startdateien ohne ROMs: {5}' 'Without game files: {0}   Only .bin: {1}   No Assets folder: {2}   No platform: {3}   With game files: {4}   Launchers without ROMs: {5}' 'Sin archivos de juego: {0}   Solo .bin: {1}   Sin carpeta Assets: {2}   Sin plataforma: {3}   Con archivos de juego: {4}   Arranque sin ROMs: {5}'
-T 'scanTip' 'Vorbelegt ist nur die Gruppe "Keine Spieledateien". Gruppe "Startdateien ohne ROMs" bitte einzeln pruefen (nicht vorgewaehlt). Dann "Vorschau der Aktion" und unten "AUSFUEHREN".' 'Only the group "No game files" is pre-selected. Please review the group "Launchers without ROMs" one by one (not pre-selected). Then "Preview" and finally "EXECUTE" below.' 'Solo el grupo "Sin archivos de juego" viene preseleccionado. Revisa uno por uno el grupo "Arranque sin ROMs" (no preseleccionado). Luego la vista previa y abajo EJECUTAR.'
+T 'scanTip' 'Es ist nichts vorausgewählt. Hake die Cores an, die entfernt werden sollen (oder "Empfehlung setzen"), dann "Vorschau der Aktion" und unten "AUSFÜHREN". Gruppe "Startdateien ohne ROMs" bitte einzeln prüfen.' 'Nothing is pre-selected. Tick the cores to remove (or "Apply recommendation"), then "Preview" and finally "EXECUTE" below. Please review the group "Launchers without ROMs" one by one.' 'No hay nada preseleccionado. Marca los cores a quitar (o "Aplicar recomendacion"), luego la vista previa y abajo EJECUTAR. Revisa uno por uno el grupo "Arranque sin ROMs".'
 T 'scanDone' 'Prüfung fertig.' 'Check finished.' 'Revisión terminada.'
 T 'nothingMarked' 'Es ist nichts zum Entfernen markiert.' 'Nothing is marked for removal.' 'No hay nada marcado para quitar.'
 T 'previewTitle' 'Vorschau' 'Preview' 'Vista previa'
@@ -153,10 +153,10 @@ T 'updMiss' '  pupdate hat für {0} Cores noch keinen Eintrag. Sie lassen sich e
 # Rueckgaengig
 T 'runLine' '{0}   |   {1} Cores   |   {2} MB' '{0}   |   {1} cores   |   {2} MB' '{0}   |   {1} cores   |   {2} MB'
 T 'runNone' '(Kein Durchlauf in _to_delete vorhanden)' '(No run in _to_delete)' '(No hay ninguna ejecución en _to_delete)'
-T 'cbReset' 'Beim Zurückholen im Pocket Updater "überspringen" wieder aufheben' 'Remove the "skip" in the Pocket Updater when restoring' 'Al restaurar, quitar el "skip" en el Pocket Updater'
+T 'cbReset' 'Beim Zurückholen auch die pupdate-Sperre (skip) wieder aufheben' 'When restoring, also remove the pupdate lock (skip)' 'Al restaurar, quitar tambien el bloqueo de pupdate (skip)'
 T 'btnRestore' 'Ausgewählten Durchlauf zurückholen' 'Restore selected run' 'Restaurar la ejecución seleccionada'
 T 'btnOpen' 'Ordner im Explorer öffnen' 'Open folder in Explorer' 'Abrir carpeta en el Explorador'
-T 'btnLock' 'pupdate-Sperre für alle Cores in _to_delete erneuern' 'Refresh pupdate lock for all cores in _to_delete' 'Renovar bloqueo de pupdate para todos los cores de _to_delete'
+T 'btnLock' 'Sperre jetzt für alle Cores in _to_delete setzen' 'Set the lock now for all cores in _to_delete' 'Bloquear ahora todos los cores de _to_delete'
 T 'btnDel' 'Ausgewählten Durchlauf ENDGÜLTIG löschen' 'Delete selected run PERMANENTLY' 'Borrar DEFINITIVAMENTE la ejecución seleccionada'
 T 'delWarn' 'Erst löschen, wenn du den Pocket getestet hast. Danach gibt es kein Zurück mehr.' 'Delete only after you have tested the Pocket. There is no way back afterwards.' 'Borra solo después de probar el Pocket. Después ya no hay vuelta atrás.'
 T 'pickRun' 'Bitte zuerst einen Durchlauf in der Liste auswählen.' 'Please select a run in the list first.' 'Primero selecciona una ejecución de la lista.'
@@ -243,9 +243,9 @@ T 'hLaunch' '{0} Startdateien (JSON), aber keine davon hat ihre ROMs: die Spiele
 T 'hLaunchPart' '{0} von {1} Startdateien haben ihre ROMs' '{0} of {1} launcher files have their ROMs' '{0} de {1} archivos de arranque tienen sus ROMs'
 T 'infoCommon' '  Info: Assets\{0}\common bleibt ({1} Dateien), nur die Startdateien des Cores werden verschoben' '  Info: Assets\{0}\common stays ({1} files), only the launcher files of the core are moved' '  Info: Assets\{0}\common se queda ({1} archivos), solo se mueven los archivos de arranque del core'
 T 'btnExec' 'AUSFÜHREN - alle Änderungen umsetzen' 'EXECUTE - apply all changes' 'EJECUTAR - aplicar todos los cambios'
-T 'execHint' 'Ein Klick auf AUSFÜHREN setzt ALLE Änderungen aus ALLEN Reitern um: markierte Cores werden nach _to_delete verschoben, dazu kommen Saves-Backup und pupdate-Sperre, wenn sie angehakt sind. Vorher siehst du eine Zusammenfassung und bestätigst. Nichts wird endgültig gelöscht.' 'One click on EXECUTE applies ALL changes from ALL tabs: marked cores are moved to _to_delete, plus the saves backup and the pupdate lock if ticked. You see a summary first and confirm. Nothing is deleted permanently.' 'Un clic en EJECUTAR aplica TODOS los cambios de TODAS las pestañas: los cores marcados se mueven a _to_delete, más la copia de partidas y el bloqueo de pupdate si están marcados. Antes ves un resumen y confirmas. No se borra nada definitivamente.'
-T 'cbBackupRun' 'Beim Ausführen zuerst ein Backup der markierten Ordner erstellen (ZIP)' 'When executing, first create a backup of the selected folders (ZIP)' 'Al ejecutar, crear antes una copia de las carpetas marcadas (ZIP)'
-T 'cbLockRun' 'Beim Ausführen die pupdate-Sperre für alle Cores in _to_delete erneuern' 'When executing, refresh the pupdate lock for all cores in _to_delete' 'Al ejecutar, renovar el bloqueo de pupdate de todos los cores de _to_delete'
+T 'execHint' 'Ein Klick auf AUSFÜHREN setzt ALLE Änderungen aus ALLEN Reitern um (markierte Cores nach _to_delete verschieben, pupdate-Sperren, Plattform-Änderungen, Saves-Backup). Es sind keine Haken vorgesetzt: ohne eigene Auswahl passiert nichts. Vorher siehst du eine Zusammenfassung und bestätigst. Nichts wird endgültig gelöscht.' 'One click on EXECUTE applies ALL changes from ALL tabs (move marked cores to _to_delete, pupdate locks, platform changes, saves backup). Nothing is ticked by default: without your own selection nothing happens. You see a summary and confirm first. Nothing is deleted permanently.' 'Un clic en EJECUTAR aplica TODOS los cambios de TODAS las pestanas (mover cores marcados a _to_delete, bloqueos de pupdate, cambios de plataforma, copia de saves). No hay nada marcado por defecto: sin tu seleccion no pasa nada. Antes ves un resumen y confirmas. No se borra nada definitivamente.'
+T 'cbBackupRun' 'Beim Ausführen vorher die markierten Saves/Save States als ZIP auf meinem Computer sichern' 'When executing, first back up the selected saves/save states as a ZIP on my computer' 'Al ejecutar, antes copiar los saves marcados en un ZIP en mi ordenador'
+T 'cbLockRun' '' '' ''
 T 'exNothing' 'Es gibt nichts auszuführen: kein Core zum Entfernen markiert, kein Backup und keine Sperre gewählt.' 'There is nothing to execute: no core marked for removal, no backup and no lock selected.' 'No hay nada que ejecutar: ningún core marcado para quitar, ni copia ni bloqueo seleccionados.'
 T 'exTitle' 'Ausführen' 'Execute' 'Ejecutar'
 T 'exIntro' 'Folgendes wird jetzt ausgeführt:' 'The following will be executed now:' 'Ahora se ejecutará lo siguiente:'
@@ -259,6 +259,16 @@ T 'exDoneStatus' 'Ausführung abgeschlossen.' 'Execution finished.' 'Ejecución 
 T 'pvBackup' 'Backup (Vorschau): {0} Ordner, {1} Dateien, {2} würden gesichert nach {3}' 'Backup (preview): {0} folders, {1} files, {2} would be saved to {3}' 'Copia (vista previa): se guardarían {0} carpetas, {1} archivos, {2} en {3}'
 T 'pvLock' 'pupdate-Sperre (Vorschau): würde für alle Cores in _to_delete erneuert' 'pupdate lock (preview): would be refreshed for all cores in _to_delete' 'Bloqueo de pupdate (vista previa): se renovaría para todos los cores de _to_delete'
 T 'scanLaunch' 'Prüfe Startdateien ... {0} von {1}  ({2})' 'Checking launcher files ... {0} of {1}  ({2})' 'Revisando archivos de arranque ... {0} de {1}  ({2})'
+T 'col7' 'pupdate sperren' 'lock in pupdate' 'bloquear en pupdate'
+T 'col8' 'nur Hauptplattform' 'main platform only' 'solo plataforma principal'
+T 'sDestInfo' 'WICHTIG - Speicherort: Die Saves werden als ZIP-Datei auf deinem COMPUTER gespeichert, NICHT auf der SD-Karte. Ordner: {0} - Dateiname: Pocket_Backup_Datum.zip. Ohne Haken oben wird beim Ausführen KEIN Backup erstellt.' 'IMPORTANT - location: the saves are stored as a ZIP file on your COMPUTER, NOT on the SD card. Folder: {0} - file name: Pocket_Backup_date.zip. Without the tick above NO backup is made when executing.' 'IMPORTANTE - ubicación: los saves se guardan como ZIP en tu ORDENADOR, NO en la tarjeta SD. Carpeta: {0} - archivo: Pocket_Backup_fecha.zip. Sin la marca de arriba NO se hace copia al ejecutar.'
+T 'lockExplain' 'Was passiert hier? Der Pocket Updater (pupdate) holt beim Aktualisieren fehlende Cores wieder auf die Karte. Mit der "Sperre" trägt dieses Tool in pupdate_settings.json bei einem Core skip=true ein, dann überspringt pupdate ihn. Die Sperre wird pro Core auf der ersten Seite gesetzt (Spalte "pupdate sperren"). Der Knopf unten setzt sie nachträglich für alle Cores, die gerade in _to_delete liegen.' 'What happens here? When updating, the Pocket Updater (pupdate) brings missing cores back to the card. With the lock this tool writes skip=true for a core into pupdate_settings.json, so pupdate skips it. The lock is set per core on the first page (column "lock in pupdate"). The button below sets it afterwards for all cores currently in _to_delete.' 'Que pasa aqui? Al actualizar, el Pocket Updater (pupdate) vuelve a poner en la tarjeta los cores que faltan. Con el bloqueo esta herramienta escribe skip=true del core en pupdate_settings.json y pupdate lo omite. El bloqueo se pone por core en la primera pagina (columna "bloquear en pupdate"). El boton de abajo lo pone despues en todos los cores que estan ahora en _to_delete.'
+T 'exLockCores' '- Für {0} Core(s) wird die pupdate-Sperre gesetzt (pupdate überspringt sie).' '- The pupdate lock is set for {0} core(s) (pupdate skips them).' '- Se pone el bloqueo de pupdate en {0} core(s) (pupdate los omite).'
+T 'exPlat' '- Bei {0} Core(s) wird die Plattform-Zuordnung auf die Hauptplattform beschränkt (die alte core.json bleibt als core.json.orig im Core-Ordner).' '- For {0} core(s) the platform assignment is limited to the main platform (the old core.json is kept as core.json.orig in the core folder).' '- En {0} core(s) la plataforma se limita a la principal (la core.json antigua queda como core.json.orig en la carpeta del core).'
+T 'pvLockCores' 'pupdate-Sperre (Vorschau): würde für {0} Core(s) gesetzt' 'pupdate lock (preview): would be set for {0} core(s)' 'Bloqueo de pupdate (vista previa): se pondria en {0} core(s)'
+T 'pvPlat' 'Plattform-Zuordnung (Vorschau): {0} wird von {1} auf {2} beschränkt' 'Platform assignment (preview): {0} would be limited from {1} to {2}' 'Plataforma (vista previa): {0} se limitaria de {1} a {2}'
+T 'platDone' 'Plattform-Zuordnung geändert: {0} von {1} auf {2} (Sicherung: core.json.orig)' 'Platform assignment changed: {0} from {1} to {2} (backup: core.json.orig)' 'Plataforma cambiada: {0} de {1} a {2} (copia: core.json.orig)'
+T 'platSkip' 'Plattform-Zuordnung übersprungen (nicht gefunden oder nur eine Plattform): {0}' 'Platform assignment skipped (not found or only one platform): {0}' 'Plataforma omitida (no encontrada o solo una): {0}'
 
 # ---------------------------------------------------------------- Hilfsfunktionen
 function Write-Log([string]$msg) {
@@ -512,6 +522,26 @@ function Set-UpdaterSkip([string[]]$Names, [bool]$Value, [bool]$Dry, [string]$St
     Write-Log ((L 'updDone') -f $n, $Names.Count, $Value.ToString().ToLower(), $Stamp)
     if ($n -lt $Names.Count) { Write-Log ((L 'updMiss') -f ($Names.Count - $n)) }
     return $n
+}
+
+function Set-CorePlatforms([string[]]$Names, [bool]$Dry) {
+    foreach ($name in $Names) {
+        $cj = Join-Path (Join-Path (Join-Path $global:PA.Root 'Cores') $name) 'core.json'
+        if (-not (Test-Path -LiteralPath $cj)) { Write-Log ((L 'platSkip') -f $name); continue }
+        $txt = [System.IO.File]::ReadAllText($cj)
+        $m = [regex]::Match($txt, '("platform_ids"\s*:\s*)\[(.*?)\]', 'Singleline')
+        if (-not $m.Success) { Write-Log ((L 'platSkip') -f $name); continue }
+        $ids = @([regex]::Matches($m.Groups[2].Value, '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value })
+        if ($ids.Count -lt 2) { Write-Log ((L 'platSkip') -f $name); continue }
+        $first = $ids[0]
+        $rest = ($ids | Select-Object -Skip 1) -join ', '
+        if ($Dry) { Write-Log ((L 'pvPlat') -f $name, ($ids -join ', '), $first); continue }
+        $orig = $cj + '.orig'
+        if (-not (Test-Path -LiteralPath $orig)) { Copy-Item -LiteralPath $cj -Destination $orig }
+        $new = $txt.Substring(0, $m.Index) + $m.Groups[1].Value + '[ "' + $first + '" ]' + $txt.Substring($m.Index + $m.Length)
+        [System.IO.File]::WriteAllText($cj, $new, (New-Object System.Text.UTF8Encoding($false)))
+        Write-Log ((L 'platDone') -f $name, ($ids -join ', '), $first)
+    }
 }
 
 function Invoke-Cleanup([string[]]$Selected, [bool]$Dry, [bool]$DoAssets, [bool]$DoPlat, [bool]$DoData, [bool]$DoSaves, [bool]$DoSkip) {
@@ -1109,12 +1139,14 @@ $lv.Location = New-Object System.Drawing.Point(6, 38)
 $lv.Size = New-Object System.Drawing.Size(1058, 262)
 $lv.ShowItemToolTips = $true
 $lv.Anchor = 'Top,Left,Right,Bottom'
-[void]$lv.Columns.Add('c1', 250)
-[void]$lv.Columns.Add('c2', 280)
-[void]$lv.Columns.Add('c3', 100)
-[void]$lv.Columns.Add('c4', 70)
-[void]$lv.Columns.Add('c5', 90)
-[void]$lv.Columns.Add('c6', 420)
+[void]$lv.Columns.Add('c1', 230)
+[void]$lv.Columns.Add('c2', 200)
+[void]$lv.Columns.Add('c3', 90)
+[void]$lv.Columns.Add('c4', 60)
+[void]$lv.Columns.Add('c5', 80)
+[void]$lv.Columns.Add('c6', 220)
+[void]$lv.Columns.Add('c7', 100)
+[void]$lv.Columns.Add('c8', 110)
 $tab1.Controls.Add($lv)
 
 $pnlCb = New-Flow 6 306 1058 28
@@ -1126,7 +1158,8 @@ foreach ($c in @($cbAssets, $cbPlat, $cbData, $cbSaves)) { $pnlCb.Controls.Add($
 $tab1.Controls.Add($pnlCb)
 
 $pnlSkip = New-Flow 6 332 1058 28
-$cbSkip = New-Cb $true
+$cbSkip = New-Cb $false
+$cbSkip.Visible = $false
 $pnlSkip.Controls.Add($cbSkip)
 $tab1.Controls.Add($pnlSkip)
 
@@ -1206,11 +1239,19 @@ foreach ($c in @($btnBackup, $btnRestoreZip, $cbOver)) { $pnlS2.Controls.Add($c)
 $tab3.Controls.Add($pnlS2)
 
 $cbBackupRun = New-Object System.Windows.Forms.CheckBox
-$cbBackupRun.Checked = $true
+$cbBackupRun.Checked = $false
 $cbBackupRun.AutoSize = $true
 $cbBackupRun.Location = New-Object System.Drawing.Point(10, 408)
 $cbBackupRun.Anchor = 'Bottom,Left'
 $tab3.Controls.Add($cbBackupRun)
+
+$lblDestInfo = New-Object System.Windows.Forms.Label
+$lblDestInfo.Location = New-Object System.Drawing.Point(10, 482)
+$lblDestInfo.Size = New-Object System.Drawing.Size(1050, 48)
+$lblDestInfo.Anchor = 'Bottom,Left'
+$lblDestInfo.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
+$lblDestInfo.ForeColor = [System.Drawing.Color]::FromArgb(255, 0, 70, 140)
+$tab3.Controls.Add($lblDestInfo)
 
 $lblSNote = New-Object System.Windows.Forms.Label
 $lblSNote.Location = New-Object System.Drawing.Point(10, 438)
@@ -1226,7 +1267,7 @@ $lb.Anchor = 'Top,Left,Right'
 $tab2.Controls.Add($lb)
 
 $cbReset = New-Object System.Windows.Forms.CheckBox
-$cbReset.Checked = $true
+$cbReset.Checked = $false
 $cbReset.Location = New-Object System.Drawing.Point(10, 268)
 $cbReset.AutoSize = $true
 $tab2.Controls.Add($cbReset)
@@ -1245,17 +1286,23 @@ $tab2.Controls.Add($btnLock)
 
 $cbLockRun = New-Object System.Windows.Forms.CheckBox
 $cbLockRun.Checked = $false
+$cbLockRun.Visible = $false
 $cbLockRun.AutoSize = $true
 $cbLockRun.Location = New-Object System.Drawing.Point(10, 378)
 $tab2.Controls.Add($cbLockRun)
 
+$lblLockInfo = New-Object System.Windows.Forms.Label
+$lblLockInfo.Location = New-Object System.Drawing.Point(10, 374)
+$lblLockInfo.Size = New-Object System.Drawing.Size(1040, 66)
+$tab2.Controls.Add($lblLockInfo)
+
 $btnDel = New-Btn 28
-$btnDel.Location = New-Object System.Drawing.Point(10, 420)
+$btnDel.Location = New-Object System.Drawing.Point(10, 446)
 $btnDel.ForeColor = [System.Drawing.Color]::DarkRed
 $tab2.Controls.Add($btnDel)
 
 $lblDel = New-Object System.Windows.Forms.Label
-$lblDel.Location = New-Object System.Drawing.Point(10, 454)
+$lblDel.Location = New-Object System.Drawing.Point(10, 480)
 $lblDel.AutoSize = $true
 $tab2.Controls.Add($lblDel)
 
@@ -1325,6 +1372,7 @@ function Apply-Language {
     $cbGroup.Text = L 'group'
     $lv.Columns[0].Text = L 'col1'; $lv.Columns[1].Text = L 'col2'; $lv.Columns[2].Text = L 'col3'
     $lv.Columns[3].Text = L 'col4'; $lv.Columns[4].Text = L 'col5'; $lv.Columns[5].Text = L 'col6'
+    $lv.Columns[6].Text = L 'col7'; $lv.Columns[7].Text = L 'col8'
     $cbAssets.Text = L 'cbAssets'; $cbPlat.Text = L 'cbPlat'; $cbData.Text = L 'cbData'; $cbSaves.Text = L 'cbSaves'; $cbSkip.Text = L 'cbSkip'
     $btnRec.Text = L 'btnRec'; $btnNone.Text = L 'btnNone'; $btnMarkRem.Text = L 'btnRem'; $btnMarkKeep.Text = L 'btnKeepSel'; $btnOnly.Text = L 'btnOnly'
     $btnPreview.Text = L 'btnPrev'; $btnLib.Text = L 'btnLib'
@@ -1336,6 +1384,8 @@ function Apply-Language {
     $lblDest.Text = L 'sDest'; $btnDest.Text = L 'sPick'
     $btnBackup.Text = L 'sBackup'; $btnRestoreZip.Text = L 'sRestore'; $cbOver.Text = L 'sOver'
     $lblSNote.Text = L 'sNote'
+    $lblDestInfo.Text = ((L 'sDestInfo') -f $txtDest.Text)
+    $lblLockInfo.Text = L 'lockExplain'
     $cbReset.Text = L 'cbReset'
     $btnRestore.Text = L 'btnRestore'; $btnOpen.Text = L 'btnOpen'; $btnLock.Text = L 'btnLock'; $btnDel.Text = L 'btnDel'
     $lblDel.Text = L 'delWarn'
@@ -1364,6 +1414,8 @@ function Set-ItemState($it, [bool]$remove) {
     $it.Checked = $remove
     $global:PA.Loading = $prev
     $global:PA.Remove[$it.Tag.Name] = $remove
+    $global:PA.LockSel[$it.Tag.Name] = $remove
+    $it.SubItems[6].Text = Get-Box $remove
     if ($remove) {
         $it.SubItems[4].Text = L 'remove'
         $it.BackColor = [System.Drawing.Color]::FromArgb(255, 226, 222)
@@ -1455,6 +1507,8 @@ function Fill-List {
         [void]$it.SubItems.Add((Format-MB $r.Bytes) + ' MB')
         [void]$it.SubItems.Add((L 'keep'))
         [void]$it.SubItems.Add((Get-Hint $r))
+        [void]$it.SubItems.Add((Get-Box ([bool]$global:PA.LockSel[$r.Name])))
+        if ($r.Own.Count -gt 1) { [void]$it.SubItems.Add((Get-Box ([bool]$global:PA.PlatSel[$r.Name]))) } else { [void]$it.SubItems.Add('-') }
         $it.Tag = $r
         if ($byGroup) { $it.Group = $gr[[string]$r.Primary] } else { $it.Group = $gr[$r.Cat] }
         [void]$lv.Items.Add($it)
@@ -1527,6 +1581,8 @@ function Use-Safe([scriptblock]$Action) {
     finally { $form.Cursor = [System.Windows.Forms.Cursors]::Default; $global:PA.Busy = $false }
 }
 
+$txtDest.Add_TextChanged({ $lblDestInfo.Text = ((L 'sDestInfo') -f $txtDest.Text) })
+
 function Require-Root {
     if (-not $global:PA.Root) {
         Show-Msg (L 'noRoot') (L 'noRootTitle') 'OK' 'Information' | Out-Null
@@ -1537,8 +1593,14 @@ function Require-Root {
 
 function Reset-Marks {
     $global:PA.Remove = @{}
-    foreach ($r in $global:PA.Rows) { $global:PA.Remove[$r.Name] = ($r.Cat -eq 'A') }
+    $global:PA.LockSel = @{}
+    $global:PA.PlatSel = @{}
+    foreach ($r in $global:PA.Rows) { $global:PA.Remove[$r.Name] = $false; $global:PA.LockSel[$r.Name] = $false; $global:PA.PlatSel[$r.Name] = $false }
 }
+
+function Get-Box([bool]$on) { if ($on) { return [string][char]0x2611 } else { return [string][char]0x2610 } }
+function Get-LockNames { return @($global:PA.Rows | Where-Object { $global:PA.LockSel[$_.Name] } | ForEach-Object { $_.Name }) }
+function Get-PlatNames { return @($global:PA.Rows | Where-Object { $global:PA.PlatSel[$_.Name] -and ($_.Own.Count -gt 1) } | ForEach-Object { $_.Name }) }
 
 $lv.Add_ItemChecked({
     if ($global:PA.Loading) { return }
@@ -1546,6 +1608,24 @@ $lv.Add_ItemChecked({
     if ($it -and $it.Tag) { Set-ItemState $it $it.Checked; Update-SelLabel }
 })
 $lvS.Add_ItemChecked({ Update-SaveLabel })
+
+$lv.Add_MouseClick({
+    param($sender, $e)
+    $h = $lv.HitTest($e.X, $e.Y)
+    if ((-not $h.Item) -or (-not $h.SubItem)) { return }
+    $idx = $h.Item.SubItems.IndexOf($h.SubItem)
+    $r = $h.Item.Tag
+    if (-not $r) { return }
+    if ($idx -eq 6) {
+        $v = -not [bool]$global:PA.LockSel[$r.Name]
+        $global:PA.LockSel[$r.Name] = $v
+        $h.Item.SubItems[6].Text = Get-Box $v
+    } elseif (($idx -eq 7) -and ($r.Own.Count -gt 1)) {
+        $v = -not [bool]$global:PA.PlatSel[$r.Name]
+        $global:PA.PlatSel[$r.Name] = $v
+        $h.Item.SubItems[7].Text = Get-Box $v
+    }
+})
 
 $txtSearch.Add_TextChanged({ if (-not $global:PA.Busy) { Fill-List } })
 $cmbFilter.Add_SelectedIndexChanged({
@@ -1596,8 +1676,8 @@ $btnScan.Add_Click({
     }
 })
 
-$btnRec.Add_Click({ Reset-Marks; Fill-List })
-$btnNone.Add_Click({ foreach ($r in $global:PA.Rows) { $global:PA.Remove[$r.Name] = $false }; Fill-List })
+$btnRec.Add_Click({ foreach ($r in $global:PA.Rows) { $on = ($r.Cat -eq 'A'); $global:PA.Remove[$r.Name] = $on; $global:PA.LockSel[$r.Name] = $on }; Fill-List })
+$btnNone.Add_Click({ Reset-Marks; Fill-List })
 $btnMarkRem.Add_Click({ foreach ($it in @($lv.SelectedItems)) { Set-ItemState $it $true }; Update-SelLabel })
 $btnMarkKeep.Add_Click({ foreach ($it in @($lv.SelectedItems)) { Set-ItemState $it $false }; Update-SelLabel })
 $btnOnly.Add_Click({
@@ -1613,9 +1693,13 @@ $btnOnly.Add_Click({
 $btnPreview.Add_Click({
     Use-Safe {
         $names = Get-RemoveNames
-        if ($names.Count -eq 0) { Show-Msg (L 'nothingMarked') (L 'previewTitle') 'OK' 'Information' | Out-Null; return }
+        $lockN = @(Get-LockNames)
+        $platN = @(Get-PlatNames | Where-Object { $names -notcontains $_ })
+        if (($names.Count -eq 0) -and ($lockN.Count -eq 0) -and ($platN.Count -eq 0)) { Show-Msg (L 'nothingMarked') (L 'previewTitle') 'OK' 'Information' | Out-Null; return }
         $txtLog.Clear()
-        [void](Invoke-Cleanup $names $true $cbAssets.Checked $cbPlat.Checked $cbData.Checked $cbSaves.Checked $cbSkip.Checked)
+        if ($names.Count -gt 0) { [void](Invoke-Cleanup $names $true $cbAssets.Checked $cbPlat.Checked $cbData.Checked $cbSaves.Checked $false) }
+        if ($lockN.Count -gt 0) { Write-Log ((L 'pvLockCores') -f $lockN.Count) }
+        if ($platN.Count -gt 0) { Set-CorePlatforms $platN $true }
         if ($cbBackupRun.Checked) {
             $pv = @($lvS.CheckedItems | ForEach-Object { $_.Tag })
             if ($pv.Count -gt 0) {
@@ -1624,7 +1708,6 @@ $btnPreview.Add_Click({
                 Write-Log ((L 'pvBackup') -f $pv.Count, $pf, (Format-Size $pb), $txtDest.Text)
             }
         }
-        if ($cbLockRun.Checked) { Write-Log (L 'pvLock') }
         Set-Status (L 'previewDone')
     }
 })
@@ -1693,8 +1776,9 @@ $btnExec.Add_Click({
         $names = Get-RemoveNames
         $selSaves = @()
         if ($cbBackupRun.Checked) { $selSaves = @($lvS.CheckedItems | ForEach-Object { $_.Tag }) }
-        $doLock = $cbLockRun.Checked
-        if (($names.Count -eq 0) -and ($selSaves.Count -eq 0) -and (-not $doLock)) {
+        $lockN = @(Get-LockNames)
+        $platN = @(Get-PlatNames | Where-Object { $names -notcontains $_ })
+        if (($names.Count -eq 0) -and ($selSaves.Count -eq 0) -and ($lockN.Count -eq 0) -and ($platN.Count -eq 0)) {
             Show-Msg (L 'exNothing') (L 'exTitle') 'OK' 'Information' | Out-Null; return
         }
         $q = (L 'exIntro')
@@ -1709,7 +1793,8 @@ $btnExec.Add_Click({
             if ($dN -gt 0) { $q += ("`r`n`r`n" + ((L 'moveWarnD') -f $dN)) }
             if ($cbSaves.Checked) { $q += ("`r`n`r`n" + (L 'moveSaves')) }
         }
-        if ($doLock) { $q += ("`r`n" + (L 'exLock')) }
+        if ($lockN.Count -gt 0) { $q += ("`r`n" + ((L 'exLockCores') -f $lockN.Count)) }
+        if ($platN.Count -gt 0) { $q += ("`r`n" + ((L 'exPlat') -f $platN.Count)) }
         $q += ("`r`n`r`n" + (L 'moveSafe') + "`r`n`r`n" + (L 'exAsk'))
         if ((Show-Msg $q (L 'exTitle') 'YesNo' 'Question') -ne 'Yes') { return }
         $txtLog.Clear()
@@ -1722,9 +1807,10 @@ $btnExec.Add_Click({
             }
         }
         if ($names.Count -gt 0) {
-            [void](Invoke-Cleanup $names $false $cbAssets.Checked $cbPlat.Checked $cbData.Checked $cbSaves.Checked $cbSkip.Checked)
+            [void](Invoke-Cleanup $names $false $cbAssets.Checked $cbPlat.Checked $cbData.Checked $cbSaves.Checked $false)
         }
-        if ($doLock) { Update-Locks }
+        if ($lockN.Count -gt 0) { [void](Set-UpdaterSkip $lockN $true $false (Get-Date -Format 'yyyy-MM-dd_HH-mm-ss')) }
+        if ($platN.Count -gt 0) { Set-CorePlatforms $platN $false }
         Set-Status (L 'exDoneStatus')
         Show-Msg (L 'exDone') (L 'exTitle') 'OK' 'Information' | Out-Null
         $res = Invoke-Scan
