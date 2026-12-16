@@ -14,7 +14,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 try {
 
 # ======================================================================
-#  Analogue Pocket - SD-Karte aufräumen
+#  Analogue Pocket - SD-Karte aufräumen  (Deutsch / English / Español)
 #  - zeigt zuerst immer eine Vorschau, verschiebt erst nach Bestaetigung
 #  - loescht nichts endgültig: alles wandert nach <Karte>\_to_delete\<Zeitstempel>
 # ======================================================================
@@ -28,12 +28,217 @@ $global:PA = @{
     Users     = @{}
     Runs      = @()
     Info      = @{}
+    PlatNames = @{}
     Remove    = @{}
     SaveRows  = @()
+    LangIdx   = 0
+    DataDir   = (Join-Path $env:LOCALAPPDATA 'PocketAufraeumer')
     Protected = @('_none', 'common', 'jtpatreon', 'coinopkey', 'analogizer')
     AllowedExt = @('.json', '.txt', '.md', '.placeholder', '.ps1', '.py', '.md5', '.keep', '.gitkeep', '.db', '.ds_store')
 }
 
+# ---------------------------------------------------------------- Sprachen
+$global:TR = @{}
+function T([string]$k, [string]$de, [string]$en, [string]$es) { $global:TR[$k] = @($de, $en, $es) }
+function L([string]$k) {
+    $v = $global:TR[$k]
+    if (-not $v) { return $k }
+    return $v[$global:PA.LangIdx]
+}
+
+T 'form' 'Analogue Pocket - SD-Karte aufräumen' 'Analogue Pocket - Tidy up SD card' 'Analogue Pocket - Ordenar la tarjeta SD'
+T 'drive' 'Laufwerk der SD-Karte:' 'SD card drive:' 'Unidad de la tarjeta SD:'
+T 'find' 'Suchen' 'Search' 'Buscar'
+T 'scan' 'Karte prüfen (Vorschau)' 'Check card (preview)' 'Revisar tarjeta (vista previa)'
+T 'lang' 'Sprache:' 'Language:' 'Idioma:'
+T 'tab1' 'Cores: behalten oder entfernen' 'Cores: keep or remove' 'Cores: conservar o quitar'
+T 'tab2' 'Rückgängig / _to_delete' 'Undo / _to_delete' 'Deshacer / _to_delete'
+T 'tab3' 'Saves sichern' 'Back up saves' 'Copia de partidas'
+T 'search' 'Suche:' 'Search:' 'Buscar:'
+T 'show' 'Anzeigen:' 'Show:' 'Mostrar:'
+T 'f0' 'Alle Cores' 'All cores' 'Todos los cores'
+T 'f1' 'Nur Cores ohne Spieledateien' 'Only cores without game files' 'Solo cores sin archivos de juego'
+T 'f2' 'Nur Cores mit Spieledateien' 'Only cores with game files' 'Solo cores con archivos de juego'
+T 'f3' 'Nur zum Entfernen markierte' 'Only those marked for removal' 'Solo los marcados para quitar'
+T 'f4' 'Nur zum Behalten (nicht markierte)' 'Only those to keep (not marked)' 'Solo los que se conservan (sin marcar)'
+T 'f5' 'Nur Konsolen mit mehreren Cores' 'Only consoles with several cores' 'Solo consolas con varios cores'
+T 'group' 'Nach Konsole gruppieren' 'Group by console' 'Agrupar por consola'
+T 'col1' 'Core  (Haken = ENTFERNEN)' 'Core  (tick = REMOVE)' 'Core  (marca = QUITAR)'
+T 'col2' 'Beschreibung (openFPGA Library)' 'Description (openFPGA Library)' 'Descripción (openFPGA Library)'
+T 'col3' 'Plattform' 'Platform' 'Plataforma'
+T 'col4' 'Größe' 'Size' 'Tamaño'
+T 'col5' 'Entscheidung' 'Decision' 'Decisión'
+T 'col6' 'Hinweis' 'Note' 'Nota'
+T 'keep' 'Behalten' 'Keep' 'Conservar'
+T 'remove' 'ENTFERNEN' 'REMOVE' 'QUITAR'
+T 'cbAssets' 'Assets-Ordner mitnehmen' 'Move Assets folders too' 'Mover también las carpetas Assets'
+T 'cbPlat' 'Platforms-Dateien mitnehmen' 'Move Platforms files too' 'Mover también los archivos Platforms'
+T 'cbData' 'Settings und Presets dieser Cores' 'Settings and Presets of these cores' 'Settings y Presets de estos cores'
+T 'cbSaves' 'Auch Saves und Save States dieser Cores (Spielstände!)' 'Also saves and save states of these cores (your progress!)' 'También partidas y save states de estos cores (¡tu progreso!)'
+T 'cbSkip' 'pupdate: entfernte Cores sperren ("überspringen"), damit "Update All" sie nicht zurückholt' 'pupdate: lock removed cores ("skip") so "Update All" does not bring them back' 'pupdate: bloquear los cores quitados ("skip") para que "Update All" no los vuelva a instalar'
+T 'btnRec' 'Empfehlung setzen' 'Apply recommendation' 'Aplicar recomendación'
+T 'btnNone' 'Alle behalten' 'Keep all' 'Conservar todos'
+T 'btnRem' 'Auswahl: Entfernen' 'Selection: remove' 'Selección: quitar'
+T 'btnKeepSel' 'Auswahl: Behalten' 'Selection: keep' 'Selección: conservar'
+T 'btnOnly' 'Nur diesen behalten' 'Keep only this one' 'Conservar solo este'
+T 'btnPrev' 'Vorschau der Aktion' 'Preview action' 'Vista previa de la acción'
+T 'btnRun' 'Markierte nach _to_delete verschieben' 'Move marked to _to_delete' 'Mover marcados a _to_delete'
+T 'btnLib' 'Neue Cores aus dem Archiv abrufen' 'Fetch new cores from the archive' 'Obtener nuevos cores del archivo'
+T 'tip' 'Tipp: Mehrere Zeilen mit Strg/Umschalt markieren, dann "Auswahl: Entfernen/Behalten". Rot = wird entfernt. "Nach Konsole gruppieren" zeigt alle Cores einer Konsole zusammen, "Nur diesen behalten" entfernt die übrigen Cores dieser Konsole.' 'Tip: select several rows with Ctrl/Shift, then "Selection: remove/keep". Red = will be removed. "Group by console" shows all cores of a console together, "Keep only this one" removes the other cores of that console.' 'Consejo: selecciona varias filas con Ctrl/Mayús y pulsa "Selección: quitar/conservar". Rojo = se quitará. "Agrupar por consola" muestra juntos todos los cores de una consola; "Conservar solo este" quita los demás cores de esa consola.'
+T 'selLabel' '{0} Cores zum Entfernen markiert (Core-Dateien ca. {1} MB)' '{0} cores marked for removal (core files approx. {1} MB)' '{0} cores marcados para quitar (archivos del core aprox. {1} MB)'
+T 'selGames' ', davon {0} MIT Spieledateien' ', {0} of them WITH game files' ', {0} de ellos CON archivos de juego'
+T 'gA' 'Keine Spieledateien im Assets-Ordner (Empfehlung: entfernen)' 'No game files in the Assets folder (recommended: remove)' 'Sin archivos de juego en la carpeta Assets (recomendado: quitar)'
+T 'gC' 'Nur .bin-Dateien (BIOS oder Spiel - bitte selbst entscheiden)' 'Only .bin files (BIOS or game - please decide yourself)' 'Solo archivos .bin (BIOS o juego - decide tú)'
+T 'gB' 'Kein Assets-Ordner (Tools / Mini-Cores)' 'No Assets folder (tools / mini cores)' 'Sin carpeta Assets (herramientas / mini cores)'
+T 'gE' 'Ohne eigene Plattform (Tools / Zusatz-Cores)' 'No platform of its own (tools / extra cores)' 'Sin plataforma propia (herramientas / cores extra)'
+T 'gD' 'Mit Spieledateien (bleiben, außer du markierst sie selbst)' 'With game files (kept unless you mark them yourself)' 'Con archivos de juego (se conservan salvo que los marques tú)'
+T 'gPlat' '{0} ({1}) - {2} Cores' '{0} ({1}) - {2} cores' '{0} ({1}) - {2} cores'
+T 'gNone' '(ohne Plattform)' '(no platform)' '(sin plataforma)'
+T 'hGames' 'Hat {0} Spieledateien - nur der Core-Ordner würde verschoben, die Spiele bleiben' 'Has {0} game files - only the core folder would be moved, the games stay' 'Tiene {0} archivos de juego: solo se movería la carpeta del core, los juegos se quedan'
+T 'hNoPlat' 'Keine eigene Plattform (Tool / Zusatz-Core)' 'No platform of its own (tool / extra core)' 'Sin plataforma propia (herramienta / core extra)'
+T 'hNoAssets' 'Kein Assets-Ordner (Tool oder Mini-Core, braucht evtl. keine Spiele)' 'No Assets folder (tool or mini core, may not need games)' 'Sin carpeta Assets (herramienta o mini core, quizá no necesita juegos)'
+T 'hBin' 'Nur .bin-Dateien (BIOS oder Spiel?): {0}' 'Only .bin files (BIOS or game?): {0}' 'Solo archivos .bin (¿BIOS o juego?): {0}'
+T 'hBaz' 'Spiele müssen erst mit dem BAZSET-ROM-Builder erzeugt werden' 'Games must first be created with the BAZSET ROM builder' 'Los juegos hay que crearlos antes con el BAZSET ROM builder'
+T 'hNotLib' 'Nicht in der openFPGA Library (eigener Build?)' 'Not in the openFPGA Library (custom build?)' 'No está en la openFPGA Library (¿build propio?)'
+T 'hShares' 'Teilt Plattform mit: {0}' 'Shares platform with: {0}' 'Comparte plataforma con: {0}'
+T 'hAlso' 'Auch für: {0}' 'Also for: {0}' 'También para: {0}'
+T 'msgTitleKeep' 'Behalten' 'Keep' 'Conservar'
+T 'noRoot' 'Bitte zuerst die SD-Karte auswählen ("Suchen") und "Karte prüfen" klicken.' 'Please select the SD card first ("Search") and click "Check card".' 'Primero selecciona la tarjeta SD ("Buscar") y pulsa "Revisar tarjeta".'
+T 'noRootTitle' 'Keine Karte' 'No card' 'Sin tarjeta'
+T 'noCard' 'Keine Pocket-SD-Karte gefunden. Bitte Karte einstecken und auf "Suchen" klicken.' 'No Pocket SD card found. Please insert the card and click "Search".' 'No se encontró ninguna tarjeta SD del Pocket. Inserta la tarjeta y pulsa "Buscar".'
+T 'cardFound' 'Karte gefunden: {0}' 'Card found: {0}' 'Tarjeta encontrada: {0}'
+T 'cardNone' 'Keine Pocket-Karte gefunden (Ordner Cores und Assets). SD-Karte einstecken und "Suchen" klicken.' 'No Pocket card found (folders Cores and Assets). Insert the SD card and click "Search".' 'No se encontró tarjeta del Pocket (carpetas Cores y Assets). Inserta la tarjeta SD y pulsa "Buscar".'
+T 'ready' 'Bereit. Zuerst "Karte prüfen (Vorschau)" klicken.' 'Ready. First click "Check card (preview)".' 'Listo. Primero pulsa "Revisar tarjeta (vista previa)".'
+T 'scanning' 'Prüfe {0} ... (das kann bei einer SD-Karte eine Minute dauern)' 'Checking {0} ... (this can take a minute on an SD card)' 'Revisando {0} ... (en una tarjeta SD puede tardar un minuto)'
+T 'readCores' 'Lese Cores ... {0} von {1}' 'Reading cores ... {0} of {1}' 'Leyendo cores ... {0} de {1}'
+T 'readAssets' 'Prüfe Assets-Ordner ... {0} von {1}  ({2})' 'Checking Assets folders ... {0} of {1}  ({2})' 'Revisando carpetas Assets ... {0} de {1}  ({2})'
+T 'loadImg' 'Lade Bilder ... {0} von {1}' 'Loading images ... {0} of {1}' 'Cargando imágenes ... {0} de {1}'
+T 'scanCount' '{0} Cores auf der Karte.' '{0} cores on the card.' '{0} cores en la tarjeta.'
+T 'scanStats' 'Ohne Spieledateien: {0}   Nur .bin: {1}   Ohne Assets-Ordner: {2}   Ohne Plattform: {3}   Mit Spieledateien: {4}' 'Without game files: {0}   Only .bin: {1}   No Assets folder: {2}   No platform: {3}   With game files: {4}' 'Sin archivos de juego: {0}   Solo .bin: {1}   Sin carpeta Assets: {2}   Sin plataforma: {3}   Con archivos de juego: {4}'
+T 'scanTip' 'Vorbelegt ist nur die Gruppe "Keine Spieledateien". Entscheide pro Core mit dem Haken, dann "Vorschau der Aktion".' 'Only the group "No game files" is pre-ticked. Decide per core with the tick, then "Preview action".' 'Solo el grupo "Sin archivos de juego" viene marcado. Decide por core con la marca y luego "Vista previa de la acción".'
+T 'scanDone' 'Prüfung fertig.' 'Check finished.' 'Revisión terminada.'
+T 'nothingMarked' 'Es ist nichts zum Entfernen markiert.' 'Nothing is marked for removal.' 'No hay nada marcado para quitar.'
+T 'previewTitle' 'Vorschau' 'Preview' 'Vista previa'
+T 'previewDone' 'Vorschau fertig. Es wurde nichts verändert.' 'Preview finished. Nothing was changed.' 'Vista previa terminada. No se cambió nada.'
+T 'moveTitle' 'Wirklich verschieben?' 'Really move?' '¿Mover de verdad?'
+T 'moveQ' '{0} Cores werden mit den angehakten Zusatzordnern nach {1}_to_delete verschoben.' '{0} cores will be moved to {1}_to_delete together with the ticked extra folders.' 'Se moverán {0} cores a {1}_to_delete junto con las carpetas extra marcadas.'
+T 'moveWarnD' 'ACHTUNG: {0} dieser Cores haben Spieledateien. Von ihnen wird nur der Core-Ordner verschoben, die Spiele-Ordner (Assets) bleiben liegen.' 'WARNING: {0} of these cores have game files. Only their core folder is moved, the game folders (Assets) stay in place.' 'ATENCIÓN: {0} de estos cores tienen archivos de juego. Solo se mueve su carpeta del core; las carpetas de juegos (Assets) se quedan.'
+T 'moveSaves' 'Auch Saves und Save States dieser Cores wandern nach _to_delete.' 'Saves and save states of these cores are moved to _to_delete as well.' 'También las partidas y save states de estos cores se mueven a _to_delete.'
+T 'moveSafe' 'Nichts wird endgültig gelöscht, du kannst alles unter "Rückgängig" zurückholen.' 'Nothing is deleted permanently, you can bring everything back under "Undo".' 'No se borra nada definitivamente; puedes recuperarlo todo en "Deshacer".'
+T 'moveNow' 'Jetzt verschieben?' 'Move now?' '¿Mover ahora?'
+T 'moveDoneStatus' 'Fertig. Pocket testen, dann später _to_delete löschen.' 'Done. Test the Pocket, delete _to_delete later.' 'Listo. Prueba el Pocket y borra _to_delete más tarde.'
+T 'moveDoneMsg' 'Fertig. Details siehst du im Protokollfenster. Der Durchlauf liegt unter _to_delete und kann zurückgeholt werden.' 'Done. See the log window for details. The run is stored in _to_delete and can be restored.' 'Listo. Los detalles están en la ventana de registro. La ejecución está en _to_delete y se puede restaurar.'
+T 'doneTitle' 'Fertig' 'Done' 'Listo'
+T 'err' 'Fehler' 'Error' 'Error'
+T 'errText' 'Fehler: {0}' 'Error: {0}' 'Error: {0}'
+T 'errUnexpected' 'Unerwarteter Fehler: {0}' 'Unexpected error: {0}' 'Error inesperado: {0}'
+T 'info' 'Information' 'Information' 'Información'
+# Aufraeumen (Log)
+T 'dryHead' '=== VORSCHAU (es wird nichts verändert) ===' '=== PREVIEW (nothing is changed) ===' '=== VISTA PREVIA (no se cambia nada) ==='
+T 'execHead' '=== AUSFÜHRUNG -> {0} ===' '=== EXECUTION -> {0} ===' '=== EJECUCIÓN -> {0} ==='
+T 'vMoved' 'verschoben' 'moved' 'movido'
+T 'vWould' 'würde verschieben' 'would move' 'se movería'
+T 'skipName' '  Übersprungen (ungültiger Name): {0}' '  Skipped (invalid name): {0}' '  Omitido (nombre no válido): {0}'
+T 'skipJson' '  Übersprungen (keine core.json): {0}' '  Skipped (no core.json): {0}' '  Omitido (sin core.json): {0}'
+T 'warnUsed' '  Warnung: Plattform {0} bleibt, wird noch genutzt von {1}' '  Warning: platform {0} stays, still used by {1}' '  Aviso: la plataforma {0} se queda, aún la usa {1}'
+T 'infoStay' '  Info: Assets\{0} bleibt, dort liegen {1} Spieledateien' '  Info: Assets\{0} stays, it contains {1} game files' '  Info: Assets\{0} se queda, contiene {1} archivos de juego'
+T 'warnGames' '  Warnung: Plattform {0} bleibt, dort liegen jetzt {1} Spieledateien' '  Warning: platform {0} stays, it now contains {1} game files' '  Aviso: la plataforma {0} se queda, ahora contiene {1} archivos de juego'
+T 'stays' '  Bleibt    {0}  (enthält Spielstände)' '  Stays     {0}  (contains saves)' '  Se queda  {0}  (contiene partidas)'
+T 'result' 'Ergebnis: {0} Cores, {1} Assets-Ordner, {2} Platforms-Dateien, {3} Daten-Ordner {4}, {5} Warnungen.' 'Result: {0} cores, {1} Assets folders, {2} Platforms files, {3} data folders {4}, {5} warnings.' 'Resultado: {0} cores, {1} carpetas Assets, {2} archivos Platforms, {3} carpetas de datos {4}, {5} avisos.'
+T 'allIn' 'Alles liegt in: {0}' 'Everything is in: {0}' 'Todo está en: {0}'
+T 'updNone' '  Hinweis: pupdate_settings.json nicht gefunden (Pocket Updater nicht auf der Karte).' '  Note: pupdate_settings.json not found (Pocket Updater is not on the card).' '  Nota: no se encontró pupdate_settings.json (el Pocket Updater no está en la tarjeta).'
+T 'updDry' '  pupdate: {0} Cores würden auf skip={1} gesetzt (mit Sicherung der Einstellungen)' '  pupdate: {0} cores would be set to skip={1} (settings are backed up first)' '  pupdate: {0} cores se pondrían en skip={1} (con copia de seguridad de los ajustes)'
+T 'updDone' '  pupdate: {0} von {1} Cores auf skip={2} gesetzt. Sicherung: pupdate_settings.json.bak_{3}' '  pupdate: {0} of {1} cores set to skip={2}. Backup: pupdate_settings.json.bak_{3}' '  pupdate: {0} de {1} cores en skip={2}. Copia: pupdate_settings.json.bak_{3}'
+T 'updMiss' '  pupdate hat für {0} Cores noch keinen Eintrag. Sie lassen sich erst sperren, nachdem pupdate sie einmal kennt (dann "Sperre erneuern" klicken).' '  pupdate has no entry for {0} cores yet. They can only be locked once pupdate knows them (then click "Refresh lock").' '  pupdate aún no tiene entrada para {0} cores. Solo se pueden bloquear cuando pupdate los conozca (luego pulsa "Renovar bloqueo").'
+# Rueckgaengig
+T 'runLine' '{0}   |   {1} Cores   |   {2} MB' '{0}   |   {1} cores   |   {2} MB' '{0}   |   {1} cores   |   {2} MB'
+T 'runNone' '(Kein Durchlauf in _to_delete vorhanden)' '(No run in _to_delete)' '(No hay ninguna ejecución en _to_delete)'
+T 'cbReset' 'Beim Zurückholen im Pocket Updater "überspringen" wieder aufheben' 'Remove the "skip" in the Pocket Updater when restoring' 'Al restaurar, quitar el "skip" en el Pocket Updater'
+T 'btnRestore' 'Ausgewählten Durchlauf zurückholen' 'Restore selected run' 'Restaurar la ejecución seleccionada'
+T 'btnOpen' 'Ordner im Explorer öffnen' 'Open folder in Explorer' 'Abrir carpeta en el Explorador'
+T 'btnLock' 'pupdate-Sperre für alle Cores in _to_delete erneuern' 'Refresh pupdate lock for all cores in _to_delete' 'Renovar bloqueo de pupdate para todos los cores de _to_delete'
+T 'btnDel' 'Ausgewählten Durchlauf ENDGÜLTIG löschen' 'Delete selected run PERMANENTLY' 'Borrar DEFINITIVAMENTE la ejecución seleccionada'
+T 'delWarn' 'Erst löschen, wenn du den Pocket getestet hast. Danach gibt es kein Zurück mehr.' 'Delete only after you have tested the Pocket. There is no way back afterwards.' 'Borra solo después de probar el Pocket. Después ya no hay vuelta atrás.'
+T 'pickRun' 'Bitte zuerst einen Durchlauf in der Liste auswählen.' 'Please select a run in the list first.' 'Primero selecciona una ejecución de la lista.'
+T 'restoreTitle' 'Zurückholen' 'Restore' 'Restaurar'
+T 'restoreQ' 'Durchlauf {0} zurück auf die Karte holen?' 'Restore run {0} to the card?' '¿Restaurar la ejecución {0} en la tarjeta?'
+T 'restoreSkip' 'Vorhandene Dateien werden NICHT überschrieben.' 'Existing files are NOT overwritten.' 'Los archivos existentes NO se sobrescriben.'
+T 'restoring' 'Hole zurück: {0}' 'Restoring: {0}' 'Restaurando: {0}'
+T 'restoredStatus' 'Zurückgeholt. "Karte prüfen" aktualisiert die Liste.' 'Restored. "Check card" refreshes the list.' 'Restaurado. "Revisar tarjeta" actualiza la lista.'
+T 'rBack' '  Zurück: {0}' '  Restoring: {0}' '  Restaurando: {0}'
+T 'rErr' 'robocopy meldet einen Fehler (Code {0}) bei {1}' 'robocopy reports an error (code {0}) at {1}' 'robocopy informa de un error (código {0}) en {1}'
+T 'rDone' '  Durchlauf vollständig zurückgeholt, leerer Ordner entfernt.' '  Run fully restored, empty folder removed.' '  Ejecución restaurada por completo, carpeta vacía eliminada.'
+T 'rLeft' '  {0} Dateien blieben im Durchlauf-Ordner (lagen schon auf der Karte und wurden übersprungen).' '  {0} files stayed in the run folder (they already existed on the card and were skipped).' '  {0} archivos se quedaron en la carpeta de la ejecución (ya existían en la tarjeta y se omitieron).'
+T 'noTd' 'Es gibt noch keinen Ordner _to_delete.' 'There is no _to_delete folder yet.' 'Todavía no existe la carpeta _to_delete.'
+T 'folderTitle' 'Ordner' 'Folder' 'Carpeta'
+T 'delTitle' 'Endgültig löschen?' 'Delete permanently?' '¿Borrar definitivamente?'
+T 'delQ' 'Durchlauf {0} ({1} MB) ENDGÜLTIG löschen?' 'Delete run {0} ({1} MB) PERMANENTLY?' '¿Borrar DEFINITIVAMENTE la ejecución {0} ({1} MB)?'
+T 'delNoBack' 'Danach kann er nicht mehr zurückgeholt werden.' 'It cannot be restored afterwards.' 'Después no se podrá recuperar.'
+T 'delLast' 'Wirklich sicher? Das kann nicht rückgängig gemacht werden.' 'Really sure? This cannot be undone.' '¿Seguro? Esto no se puede deshacer.'
+T 'delLastTitle' 'Letzte Rückfrage' 'Final confirmation' 'Última confirmación'
+T 'deleted' 'Gelöscht: {0}' 'Deleted: {0}' 'Borrado: {0}'
+T 'lockNone' 'In _to_delete liegen keine Cores.' 'There are no cores in _to_delete.' 'No hay cores en _to_delete.'
+T 'lockStatus' 'pupdate-Sperre erneuert.' 'pupdate lock refreshed.' 'Bloqueo de pupdate renovado.'
+# Saves
+T 'sGroupSaves' 'Saves (Spielstände, pro Plattform)' 'Saves (progress, per platform)' 'Saves (partidas, por plataforma)'
+T 'sGroupStates' 'Save States (pro Core)' 'Save States (per core)' 'Save States (por core)'
+T 'sGroupSettings' 'Settings (pro Core)' 'Settings (per core)' 'Settings (por core)'
+T 'sGroupPresets' 'Presets (pro Core)' 'Presets (per core)' 'Presets (por core)'
+T 'sCol1' 'Ordner auf der Karte' 'Folder on the card' 'Carpeta en la tarjeta'
+T 'sCol2' 'Dateien' 'Files' 'Archivos'
+T 'sCol3' 'Größe' 'Size' 'Tamaño'
+T 'sRefresh' 'Liste aktualisieren' 'Refresh list' 'Actualizar lista'
+T 'sAll' 'Alle markieren' 'Select all' 'Marcar todo'
+T 'sNone' 'Keine markieren' 'Select none' 'Desmarcar todo'
+T 'sTotal' '{0} Ordner markiert: {1} Dateien, {2}' '{0} folders selected: {1} files, {2}' '{0} carpetas marcadas: {1} archivos, {2}'
+T 'sDest' 'Zielordner für das Backup:' 'Backup target folder:' 'Carpeta de destino de la copia:'
+T 'sPick' 'Wählen ...' 'Browse ...' 'Elegir ...'
+T 'sBackup' 'Backup erstellen (ZIP)' 'Create backup (ZIP)' 'Crear copia (ZIP)'
+T 'sRestore' 'Backup zurückspielen ...' 'Restore backup ...' 'Restaurar copia ...'
+T 'sOver' 'Beim Zurückspielen vorhandene Dateien überschreiben' 'Overwrite existing files when restoring' 'Sobrescribir archivos existentes al restaurar'
+T 'sNote' 'Das Backup ist eine ZIP-Datei auf deinem Computer (nicht auf der Karte). Gesichert wird nur, es wird nichts verändert. Beim Zurückspielen werden vorhandene Dateien standardmäßig übersprungen.' 'The backup is a ZIP file on your computer (not on the card). Backing up only copies, nothing is changed. When restoring, existing files are skipped by default.' 'La copia es un archivo ZIP en tu ordenador (no en la tarjeta). Solo se copia, no se cambia nada. Al restaurar, los archivos existentes se omiten por defecto.'
+T 'sSearching' 'Suche Saves, Save States, Settings und Presets ...' 'Looking for saves, save states, settings and presets ...' 'Buscando saves, save states, settings y presets ...'
+T 'sFound' '{0} Ordner mit Dateien gefunden.' '{0} folders with files found.' 'Se encontraron {0} carpetas con archivos.'
+T 'sDlgDesc' 'Wohin soll das Backup (ZIP-Datei) gespeichert werden?' 'Where should the backup (ZIP file) be saved?' '¿Dónde se debe guardar la copia (archivo ZIP)?'
+T 'sNothing' 'Es ist nichts markiert. Bitte zuerst "Liste aktualisieren" klicken und Ordner markieren.' 'Nothing is selected. Please click "Refresh list" first and select folders.' 'No hay nada marcado. Pulsa primero "Actualizar lista" y marca carpetas.'
+T 'sNoDest' 'Bitte einen Zielordner angeben.' 'Please enter a target folder.' 'Indica una carpeta de destino.'
+T 'sInside' 'Der Zielordner darf nicht in einem der gesicherten Ordner liegen.' 'The target folder must not be inside one of the folders being backed up.' 'La carpeta de destino no puede estar dentro de una de las carpetas copiadas.'
+T 'sOnCard' 'Der Zielordner liegt auf der SD-Karte selbst. Ein Backup auf derselben Karte schützt nicht, wenn die Karte kaputtgeht. Trotzdem dort speichern?' 'The target folder is on the SD card itself. A backup on the same card does not help if the card fails. Save there anyway?' 'La carpeta de destino está en la propia tarjeta SD. Una copia en la misma tarjeta no protege si la tarjeta se estropea. ¿Guardar ahí de todos modos?'
+T 'sOnCardTitle' 'Ziel auf der Karte' 'Target on the card' 'Destino en la tarjeta'
+T 'sCreating' 'Erstelle {0}' 'Creating {0}' 'Creando {0}'
+T 'sBacking' 'Sichere ... {0} Dateien' 'Backing up ... {0} files' 'Copiando ... {0} archivos'
+T 'sFailFile' '  Nicht gesichert: {0}  ({1})' '  Not backed up: {0}  ({1})' '  No copiado: {0}  ({1})'
+T 'sDoneFolder' '  gesichert: {0}' '  backed up: {0}' '  copiado: {0}'
+T 'sDoneLog' 'Fertig: {0} Dateien gesichert (im ZIP gezählt: {1}), {2} Fehler, ZIP-Größe {3}.' 'Done: {0} files backed up (counted in ZIP: {1}), {2} errors, ZIP size {3}.' 'Listo: {0} archivos copiados (contados en el ZIP: {1}), {2} errores, tamaño del ZIP {3}.'
+T 'sDoneStatus' 'Backup fertig: {0}' 'Backup finished: {0}' 'Copia terminada: {0}'
+T 'sDoneMsg' 'Backup fertig.' 'Backup finished.' 'Copia terminada.'
+T 'sDoneCount' '{0} Dateien gesichert.' '{0} files backed up.' '{0} archivos copiados.'
+T 'sDoneFail' '{0} Dateien konnten nicht gesichert werden (siehe Protokoll).' '{0} files could not be backed up (see log).' 'No se pudieron copiar {0} archivos (ver registro).'
+T 'sBackupTitle' 'Backup' 'Backup' 'Copia'
+T 'sRestFilter' 'Pocket-Backup (*.zip)|*.zip' 'Pocket backup (*.zip)|*.zip' 'Copia del Pocket (*.zip)|*.zip'
+T 'sRestPick' 'Backup auswählen' 'Select backup' 'Elegir copia'
+T 'sRestQ' 'Backup auf die Karte {0} zurückspielen?' 'Restore backup to card {0}?' '¿Restaurar la copia en la tarjeta {0}?'
+T 'sRestOver' 'Vorhandene Dateien werden ÜBERSCHRIEBEN.' 'Existing files will be OVERWRITTEN.' 'Los archivos existentes se SOBRESCRIBIRÁN.'
+T 'sRestSkip' 'Vorhandene Dateien werden übersprungen.' 'Existing files will be skipped.' 'Los archivos existentes se omitirán.'
+T 'sRestTitle' 'Zurückspielen' 'Restore' 'Restaurar'
+T 'sRestLog' 'Spiele zurück: {0}' 'Restoring: {0}' 'Restaurando: {0}'
+T 'sRestProg' 'Spiele zurück ... {0} Dateien' 'Restoring ... {0} files' 'Restaurando ... {0} archivos'
+T 'sRestRes' 'Zurückgespielt: {0} Dateien. Übersprungen weil schon vorhanden: {1}. Übersprungen (nicht erlaubter Ordner): {2}.' 'Restored: {0} files. Skipped because they already exist: {1}. Skipped (folder not allowed): {2}.' 'Restaurados: {0} archivos. Omitidos por existir ya: {1}. Omitidos (carpeta no permitida): {2}.'
+T 'sRestStatus' 'Backup zurückgespielt.' 'Backup restored.' 'Copia restaurada.'
+# Bibliothek
+T 'libData' '{0} Core-Beschreibungen und Bilder aus der openFPGA Library sind geladen.' '{0} core descriptions and images from the openFPGA Library are loaded.' 'Se han cargado {0} descripciones e imágenes de cores de la openFPGA Library.'
+T 'libQ' 'Die App lädt jetzt die aktuelle Core-Liste samt Bildern aus dem openFPGA-Library-Archiv auf GitHub herunter (ca. 30 bis 50 MB). Auf der SD-Karte wird nichts verändert. Fortfahren?' 'The app will now download the current core list with images from the openFPGA Library archive on GitHub (about 30 to 50 MB). Nothing on the SD card is changed. Continue?' 'La aplicación descargará ahora la lista actual de cores con imágenes del archivo de la openFPGA Library en GitHub (unos 30 a 50 MB). No se cambia nada en la tarjeta SD. ¿Continuar?'
+T 'libTitle' 'Archiv abrufen' 'Fetch archive' 'Obtener archivo'
+T 'libDl' 'Lade Archiv von GitHub herunter ...' 'Downloading archive from GitHub ...' 'Descargando el archivo de GitHub ...'
+T 'libRead' 'Lese Archiv ...' 'Reading archive ...' 'Leyendo el archivo ...'
+T 'libDone' 'Archiv geladen: {0} Cores in der Library, {1} davon neu seit dem letzten Stand.' 'Archive loaded: {0} cores in the library, {1} of them new since the last state.' 'Archivo cargado: {0} cores en la library, {1} nuevos desde el último estado.'
+T 'libNew' '  neu: {0}{1}' '  new: {0}{1}' '  nuevo: {0}{1}'
+T 'libNotOnCard' '  (noch nicht auf deiner Karte)' '  (not on your card yet)' '  (aún no está en tu tarjeta)'
+T 'libHowInstall' 'Installieren kannst du neue Cores weiterhin mit dem Pocket Updater (pupdate).' 'You can still install new cores with the Pocket Updater (pupdate).' 'Los cores nuevos se siguen instalando con el Pocket Updater (pupdate).'
+T 'libStatus' 'Library aktualisiert.' 'Library updated.' 'Library actualizada.'
+T 'libErr' 'Das Archiv konnte nicht geladen werden: {0}. Die eingebauten Daten bleiben erhalten.' 'The archive could not be loaded: {0}. The built-in data is kept.' 'No se pudo cargar el archivo: {0}. Se conservan los datos incluidos.'
+
+# ---------------------------------------------------------------- Hilfsfunktionen
 function Write-Log([string]$msg) {
     $global:PA.Log.AppendText($msg + "`r`n")
     [System.Windows.Forms.Application]::DoEvents()
@@ -51,6 +256,12 @@ function Show-Msg([string]$text, [string]$title, [string]$buttons, [string]$icon
 function Format-MB($bytes) {
     if (-not $bytes) { return '0' }
     return ([math]::Round($bytes / 1MB, 1)).ToString()
+}
+
+function Format-Size($bytes) {
+    if (-not $bytes) { return '0 KB' }
+    if ($bytes -ge 1MB) { return ('{0} MB' -f ([math]::Round($bytes / 1MB, 1))) }
+    return ('{0} KB' -f ([math]::Max(1, [math]::Round($bytes / 1KB))))
 }
 
 function Get-FolderBytes([string]$path) {
@@ -72,6 +283,11 @@ function Get-CardRoots {
         } catch { }
     }
     return $list
+}
+
+function Get-PlatName([string]$id) {
+    if ($id -and $global:PA.PlatNames.ContainsKey($id)) { return $global:PA.PlatNames[$id] }
+    return $id
 }
 
 # ---------------------------------------------------------------- Scan
@@ -103,7 +319,7 @@ function Invoke-Scan {
     $i = 0
     foreach ($d in $dirs) {
         $i++
-        if (($i % 10) -eq 0) { Set-Status ("Lese Cores ... {0} von {1}" -f $i, $dirs.Count) }
+        if (($i % 10) -eq 0) { Set-Status ((L 'readCores') -f $i, $dirs.Count) }
         $cj = Join-Path $d.FullName 'core.json'
         if (-not (Test-Path -LiteralPath $cj)) { continue }
         $plats = @()
@@ -127,45 +343,36 @@ function Invoke-Scan {
     $i = 0
     foreach ($p in $allPlats) {
         $i++
-        Set-Status ("Prüfe Assets-Ordner ... {0} von {1}  ({2})" -f $i, $allPlats.Count, $p)
+        Set-Status ((L 'readAssets') -f $i, $allPlats.Count, $p)
         $pinfo[$p] = Get-PlatformInfo $root $p
     }
 
     $rows = @()
     $withGames = 0
     $byName = @{}
-    $haveInfo = ($global:PA.Info.Count -gt 0)
     foreach ($c in $cores) {
         $states = @($c.Own | ForEach-Object { $pinfo[$_].State })
         $gameCount = 0
+        $exAll = ''
         foreach ($p in $c.Own) { if ($pinfo[$p].State -eq 'games') { $gameCount += $pinfo[$p].Count } }
         if ($c.Own.Count -eq 0) { $cat = 'E' }
         elseif ($states -contains 'games') { $cat = 'D'; $withGames++ }
         elseif ($states -contains 'bin') { $cat = 'C' }
         elseif (@($states | Where-Object { $_ -ne 'none' }).Count -eq 0) { $cat = 'B' }
         else { $cat = 'A' }
+        if ($cat -eq 'C') { $exAll = (@($c.Own | ForEach-Object { $pinfo[$_].Ext } | Where-Object { $_ }) -join ' | ') }
         $others = @($c.Own | ForEach-Object { $users[$_] } | Where-Object { $_ -ne $c.Name } | Sort-Object -Unique)
-        $hint = @()
-        if ($cat -eq 'D') { $hint += ('Hat {0} Spieledateien - nur der Core-Ordner würde verschoben, die Spiele bleiben' -f $gameCount) }
-        if ($cat -eq 'E') { $hint += 'Keine eigene Plattform (Tool / Zusatz-Core)' }
-        if ($cat -eq 'B') { $hint += 'Kein Assets-Ordner (Tool oder Mini-Core, braucht evtl. keine Spiele)' }
-        if ($cat -eq 'C') {
-            $ex = @($c.Own | ForEach-Object { $pinfo[$_].Ext } | Where-Object { $_ }) -join ' | '
-            $hint += ('Nur .bin-Dateien (BIOS oder Spiel?): ' + $ex)
-        }
-        if ($c.Name -like 'bazset.*') { $hint += 'Spiele müssen erst mit dem BAZSET-ROM-Builder erzeugt werden' }
-        if ($haveInfo -and (-not $global:PA.Info.ContainsKey($c.Name))) { $hint += 'Nicht in der openFPGA Library (eigener Build?)' }
+        $oTxt = ''
         if ($others.Count -gt 0) {
-            $o = ($others | Select-Object -First 4) -join ', '
-            if ($others.Count -gt 4) { $o += ' ...' }
-            $hint += ('Teilt Plattform mit: ' + $o)
+            $oTxt = ($others | Select-Object -First 4) -join ', '
+            if ($others.Count -gt 4) { $oTxt += ' ...' }
         }
-        $desc = ''
-        if ($global:PA.Info.ContainsKey($c.Name)) { $desc = $global:PA.Info[$c.Name].Desc }
-        $bytes = Get-FolderBytes $c.Path
+        $primary = ''
+        $platCount = 0
+        if ($c.Own.Count -gt 0) { $primary = $c.Own[0]; $platCount = @($users[$primary]).Count }
         $row = [pscustomobject]@{
-            Name = $c.Name; Cat = $cat; Own = $c.Own; Bytes = $bytes; Games = $gameCount
-            Desc = $desc; Hint = ($hint -join ' - ')
+            Name = $c.Name; Cat = $cat; Own = $c.Own; Bytes = (Get-FolderBytes $c.Path); Games = $gameCount
+            Ex = $exAll; Others = $oTxt; Primary = $primary; PlatCount = $platCount; Multi = ($platCount -ge 2)
         }
         $rows += $row
         $byName[$c.Name] = $row
@@ -174,6 +381,24 @@ function Invoke-Scan {
     $global:PA.ByName = $byName
     $global:PA.Users = $users
     return @{ Total = $cores.Count; WithGames = $withGames }
+}
+
+function Get-Desc($r) {
+    if ($global:PA.Info.ContainsKey($r.Name)) { return $global:PA.Info[$r.Name].Desc }
+    return ''
+}
+
+function Get-Hint($r) {
+    $h = @()
+    if ($r.Cat -eq 'D') { $h += ((L 'hGames') -f $r.Games) }
+    if ($r.Cat -eq 'E') { $h += (L 'hNoPlat') }
+    if ($r.Cat -eq 'B') { $h += (L 'hNoAssets') }
+    if ($r.Cat -eq 'C') { $h += ((L 'hBin') -f $r.Ex) }
+    if ($r.Name -like 'bazset.*') { $h += (L 'hBaz') }
+    if (($global:PA.Info.Count -gt 0) -and (-not $global:PA.Info.ContainsKey($r.Name))) { $h += (L 'hNotLib') }
+    if ($r.Own.Count -gt 1) { $h += ((L 'hAlso') -f ((@($r.Own | Select-Object -Skip 1)) -join ', ')) }
+    if ($r.Others) { $h += ((L 'hShares') -f $r.Others) }
+    return ($h -join ' - ')
 }
 
 # ---------------------------------------------------------------- Aufräumen
@@ -190,8 +415,8 @@ function Move-One([string]$Src, [string]$Dst, [bool]$Dry) {
 
 function Set-UpdaterSkip([string[]]$Names, [bool]$Value, [bool]$Dry, [string]$Stamp) {
     $cfg = Join-Path $global:PA.Root 'pupdate_settings.json'
-    if (-not (Test-Path -LiteralPath $cfg)) { Write-Log '  Hinweis: pupdate_settings.json nicht gefunden (Pocket Updater nicht auf der Karte).'; return 0 }
-    if ($Dry) { Write-Log ('  Pocket Updater: {0} Cores würden auf skip={1} gesetzt (mit Sicherung der Einstellungen)' -f $Names.Count, $Value.ToString().ToLower()); return $Names.Count }
+    if (-not (Test-Path -LiteralPath $cfg)) { Write-Log (L 'updNone'); return 0 }
+    if ($Dry) { Write-Log ((L 'updDry') -f $Names.Count, $Value.ToString().ToLower()); return $Names.Count }
     Copy-Item -LiteralPath $cfg -Destination ($cfg + '.bak_' + $Stamp)
     $json = Get-Content -LiteralPath $cfg -Raw -Encoding UTF8 | ConvertFrom-Json
     $n = 0
@@ -201,7 +426,8 @@ function Set-UpdaterSkip([string[]]$Names, [bool]$Value, [bool]$Dry, [string]$St
     }
     $out = ($json | ConvertTo-Json -Depth 20)
     [System.IO.File]::WriteAllText($cfg, $out, (New-Object System.Text.UTF8Encoding($false)))
-    Write-Log ('  Pocket Updater: {0} Cores auf skip={1} gesetzt. Sicherung: pupdate_settings.json.bak_{2}' -f $n, $Value.ToString().ToLower(), $Stamp)
+    Write-Log ((L 'updDone') -f $n, $Names.Count, $Value.ToString().ToLower(), $Stamp)
+    if ($n -lt $Names.Count) { Write-Log ((L 'updMiss') -f ($Names.Count - $n)) }
     return $n
 }
 
@@ -209,21 +435,21 @@ function Invoke-Cleanup([string[]]$Selected, [bool]$Dry, [bool]$DoAssets, [bool]
     $root = $global:PA.Root
     $stamp = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'
     $base = Join-Path (Join-Path $root '_to_delete') $stamp
-    $verb = 'verschoben'
-    if ($Dry) { $verb = 'würde verschieben' }
+    $verb = L 'vMoved'
+    if ($Dry) { $verb = L 'vWould' }
     $csv = New-Object System.Collections.ArrayList
     $cnt = @{ Core = 0; Assets = 0; Plat = 0; Data = 0; Warn = 0 }
     $sel = @{}
     foreach ($n in $Selected) { $sel[$n] = $true }
 
-    if ($Dry) { Write-Log '=== VORSCHAU (es wird nichts verändert) ===' } else { Write-Log ('=== AUSFUEHRUNG -> ' + $base + ' ===') }
+    if ($Dry) { Write-Log (L 'dryHead') } else { Write-Log ((L 'execHead') -f $base) }
 
     # 1. Cores
     $done = @()
     foreach ($name in $Selected) {
-        if ($name -match '[\\/:*?"<>|]' -or $name -match '\.\.') { Write-Log ('  Übersprungen (ungültiger Name): ' + $name); $cnt.Warn++; continue }
+        if ($name -match '[\\/:*?"<>|]' -or $name -match '\.\.') { Write-Log ((L 'skipName') -f $name); $cnt.Warn++; continue }
         $src = Join-Path (Join-Path $root 'Cores') $name
-        if (-not (Test-Path -LiteralPath (Join-Path $src 'core.json'))) { Write-Log ('  Übersprungen (keine core.json): ' + $name); $cnt.Warn++; continue }
+        if (-not (Test-Path -LiteralPath (Join-Path $src 'core.json'))) { Write-Log ((L 'skipJson') -f $name); $cnt.Warn++; continue }
         if (Move-One $src (Join-Path (Join-Path $base 'Cores') $name) $Dry) {
             $cnt.Core++; $done += $name
             Write-Log ('  Core      {0}  {1}' -f $verb, $name)
@@ -238,15 +464,15 @@ function Invoke-Cleanup([string[]]$Selected, [bool]$Dry, [bool]$DoAssets, [bool]
         if ($p -notmatch '^[A-Za-z0-9_\-]+$' -or $global:PA.Protected -contains $p) { continue }
         $others = @($global:PA.Users[$p] | Where-Object { -not $sel.ContainsKey($_) })
         if ($others.Count -gt 0) {
-            Write-Log ('  Warnung: Plattform {0} bleibt, wird noch genutzt von {1}' -f $p, ($others -join ', ')); $cnt.Warn++; continue
+            Write-Log ((L 'warnUsed') -f $p, ($others -join ', ')); $cnt.Warn++; continue
         }
         $inf = Get-PlatformInfo $root $p
         if ($inf.State -eq 'games') {
             $isD = @($done | Where-Object { $global:PA.ByName[$_] -and $global:PA.ByName[$_].Cat -eq 'D' -and ($global:PA.ByName[$_].Own -contains $p) }).Count -gt 0
             if ($isD) {
-                Write-Log ('  Info: Assets\{0} bleibt, dort liegen {1} Spieledateien' -f $p, $inf.Count)
+                Write-Log ((L 'infoStay') -f $p, $inf.Count)
             } else {
-                Write-Log ('  Warnung: Plattform {0} bleibt, dort liegen jetzt {1} Spieledateien' -f $p, $inf.Count); $cnt.Warn++
+                Write-Log ((L 'warnGames') -f $p, $inf.Count); $cnt.Warn++
             }
             continue
         }
@@ -297,7 +523,7 @@ function Invoke-Cleanup([string[]]$Selected, [bool]$Dry, [bool]$DoAssets, [bool]
                         $hasFiles = @(Get-ChildItem -LiteralPath $c.S -Recurse -File -Force -ErrorAction SilentlyContinue).Count -gt 0
                     }
                     if ($hasFiles -and -not $DoSaves) {
-                        Write-Log ('  Bleibt    {0}  (enthält Spielstände)' -f $c.L)
+                        Write-Log ((L 'stays') -f $c.L)
                         continue
                     }
                 } elseif (-not $DoData) {
@@ -320,7 +546,7 @@ function Invoke-Cleanup([string[]]$Selected, [bool]$Dry, [bool]$DoAssets, [bool]
         }
     }
 
-    # 4. Pocket Updater
+    # 4. Pocket Updater (pupdate)
     if ($DoSkip -and $done.Count -gt 0) {
         [void](Set-UpdaterSkip $done $true $Dry $stamp)
     }
@@ -328,8 +554,8 @@ function Invoke-Cleanup([string[]]$Selected, [bool]$Dry, [bool]$DoAssets, [bool]
     if ((-not $Dry) -and $csv.Count -gt 0 -and (Test-Path -LiteralPath $base)) {
         $csv | Export-Csv -LiteralPath (Join-Path $base 'protokoll.csv') -NoTypeInformation -Encoding UTF8 -Delimiter ';'
     }
-    Write-Log ('Ergebnis: {0} Cores, {1} Assets-Ordner, {2} Platforms-Dateien, {3} Daten-Ordner {4}, {5} Warnungen.' -f $cnt.Core, $cnt.Assets, $cnt.Plat, $cnt.Data, $verb, $cnt.Warn)
-    if ((-not $Dry) -and $cnt.Core -gt 0) { Write-Log ('Alles liegt in: ' + $base) }
+    Write-Log ((L 'result') -f $cnt.Core, $cnt.Assets, $cnt.Plat, $cnt.Data, $verb, $cnt.Warn)
+    if ((-not $Dry) -and $cnt.Core -gt 0) { Write-Log ((L 'allIn') -f $base) }
     return $cnt
 }
 
@@ -366,10 +592,10 @@ function Invoke-Restore([string]$RunPath, [bool]$ResetSkip) {
     }
     foreach ($p in $pairs) {
         if (Test-Path -LiteralPath $p.S) {
-            Write-Log ('  Zurück: ' + $p.S.Substring($RunPath.Length + 1))
+            Write-Log ((L 'rBack') -f $p.S.Substring($RunPath.Length + 1))
             if (-not (Test-Path -LiteralPath $p.D)) { New-Item -ItemType Directory -Force -Path $p.D | Out-Null }
             & robocopy $p.S $p.D /E /MOVE /XC /XN /XO /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
-            if ($LASTEXITCODE -ge 8) { throw ('robocopy meldet einen Fehler (Code ' + $LASTEXITCODE + ') bei ' + $p.S) }
+            if ($LASTEXITCODE -ge 8) { throw ((L 'rErr') -f $LASTEXITCODE, $p.S) }
         }
     }
     if ($ResetSkip -and $names.Count -gt 0) {
@@ -378,25 +604,142 @@ function Invoke-Restore([string]$RunPath, [bool]$ResetSkip) {
     $left = @(Get-ChildItem -LiteralPath $RunPath -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne 'protokoll.csv' })
     if ($left.Count -eq 0) {
         Remove-Item -LiteralPath $RunPath -Recurse -Force
-        Write-Log '  Durchlauf vollständig zurückgeholt, leerer Ordner entfernt.'
+        Write-Log (L 'rDone')
     } else {
-        Write-Log ('  {0} Dateien blieben im Durchlauf-Ordner (lagen schon auf der Karte und wurden übersprungen).' -f $left.Count)
+        Write-Log ((L 'rLeft') -f $left.Count)
     }
 }
 
-# ---------------------------------------------------------------- Core-Bilder und Beschreibungen (eingebaut)
+function Update-Locks {
+    $td = Join-Path $global:PA.Root '_to_delete'
+    $names = @()
+    if (Test-Path -LiteralPath $td) {
+        foreach ($run in (Get-ChildItem -LiteralPath $td -Directory)) {
+            $cd = Join-Path $run.FullName 'Cores'
+            if (Test-Path -LiteralPath $cd) { $names += @(Get-ChildItem -LiteralPath $cd -Directory | ForEach-Object { $_.Name }) }
+        }
+    }
+    $names = @($names | Sort-Object -Unique)
+    if ($names.Count -eq 0) { Write-Log (L 'lockNone'); return }
+    [void](Set-UpdaterSkip $names $true $false (Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'))
+}
 
-function Load-CoreData {
-    $info = @{}
-    $raw = [string]$global:PA.CoreRaw
+# ---------------------------------------------------------------- Core-Bilder, Beschreibungen, Bibliothek
+
+function Read-CoreLines([string]$raw, $info, $plats) {
     foreach ($line in ($raw -split "`n")) {
         $l = $line.TrimEnd("`r")
         if ($l.Length -lt 3) { continue }
         $p = $l.Split('|')
         if ($p.Count -lt 3) { continue }
+        if ($p[0] -eq '@P') { $plats[$p[1]] = $p[2]; continue }
         $info[$p[0]] = @{ Desc = $p[1]; Png = $p[2] }
     }
+}
+
+function Load-CoreData {
+    $info = @{}
+    $plats = @{}
+    Read-CoreLines ([string]$global:PA.CoreRaw) $info $plats
+    $cache = Join-Path $global:PA.DataDir 'coredata.txt'
+    if (Test-Path -LiteralPath $cache) {
+        try { Read-CoreLines ([System.IO.File]::ReadAllText($cache, [System.Text.Encoding]::UTF8)) $info $plats } catch { }
+    }
     $global:PA.Info = $info
+    $global:PA.PlatNames = $plats
+}
+
+function Save-CoreCache {
+    if (-not (Test-Path -LiteralPath $global:PA.DataDir)) { New-Item -ItemType Directory -Force -Path $global:PA.DataDir | Out-Null }
+    $lines = New-Object System.Collections.ArrayList
+    foreach ($k in ($global:PA.Info.Keys | Sort-Object)) {
+        [void]$lines.Add(($k + '|' + $global:PA.Info[$k].Desc + '|' + $global:PA.Info[$k].Png))
+    }
+    foreach ($k in ($global:PA.PlatNames.Keys | Sort-Object)) {
+        [void]$lines.Add('@P|' + $k + '|' + $global:PA.PlatNames[$k])
+    }
+    [System.IO.File]::WriteAllText((Join-Path $global:PA.DataDir 'coredata.txt'), (($lines -join "`n") + "`n"), (New-Object System.Text.UTF8Encoding($false)))
+}
+
+function Refresh-Library {
+    $url = 'https://github.com/openfpga-library/analogue-pocket/archive/refs/heads/main.zip'
+    [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12
+    $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ('pocket_library_' + [guid]::NewGuid().ToString('N') + '.zip')
+    Set-Status (L 'libDl')
+    Write-Log (L 'libDl')
+    try {
+        $wc = New-Object System.Net.WebClient
+        $wc.Headers.Add('User-Agent', 'PocketAufraeumer')
+        $wc.DownloadFile($url, $tmp)
+        $wc.Dispose()
+        Set-Status (L 'libRead')
+        $descs = @{}; $pngs = @{}; $pn = @{}
+        $zip = [System.IO.Compression.ZipFile]::OpenRead($tmp)
+        try {
+            foreach ($e in $zip.Entries) {
+                $n = $e.FullName
+                if ($n -match '^[^/]+/_data/cores/(.+)\.yml$') {
+                    $id = $Matches[1]
+                    if ($id -match '[|\r\n]') { continue }
+                    $sr = New-Object System.IO.StreamReader($e.Open(), [System.Text.Encoding]::UTF8)
+                    $t = $sr.ReadToEnd(); $sr.Dispose()
+                    $d = ''
+                    $m = [regex]::Match($t, '(?s)metadata:.*?\r?\n\s+description: ([^\r\n]*)\r?\n')
+                    if ($m.Success) {
+                        $d = $m.Groups[1].Value.Trim()
+                        if ($d.Length -gt 1 -and ($d[0] -eq "'" -or $d[0] -eq '"') -and $d[$d.Length - 1] -eq $d[0]) { $d = $d.Substring(1, $d.Length - 2) }
+                        $d = $d.Replace('|', '/').Replace("''", "'")
+                        if ($d.Length -gt 90) { $d = $d.Substring(0, 88) + '..' }
+                    }
+                    $descs[$id] = $d
+                }
+                elseif ($n -match '^[^/]+/assets/images/authors/(.+)\.png$') {
+                    $id = $Matches[1]
+                    if (($id -match '[|\r\n]') -or ($e.Length -gt 200000)) { continue }
+                    $st = $e.Open(); $ms = New-Object System.IO.MemoryStream
+                    $st.CopyTo($ms); $st.Dispose()
+                    $pngs[$id] = [Convert]::ToBase64String($ms.ToArray()); $ms.Dispose()
+                }
+                elseif ($n -match '^[^/]+/_data/platforms/(.+)\.yml$') {
+                    $pid2 = $Matches[1]
+                    $sr = New-Object System.IO.StreamReader($e.Open(), [System.Text.Encoding]::UTF8)
+                    $t = $sr.ReadToEnd(); $sr.Dispose()
+                    $m = [regex]::Match($t, '(?m)^name: ([^\r\n]*)\r?$')
+                    if ($m.Success -and ($pid2 -notmatch '[|\r\n]')) {
+                        $nm = $m.Groups[1].Value.Trim()
+                        if ($nm.Length -gt 1 -and ($nm[0] -eq "'" -or $nm[0] -eq '"') -and $nm[$nm.Length - 1] -eq $nm[0]) { $nm = $nm.Substring(1, $nm.Length - 2) }
+                        $pn[$pid2] = $nm.Replace('|', '/').Replace("''", "'")
+                    }
+                }
+            }
+        } finally { $zip.Dispose() }
+    } finally {
+        if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue }
+    }
+    $added = @()
+    $ids = @($descs.Keys) + @($pngs.Keys) | Sort-Object -Unique
+    foreach ($id in $ids) {
+        $d = ''; if ($descs.ContainsKey($id)) { $d = $descs[$id] }
+        $p = ''; if ($pngs.ContainsKey($id)) { $p = $pngs[$id] }
+        if (-not $d -and -not $p) { continue }
+        if (-not $global:PA.Info.ContainsKey($id)) { $added += $id }
+        else {
+            if (-not $d) { $d = $global:PA.Info[$id].Desc }
+            if (-not $p) { $p = $global:PA.Info[$id].Png }
+        }
+        $global:PA.Info[$id] = @{ Desc = $d; Png = $p }
+    }
+    foreach ($k in $pn.Keys) { $global:PA.PlatNames[$k] = $pn[$k] }
+    Save-CoreCache
+    Write-Log ((L 'libDone') -f $global:PA.Info.Count, $added.Count)
+    foreach ($id in ($added | Select-Object -First 60)) {
+        $sfx = ''
+        if ($global:PA.ByName.Count -gt 0 -and -not $global:PA.ByName.ContainsKey($id)) { $sfx = (L 'libNotOnCard') }
+        Write-Log ((L 'libNew') -f $id, $sfx)
+    }
+    if ($added.Count -gt 60) { Write-Log ('  ... +' + ($added.Count - 60)) }
+    Write-Log (L 'libHowInstall')
+    return $added.Count
 }
 
 function New-CoreIcon([string]$name, [string]$b64) {
@@ -445,21 +788,15 @@ function New-CoreIcon([string]$name, [string]$b64) {
     return $bmp
 }
 
-function Format-Size($bytes) {
-    if (-not $bytes) { return '0 KB' }
-    if ($bytes -ge 1MB) { return ('{0} MB' -f ([math]::Round($bytes / 1MB, 1))) }
-    return ('{0} KB' -f ([math]::Max(1, [math]::Round($bytes / 1KB))))
-}
-
 # ---------------------------------------------------------------- Saves sichern
 
 function Get-SaveEntries {
     $root = $global:PA.Root
     $defs = @(
-        @{ G = 'Saves (Spielstände, pro Plattform)'; Base = 'Saves' },
-        @{ G = 'Save States (pro Core)'; Base = 'Memories\Save States' },
-        @{ G = 'Settings (pro Core)'; Base = 'Settings' },
-        @{ G = 'Presets (pro Core)'; Base = 'Presets' }
+        @{ G = 'sGroupSaves'; Base = 'Saves' },
+        @{ G = 'sGroupStates'; Base = 'Memories\Save States' },
+        @{ G = 'sGroupSettings'; Base = 'Settings' },
+        @{ G = 'sGroupPresets'; Base = 'Presets' }
     )
     $list = @()
     foreach ($d in $defs) {
@@ -480,7 +817,7 @@ function Invoke-Backup($Entries, [string]$DestDir) {
     if (-not (Test-Path -LiteralPath $DestDir)) { New-Item -ItemType Directory -Force -Path $DestDir | Out-Null }
     $stamp = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'
     $zipPath = Join-Path $DestDir ('Pocket_Backup_' + $stamp + '.zip')
-    Write-Log ('Erstelle ' + $zipPath)
+    Write-Log ((L 'sCreating') -f $zipPath)
     $zip = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Create)
     $n = 0; $fail = 0
     try {
@@ -494,18 +831,18 @@ function Invoke-Backup($Entries, [string]$DestDir) {
                     $n++
                 } catch {
                     $fail++
-                    Write-Log ('  Nicht gesichert: ' + $rel + '  (' + $_.Exception.Message + ')')
+                    Write-Log ((L 'sFailFile') -f $rel, $_.Exception.Message)
                 }
-                if (($n % 25) -eq 0) { Set-Status ('Sichere ... {0} Dateien' -f $n) }
+                if (($n % 25) -eq 0) { Set-Status ((L 'sBacking') -f $n) }
             }
-            Write-Log ('  gesichert: ' + $e.Rel)
+            Write-Log ((L 'sDoneFolder') -f $e.Rel)
         }
     } finally { $zip.Dispose() }
     $check = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
     $cnt = $check.Entries.Count
     $check.Dispose()
     $size = (Get-Item -LiteralPath $zipPath).Length
-    Write-Log ('Fertig: {0} Dateien gesichert (im ZIP gezählt: {1}), {2} Fehler, ZIP-Größe {3}.' -f $n, $cnt, $fail, (Format-Size $size))
+    Write-Log ((L 'sDoneLog') -f $n, $cnt, $fail, (Format-Size $size))
     return @{ Path = $zipPath; Count = $n; Fail = $fail; InZip = $cnt }
 }
 
@@ -527,77 +864,125 @@ function Invoke-RestoreBackup([string]$ZipPath, [bool]$Overwrite) {
             if (-not (Test-Path -LiteralPath $parent)) { New-Item -ItemType Directory -Force -Path $parent | Out-Null }
             [System.IO.Compression.ZipFileExtensions]::ExtractToFile($e, $dest, $true)
             $n++
-            if (($n % 25) -eq 0) { Set-Status ('Spiele zurück ... {0} Dateien' -f $n) }
+            if (($n % 25) -eq 0) { Set-Status ((L 'sRestProg') -f $n) }
         }
     } finally { $zip.Dispose() }
-    Write-Log ('Zurückgespielt: {0} Dateien. Übersprungen weil schon vorhanden: {1}. Übersprungen (nicht erlaubter Ordner): {2}.' -f $n, $skipExist, $skipOther)
+    Write-Log ((L 'sRestRes') -f $n, $skipExist, $skipOther)
 }
 
 # ---------------------------------------------------------------- Oberflaeche
 
+function New-Flow([int]$x, [int]$y, [int]$w, [int]$h) {
+    $f = New-Object System.Windows.Forms.FlowLayoutPanel
+    $f.Location = New-Object System.Drawing.Point($x, $y)
+    $f.Size = New-Object System.Drawing.Size($w, $h)
+    $f.WrapContents = $false
+    $f.FlowDirection = [System.Windows.Forms.FlowDirection]::LeftToRight
+    $f.Anchor = 'Bottom,Left'
+    return $f
+}
+function New-Cb([bool]$checked) {
+    $c = New-Object System.Windows.Forms.CheckBox
+    $c.Checked = $checked
+    $c.AutoSize = $true
+    $c.Margin = New-Object System.Windows.Forms.Padding(0, 3, 16, 3)
+    return $c
+}
+function New-Btn([int]$h) {
+    $b = New-Object System.Windows.Forms.Button
+    $b.AutoSize = $true
+    $b.AutoSizeMode = [System.Windows.Forms.AutoSizeMode]::GrowAndShrink
+    $b.MinimumSize = New-Object System.Drawing.Size(0, $h)
+    $b.Padding = New-Object System.Windows.Forms.Padding(8, 2, 8, 2)
+    $b.Margin = New-Object System.Windows.Forms.Padding(0, 0, 8, 0)
+    return $b
+}
+
+try {
+    $sfile = Join-Path $global:PA.DataDir 'settings.txt'
+    if (Test-Path -LiteralPath $sfile) {
+        $mm = [regex]::Match((Get-Content -LiteralPath $sfile -Raw), 'lang=(\d)')
+        if ($mm.Success) { $li = [int]$mm.Groups[1].Value; if ($li -ge 0 -and $li -le 2) { $global:PA.LangIdx = $li } }
+    } else {
+        $two = [System.Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName
+        if ($two -eq 'de') { $global:PA.LangIdx = 0 } elseif ($two -eq 'es') { $global:PA.LangIdx = 2 } else { $global:PA.LangIdx = 1 }
+    }
+} catch { }
+
+$wa = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
 $form = New-Object System.Windows.Forms.Form
-$form.Text = 'Analogue Pocket - SD-Karte aufräumen'
-$form.Size = New-Object System.Drawing.Size(1120, 810)
-$form.MinimumSize = New-Object System.Drawing.Size(1000, 780)
+$form.Size = New-Object System.Drawing.Size(1120, ([math]::Min(850, $wa.Height)))
+$form.MinimumSize = New-Object System.Drawing.Size(1000, 600)
 $form.StartPosition = 'CenterScreen'
 $form.Font = New-Object System.Drawing.Font('Segoe UI', 9)
 
 $lbl = New-Object System.Windows.Forms.Label
-$lbl.Text = 'Laufwerk der SD-Karte:'
 $lbl.Location = New-Object System.Drawing.Point(12, 17)
 $lbl.AutoSize = $true
 $form.Controls.Add($lbl)
 
 $combo = New-Object System.Windows.Forms.ComboBox
 $combo.DropDownStyle = 'DropDownList'
-$combo.Location = New-Object System.Drawing.Point(150, 13)
-$combo.Width = 90
+$combo.Location = New-Object System.Drawing.Point(190, 13)
+$combo.Width = 80
 $form.Controls.Add($combo)
 
 $btnFind = New-Object System.Windows.Forms.Button
-$btnFind.Text = 'Suchen'
-$btnFind.Location = New-Object System.Drawing.Point(250, 11)
-$btnFind.Size = New-Object System.Drawing.Size(80, 28)
+$btnFind.Location = New-Object System.Drawing.Point(280, 11)
+$btnFind.Size = New-Object System.Drawing.Size(90, 28)
 $form.Controls.Add($btnFind)
 
 $btnScan = New-Object System.Windows.Forms.Button
-$btnScan.Text = 'Karte prüfen (Vorschau)'
-$btnScan.Location = New-Object System.Drawing.Point(345, 11)
-$btnScan.Size = New-Object System.Drawing.Size(210, 28)
+$btnScan.Location = New-Object System.Drawing.Point(380, 11)
+$btnScan.Size = New-Object System.Drawing.Size(240, 28)
 $btnScan.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
 $form.Controls.Add($btnScan)
 
+$lblLang = New-Object System.Windows.Forms.Label
+$lblLang.Location = New-Object System.Drawing.Point(870, 17)
+$lblLang.AutoSize = $true
+$lblLang.Anchor = 'Top,Right'
+$form.Controls.Add($lblLang)
+
+$cmbLang = New-Object System.Windows.Forms.ComboBox
+$cmbLang.DropDownStyle = 'DropDownList'
+$cmbLang.Location = New-Object System.Drawing.Point(960, 13)
+$cmbLang.Width = 130
+$cmbLang.Anchor = 'Top,Right'
+[void]$cmbLang.Items.Add('Deutsch')
+[void]$cmbLang.Items.Add('English')
+[void]$cmbLang.Items.Add('Español')
+$cmbLang.SelectedIndex = $global:PA.LangIdx
+$form.Controls.Add($cmbLang)
+
 $tabs = New-Object System.Windows.Forms.TabControl
 $tabs.Location = New-Object System.Drawing.Point(12, 50)
-$tabs.Size = New-Object System.Drawing.Size(1085, 565)
+$tabs.Size = New-Object System.Drawing.Size(1080, ($form.ClientSize.Height - 50 - 130))
 $tabs.Anchor = 'Top,Left,Right,Bottom'
 $form.Controls.Add($tabs)
 
 $tab1 = New-Object System.Windows.Forms.TabPage
-$tab1.Text = 'Cores: behalten oder entfernen'
+$tab1.AutoScroll = $true
 $tabs.TabPages.Add($tab1)
 $tab3 = New-Object System.Windows.Forms.TabPage
-$tab3.Text = 'Saves sichern'
+$tab3.AutoScroll = $true
 $tabs.TabPages.Add($tab3)
 $tab2 = New-Object System.Windows.Forms.TabPage
-$tab2.Text = 'Rückgängig / _to_delete'
 $tabs.TabPages.Add($tab2)
 
 # --- Tab 1
 $lblS = New-Object System.Windows.Forms.Label
-$lblS.Text = 'Suche:'
 $lblS.Location = New-Object System.Drawing.Point(10, 13)
 $lblS.AutoSize = $true
 $tab1.Controls.Add($lblS)
 
 $txtSearch = New-Object System.Windows.Forms.TextBox
-$txtSearch.Location = New-Object System.Drawing.Point(60, 9)
-$txtSearch.Width = 220
+$txtSearch.Location = New-Object System.Drawing.Point(70, 9)
+$txtSearch.Width = 200
 $tab1.Controls.Add($txtSearch)
 
 $lblF = New-Object System.Windows.Forms.Label
-$lblF.Text = 'Anzeigen:'
-$lblF.Location = New-Object System.Drawing.Point(300, 13)
+$lblF.Location = New-Object System.Drawing.Point(290, 13)
 $lblF.AutoSize = $true
 $tab1.Controls.Add($lblF)
 
@@ -605,13 +990,12 @@ $cmbFilter = New-Object System.Windows.Forms.ComboBox
 $cmbFilter.DropDownStyle = 'DropDownList'
 $cmbFilter.Location = New-Object System.Drawing.Point(365, 9)
 $cmbFilter.Width = 290
-[void]$cmbFilter.Items.Add('Alle Cores')
-[void]$cmbFilter.Items.Add('Nur Cores ohne Spieledateien')
-[void]$cmbFilter.Items.Add('Nur Cores mit Spieledateien')
-[void]$cmbFilter.Items.Add('Nur zum Entfernen markierte')
-[void]$cmbFilter.Items.Add('Nur zum Behalten (nicht markierte)')
-$cmbFilter.SelectedIndex = 0
 $tab1.Controls.Add($cmbFilter)
+
+$cbGroup = New-Object System.Windows.Forms.CheckBox
+$cbGroup.AutoSize = $true
+$cbGroup.Location = New-Object System.Drawing.Point(680, 11)
+$tab1.Controls.Add($cbGroup)
 
 $imgList = New-Object System.Windows.Forms.ImageList
 $imgList.ImageSize = New-Object System.Drawing.Size(40, 40)
@@ -625,61 +1009,49 @@ $lv.GridLines = $true
 $lv.HideSelection = $false
 $lv.SmallImageList = $imgList
 $lv.Location = New-Object System.Drawing.Point(6, 38)
-$lv.Size = New-Object System.Drawing.Size(1063, 340)
+$lv.Size = New-Object System.Drawing.Size(1058, 366)
 $lv.Anchor = 'Top,Left,Right,Bottom'
-[void]$lv.Columns.Add('Core  (Haken = ENTFERNEN)', 250)
-[void]$lv.Columns.Add('Beschreibung (openFPGA Library)', 280)
-[void]$lv.Columns.Add('Plattform', 100)
-[void]$lv.Columns.Add('Größe', 70)
-[void]$lv.Columns.Add('Entscheidung', 90)
-[void]$lv.Columns.Add('Hinweis', 300)
+[void]$lv.Columns.Add('c1', 250)
+[void]$lv.Columns.Add('c2', 280)
+[void]$lv.Columns.Add('c3', 100)
+[void]$lv.Columns.Add('c4', 70)
+[void]$lv.Columns.Add('c5', 90)
+[void]$lv.Columns.Add('c6', 300)
 $tab1.Controls.Add($lv)
 
-function New-Cb([string]$text, [int]$x, [int]$y, [bool]$checked) {
-    $c = New-Object System.Windows.Forms.CheckBox
-    $c.Text = $text
-    $c.Checked = $checked
-    $c.Location = New-Object System.Drawing.Point($x, $y)
-    $c.AutoSize = $true
-    $c.Anchor = 'Bottom,Left'
-    return $c
-}
-function New-Btn([string]$text, [int]$x, [int]$y, [int]$w) {
-    $b = New-Object System.Windows.Forms.Button
-    $b.Text = $text
-    $b.Location = New-Object System.Drawing.Point($x, $y)
-    $b.Size = New-Object System.Drawing.Size($w, 28)
-    $b.Anchor = 'Bottom,Left'
-    return $b
-}
+$pnlCb = New-Flow 6 410 1058 28
+$cbAssets = New-Cb $true
+$cbPlat = New-Cb $true
+$cbData = New-Cb $true
+$cbSaves = New-Cb $false
+foreach ($c in @($cbAssets, $cbPlat, $cbData, $cbSaves)) { $pnlCb.Controls.Add($c) }
+$tab1.Controls.Add($pnlCb)
 
-$cbAssets = New-Cb 'Assets-Ordner mitnehmen' 10 388 $true
-$cbPlat   = New-Cb 'Platforms-Dateien mitnehmen' 210 388 $true
-$cbData   = New-Cb 'Settings und Presets dieser Cores' 430 388 $true
-$cbSaves  = New-Cb 'Auch Saves und Save States dieser Cores (Spielstände!)' 680 388 $false
-$cbSkip   = New-Cb 'Im Pocket Updater auf "überspringen" setzen (damit sie nicht zurückkommen)' 10 412 $true
-foreach ($c in @($cbAssets, $cbPlat, $cbData, $cbSaves, $cbSkip)) { $tab1.Controls.Add($c) }
+$pnlSkip = New-Flow 6 438 1058 28
+$cbSkip = New-Cb $true
+$pnlSkip.Controls.Add($cbSkip)
+$tab1.Controls.Add($pnlSkip)
 
-$btnRec      = New-Btn 'Empfehlung setzen' 10 444 150
-$btnNone     = New-Btn 'Alle behalten' 168 444 120
-$btnMarkRem  = New-Btn 'Auswahl: Entfernen' 310 444 150
-$btnMarkKeep = New-Btn 'Auswahl: Behalten' 468 444 150
-$btnPreview  = New-Btn 'Vorschau der Aktion' 10 480 170
-$btnRun      = New-Btn 'Markierte nach _to_delete verschieben' 190 480 300
+$pnlA = New-Flow 6 470 1058 32
+$btnRec = New-Btn 28; $btnNone = New-Btn 28; $btnMarkRem = New-Btn 28; $btnMarkKeep = New-Btn 28; $btnOnly = New-Btn 28
+foreach ($c in @($btnRec, $btnNone, $btnMarkRem, $btnMarkKeep, $btnOnly)) { $pnlA.Controls.Add($c) }
+$tab1.Controls.Add($pnlA)
+
+$pnlB = New-Flow 6 506 1058 32
+$btnPreview = New-Btn 28; $btnRun = New-Btn 28; $btnLib = New-Btn 28
 $btnRun.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
-foreach ($c in @($btnRec, $btnNone, $btnMarkRem, $btnMarkKeep, $btnPreview, $btnRun)) { $tab1.Controls.Add($c) }
+foreach ($c in @($btnPreview, $btnRun, $btnLib)) { $pnlB.Controls.Add($c) }
+$tab1.Controls.Add($pnlB)
 
 $lblSel = New-Object System.Windows.Forms.Label
-$lblSel.Text = ''
-$lblSel.Location = New-Object System.Drawing.Point(510, 487)
+$lblSel.Location = New-Object System.Drawing.Point(10, 544)
 $lblSel.AutoSize = $true
 $lblSel.Anchor = 'Bottom,Left'
 $tab1.Controls.Add($lblSel)
 
 $lblTip = New-Object System.Windows.Forms.Label
-$lblTip.Text = 'Tipp: Mehrere Zeilen mit Strg/Umschalt markieren, dann "Auswahl: Entfernen" oder "Auswahl: Behalten". Rot hinterlegt = wird entfernt.'
-$lblTip.Location = New-Object System.Drawing.Point(635, 452)
-$lblTip.AutoSize = $true
+$lblTip.Location = New-Object System.Drawing.Point(10, 566)
+$lblTip.Size = New-Object System.Drawing.Size(1050, 34)
 $lblTip.Anchor = 'Bottom,Left'
 $tab1.Controls.Add($lblTip)
 
@@ -691,64 +1063,91 @@ $lvS.FullRowSelect = $true
 $lvS.GridLines = $true
 $lvS.HideSelection = $false
 $lvS.Location = New-Object System.Drawing.Point(6, 6)
-$lvS.Size = New-Object System.Drawing.Size(1063, 340)
+$lvS.Size = New-Object System.Drawing.Size(1058, 392)
 $lvS.Anchor = 'Top,Left,Right,Bottom'
-[void]$lvS.Columns.Add('Ordner auf der Karte', 560)
-[void]$lvS.Columns.Add('Dateien', 90)
-[void]$lvS.Columns.Add('Größe', 100)
+[void]$lvS.Columns.Add('c1', 560)
+[void]$lvS.Columns.Add('c2', 90)
+[void]$lvS.Columns.Add('c3', 100)
 $tab3.Controls.Add($lvS)
 
-$btnSRefresh = New-Btn 'Liste aktualisieren' 10 356 160
-$btnSAll     = New-Btn 'Alle markieren' 178 356 130
-$btnSNone    = New-Btn 'Keine markieren' 316 356 130
+$pnlS1 = New-Flow 6 406 1058 32
+$btnSRefresh = New-Btn 28; $btnSAll = New-Btn 28; $btnSNone = New-Btn 28
+foreach ($c in @($btnSRefresh, $btnSAll, $btnSNone)) { $pnlS1.Controls.Add($c) }
+$tab3.Controls.Add($pnlS1)
+
 $lblSTotal = New-Object System.Windows.Forms.Label
-$lblSTotal.Text = ''
-$lblSTotal.Location = New-Object System.Drawing.Point(465, 363)
+$lblSTotal.Location = New-Object System.Drawing.Point(10, 442)
 $lblSTotal.AutoSize = $true
 $lblSTotal.Anchor = 'Bottom,Left'
+$tab3.Controls.Add($lblSTotal)
+
 $lblDest = New-Object System.Windows.Forms.Label
-$lblDest.Text = 'Zielordner für das Backup:'
-$lblDest.Location = New-Object System.Drawing.Point(10, 400)
+$lblDest.Location = New-Object System.Drawing.Point(10, 470)
 $lblDest.AutoSize = $true
 $lblDest.Anchor = 'Bottom,Left'
+$tab3.Controls.Add($lblDest)
+
 $txtDest = New-Object System.Windows.Forms.TextBox
-$txtDest.Location = New-Object System.Drawing.Point(170, 396)
-$txtDest.Width = 640
+$txtDest.Location = New-Object System.Drawing.Point(210, 466)
+$txtDest.Width = 600
 $txtDest.Anchor = 'Bottom,Left'
 $txtDest.Text = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Pocket-Backups')
-$btnDest = New-Btn 'Wählen ...' 820 394 110
-$btnBackup = New-Btn 'Backup erstellen (ZIP)' 10 436 230
+$tab3.Controls.Add($txtDest)
+
+$btnDest = New-Object System.Windows.Forms.Button
+$btnDest.Location = New-Object System.Drawing.Point(820, 464)
+$btnDest.Size = New-Object System.Drawing.Size(120, 28)
+$btnDest.Anchor = 'Bottom,Left'
+$tab3.Controls.Add($btnDest)
+
+$pnlS2 = New-Flow 6 502 1058 32
+$btnBackup = New-Btn 28; $btnRestoreZip = New-Btn 28
 $btnBackup.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
-$btnRestoreZip = New-Btn 'Backup zurückspielen ...' 250 436 200
-$cbOver = New-Cb 'Beim Zurückspielen vorhandene Dateien überschreiben' 465 441 $false
+$cbOver = New-Cb $false
+$cbOver.Margin = New-Object System.Windows.Forms.Padding(8, 5, 0, 3)
+foreach ($c in @($btnBackup, $btnRestoreZip, $cbOver)) { $pnlS2.Controls.Add($c) }
+$tab3.Controls.Add($pnlS2)
+
 $lblSNote = New-Object System.Windows.Forms.Label
-$lblSNote.Text = 'Das Backup ist eine ZIP-Datei auf deinem Computer (nicht auf der Karte). Gesichert wird nur, es wird nichts verändert. Beim Zurückspielen werden vorhandene Dateien standardmäßig übersprungen.'
-$lblSNote.Location = New-Object System.Drawing.Point(10, 478)
-$lblSNote.AutoSize = $true
+$lblSNote.Location = New-Object System.Drawing.Point(10, 540)
+$lblSNote.Size = New-Object System.Drawing.Size(1050, 44)
 $lblSNote.Anchor = 'Bottom,Left'
-foreach ($c in @($btnSRefresh, $btnSAll, $btnSNone, $lblSTotal, $lblDest, $txtDest, $btnDest, $btnBackup, $btnRestoreZip, $cbOver, $lblSNote)) { $tab3.Controls.Add($c) }
+$tab3.Controls.Add($lblSNote)
 
 # --- Tab 2
 $lb = New-Object System.Windows.Forms.ListBox
 $lb.Location = New-Object System.Drawing.Point(6, 6)
-$lb.Size = New-Object System.Drawing.Size(1063, 250)
+$lb.Size = New-Object System.Drawing.Size(1058, 250)
 $lb.Anchor = 'Top,Left,Right'
 $tab2.Controls.Add($lb)
 
-$cbReset = New-Cb 'Beim Zurückholen im Pocket Updater "überspringen" wieder aufheben' 10 268 $true
-$cbReset.Anchor = 'Top,Left'
+$cbReset = New-Object System.Windows.Forms.CheckBox
+$cbReset.Checked = $true
+$cbReset.Location = New-Object System.Drawing.Point(10, 268)
+$cbReset.AutoSize = $true
 $tab2.Controls.Add($cbReset)
 
-$btnRestore = New-Btn 'Ausgewählten Durchlauf zurückholen' 10 300 250
-$btnOpen = New-Btn 'Ordner im Explorer öffnen' 270 300 190
-$btnDel = New-Btn 'Ausgewählten Durchlauf ENDGÜLTIG löschen' 10 350 300
-$btnRestore.Anchor = 'Top,Left'; $btnOpen.Anchor = 'Top,Left'; $btnDel.Anchor = 'Top,Left'
+$pnlR1 = New-Object System.Windows.Forms.FlowLayoutPanel
+$pnlR1.Location = New-Object System.Drawing.Point(6, 300)
+$pnlR1.Size = New-Object System.Drawing.Size(1058, 32)
+$pnlR1.WrapContents = $false
+$btnRestore = New-Btn 28; $btnOpen = New-Btn 28
+foreach ($c in @($btnRestore, $btnOpen)) { $pnlR1.Controls.Add($c) }
+$tab2.Controls.Add($pnlR1)
+
+$btnLock = New-Btn 28
+$btnLock.Location = New-Object System.Drawing.Point(10, 340)
+$tab2.Controls.Add($btnLock)
+
+$btnDel = New-Btn 28
+$btnDel.Location = New-Object System.Drawing.Point(10, 400)
 $btnDel.ForeColor = [System.Drawing.Color]::DarkRed
+$tab2.Controls.Add($btnDel)
+
 $lblDel = New-Object System.Windows.Forms.Label
-$lblDel.Text = 'Erst löschen, wenn du den Pocket getestet hast. Danach gibt es kein Zurück mehr.'
-$lblDel.Location = New-Object System.Drawing.Point(320, 356)
+$lblDel.Location = New-Object System.Drawing.Point(10, 434)
 $lblDel.AutoSize = $true
-foreach ($c in @($btnRestore, $btnOpen, $btnDel, $lblDel)) { $tab2.Controls.Add($c) }
+$tab2.Controls.Add($lblDel)
 
 # --- Log und Status
 $txtLog = New-Object System.Windows.Forms.TextBox
@@ -756,15 +1155,14 @@ $txtLog.Multiline = $true
 $txtLog.ReadOnly = $true
 $txtLog.ScrollBars = 'Vertical'
 $txtLog.Font = New-Object System.Drawing.Font('Consolas', 9)
-$txtLog.Location = New-Object System.Drawing.Point(12, 622)
-$txtLog.Size = New-Object System.Drawing.Size(1085, 105)
+$txtLog.Location = New-Object System.Drawing.Point(12, ($form.ClientSize.Height - 122))
+$txtLog.Size = New-Object System.Drawing.Size(1080, 96)
 $txtLog.Anchor = 'Bottom,Left,Right'
 $form.Controls.Add($txtLog)
 
 $lblStatus = New-Object System.Windows.Forms.Label
-$lblStatus.Text = 'Bereit. Zuerst "Karte prüfen (Vorschau)" klicken.'
-$lblStatus.Location = New-Object System.Drawing.Point(12, 732)
-$lblStatus.Size = New-Object System.Drawing.Size(1085, 20)
+$lblStatus.Location = New-Object System.Drawing.Point(12, ($form.ClientSize.Height - 22))
+$lblStatus.Size = New-Object System.Drawing.Size(1080, 20)
 $lblStatus.Anchor = 'Bottom,Left,Right'
 $form.Controls.Add($lblStatus)
 
@@ -774,10 +1172,47 @@ $global:PA.ImgList = $imgList
 
 # ---------------------------------------------------------------- Logik der Oberfläche
 
+function Apply-Language {
+    $prevBusy = $global:PA.Busy
+    $global:PA.Busy = $true
+    $form.Text = L 'form'
+    $lbl.Text = L 'drive'
+    $btnFind.Text = L 'find'
+    $btnScan.Text = L 'scan'
+    $lblLang.Text = L 'lang'
+    $tab1.Text = L 'tab1'
+    $tab2.Text = L 'tab2'
+    $tab3.Text = L 'tab3'
+    $lblS.Text = L 'search'
+    $lblF.Text = L 'show'
+    $idx = $cmbFilter.SelectedIndex
+    $cmbFilter.Items.Clear()
+    foreach ($k in @('f0', 'f1', 'f2', 'f3', 'f4', 'f5')) { [void]$cmbFilter.Items.Add((L $k)) }
+    if ($idx -lt 0) { $idx = 0 }
+    $cmbFilter.SelectedIndex = $idx
+    $cbGroup.Text = L 'group'
+    $lv.Columns[0].Text = L 'col1'; $lv.Columns[1].Text = L 'col2'; $lv.Columns[2].Text = L 'col3'
+    $lv.Columns[3].Text = L 'col4'; $lv.Columns[4].Text = L 'col5'; $lv.Columns[5].Text = L 'col6'
+    $cbAssets.Text = L 'cbAssets'; $cbPlat.Text = L 'cbPlat'; $cbData.Text = L 'cbData'; $cbSaves.Text = L 'cbSaves'; $cbSkip.Text = L 'cbSkip'
+    $btnRec.Text = L 'btnRec'; $btnNone.Text = L 'btnNone'; $btnMarkRem.Text = L 'btnRem'; $btnMarkKeep.Text = L 'btnKeepSel'; $btnOnly.Text = L 'btnOnly'
+    $btnPreview.Text = L 'btnPrev'; $btnRun.Text = L 'btnRun'; $btnLib.Text = L 'btnLib'
+    $lblTip.Text = L 'tip'
+    $lvS.Columns[0].Text = L 'sCol1'; $lvS.Columns[1].Text = L 'sCol2'; $lvS.Columns[2].Text = L 'sCol3'
+    $btnSRefresh.Text = L 'sRefresh'; $btnSAll.Text = L 'sAll'; $btnSNone.Text = L 'sNone'
+    $lblDest.Text = L 'sDest'; $btnDest.Text = L 'sPick'
+    $btnBackup.Text = L 'sBackup'; $btnRestoreZip.Text = L 'sRestore'; $cbOver.Text = L 'sOver'
+    $lblSNote.Text = L 'sNote'
+    $cbReset.Text = L 'cbReset'
+    $btnRestore.Text = L 'btnRestore'; $btnOpen.Text = L 'btnOpen'; $btnLock.Text = L 'btnLock'; $btnDel.Text = L 'btnDel'
+    $lblDel.Text = L 'delWarn'
+    $global:PA.Busy = $prevBusy
+    if ($global:PA.Rows.Count -eq 0) { $lblStatus.Text = L 'ready' }
+}
+
 function Test-RowVisible($r) {
     $q = $txtSearch.Text.Trim()
     if ($q -ne '') {
-        $hay = ($r.Name + ' ' + $r.Desc + ' ' + ($r.Own -join ' '))
+        $hay = ($r.Name + ' ' + (Get-Desc $r) + ' ' + ($r.Own -join ' ') + ' ' + (Get-PlatName $r.Primary))
         if ($hay.IndexOf($q, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) { return $false }
     }
     $mode = $cmbFilter.SelectedIndex
@@ -785,6 +1220,7 @@ function Test-RowVisible($r) {
     if ($mode -eq 2) { return ($r.Cat -eq 'D') }
     if ($mode -eq 3) { return [bool]$global:PA.Remove[$r.Name] }
     if ($mode -eq 4) { return (-not [bool]$global:PA.Remove[$r.Name]) }
+    if ($mode -eq 5) { return [bool]$r.Multi }
     return $true
 }
 
@@ -795,10 +1231,10 @@ function Set-ItemState($it, [bool]$remove) {
     $global:PA.Loading = $prev
     $global:PA.Remove[$it.Tag.Name] = $remove
     if ($remove) {
-        $it.SubItems[4].Text = 'ENTFERNEN'
+        $it.SubItems[4].Text = L 'remove'
         $it.BackColor = [System.Drawing.Color]::FromArgb(255, 226, 222)
     } else {
-        $it.SubItems[4].Text = 'Behalten'
+        $it.SubItems[4].Text = L 'keep'
         $it.BackColor = [System.Drawing.SystemColors]::Window
     }
 }
@@ -813,8 +1249,8 @@ function Update-SelLabel {
     foreach ($r in $global:PA.Rows) {
         if ($global:PA.Remove[$r.Name]) { $n++; $bytes += $r.Bytes; if ($r.Cat -eq 'D') { $d++ } }
     }
-    $t = ('{0} Cores zum Entfernen markiert (Core-Dateien ca. {1} MB)' -f $n, (Format-MB $bytes))
-    if ($d -gt 0) { $t += (', davon {0} MIT Spieledateien' -f $d) }
+    $t = ((L 'selLabel') -f $n, (Format-MB $bytes))
+    if ($d -gt 0) { $t += ((L 'selGames') -f $d) }
     $lblSel.Text = $t
 }
 
@@ -824,7 +1260,7 @@ function Build-Images {
     $i = 0
     foreach ($r in $global:PA.Rows) {
         $i++
-        if (($i % 40) -eq 0) { Set-Status ('Lade Bilder ... {0} von {1}' -f $i, $global:PA.Rows.Count) }
+        if (($i % 40) -eq 0) { Set-Status ((L 'loadImg') -f $i, $global:PA.Rows.Count) }
         $b64 = ''
         if ($global:PA.Info.ContainsKey($r.Name)) { $b64 = $global:PA.Info[$r.Name].Png }
         $bmp = New-CoreIcon $r.Name $b64
@@ -845,9 +1281,9 @@ function Fill-Roots {
             for ($k = 0; $k -lt $combo.Items.Count; $k++) { if ($combo.Items[$k] -eq $selfRoot) { $idx = $k } }
         }
         $combo.SelectedIndex = $idx
-        Set-Status ('Karte gefunden: ' + $combo.SelectedItem)
+        Set-Status ((L 'cardFound') -f $combo.SelectedItem)
     } else {
-        Set-Status 'Keine Pocket-Karte gefunden (Ordner Cores und Assets). SD-Karte einstecken und "Suchen" klicken.'
+        Set-Status (L 'cardNone')
     }
 }
 
@@ -856,28 +1292,41 @@ function Fill-List {
     $lv.BeginUpdate()
     $lv.Items.Clear()
     $lv.Groups.Clear()
+    $vis = @($global:PA.Rows | Where-Object { Test-RowVisible $_ })
     $gr = @{}
-    $gr['A'] = New-Object System.Windows.Forms.ListViewGroup('Keine Spieledateien im Assets-Ordner (Empfehlung: entfernen)')
-    $gr['C'] = New-Object System.Windows.Forms.ListViewGroup('Nur .bin-Dateien (BIOS oder Spiel - bitte selbst entscheiden)')
-    $gr['B'] = New-Object System.Windows.Forms.ListViewGroup('Kein Assets-Ordner (Tools / Mini-Cores)')
-    $gr['E'] = New-Object System.Windows.Forms.ListViewGroup('Ohne eigene Plattform (Tools / Zusatz-Cores)')
-    $gr['D'] = New-Object System.Windows.Forms.ListViewGroup('Mit Spieledateien (bleiben, außer du markierst sie selbst)')
-    foreach ($k in @('A', 'C', 'B', 'E', 'D')) { [void]$lv.Groups.Add($gr[$k]) }
-    foreach ($r in $global:PA.Rows) {
-        if (-not (Test-RowVisible $r)) { continue }
+    $byGroup = $cbGroup.Checked
+    if ($byGroup) {
+        $pc = @{}
+        foreach ($r in $vis) { $pc[[string]$r.Primary] = [int]$r.PlatCount }
+        $keys = @($pc.Keys | Sort-Object @{ Expression = { -1 * $pc[$_] } }, @{ Expression = { (Get-PlatName $_) } })
+        foreach ($k in $keys) {
+            if ($k -eq '') { $title = L 'gNone' } else { $title = ((L 'gPlat') -f (Get-PlatName $k), $k, $pc[$k]) }
+            $g = New-Object System.Windows.Forms.ListViewGroup($title)
+            [void]$lv.Groups.Add($g)
+            $gr[$k] = $g
+        }
+    } else {
+        $titles = @{ A = 'gA'; C = 'gC'; B = 'gB'; E = 'gE'; D = 'gD' }
+        foreach ($k in @('A', 'C', 'B', 'E', 'D')) {
+            $g = New-Object System.Windows.Forms.ListViewGroup((L $titles[$k]))
+            [void]$lv.Groups.Add($g)
+            $gr[$k] = $g
+        }
+    }
+    foreach ($r in $vis) {
         $it = New-Object System.Windows.Forms.ListViewItem($r.Name)
         $it.ImageKey = $r.Name
-        [void]$it.SubItems.Add($r.Desc)
+        [void]$it.SubItems.Add((Get-Desc $r))
         [void]$it.SubItems.Add(($r.Own -join ', '))
         [void]$it.SubItems.Add((Format-MB $r.Bytes) + ' MB')
-        [void]$it.SubItems.Add('Behalten')
-        [void]$it.SubItems.Add($r.Hint)
+        [void]$it.SubItems.Add((L 'keep'))
+        [void]$it.SubItems.Add((Get-Hint $r))
         $it.Tag = $r
-        $it.Group = $gr[$r.Cat]
+        if ($byGroup) { $it.Group = $gr[[string]$r.Primary] } else { $it.Group = $gr[$r.Cat] }
         [void]$lv.Items.Add($it)
         if ($global:PA.Remove[$r.Name]) {
             $it.Checked = $true
-            $it.SubItems[4].Text = 'ENTFERNEN'
+            $it.SubItems[4].Text = L 'remove'
             $it.BackColor = [System.Drawing.Color]::FromArgb(255, 226, 222)
         }
     }
@@ -890,31 +1339,27 @@ function Fill-Runs {
     $lb.Items.Clear()
     $global:PA.Runs = @(Get-Runs)
     foreach ($r in $global:PA.Runs) {
-        [void]$lb.Items.Add(('{0}   |   {1} Cores   |   {2} MB' -f $r.Name, $r.Cores, (Format-MB $r.Bytes)))
+        [void]$lb.Items.Add(((L 'runLine') -f $r.Name, $r.Cores, (Format-MB $r.Bytes)))
     }
-    if ($global:PA.Runs.Count -eq 0) { [void]$lb.Items.Add('(Kein Durchlauf in _to_delete vorhanden)') }
+    if ($global:PA.Runs.Count -eq 0) { [void]$lb.Items.Add((L 'runNone')) }
 }
 
 function Update-SaveLabel {
     if ($global:PA.Loading) { return }
     $n = 0; $f = 0; $b = 0
     foreach ($it in $lvS.CheckedItems) { $n++; $f += $it.Tag.Files; $b += $it.Tag.Bytes }
-    $lblSTotal.Text = ('{0} Ordner markiert: {1} Dateien, {2}' -f $n, $f, (Format-Size $b))
+    $lblSTotal.Text = ((L 'sTotal') -f $n, $f, (Format-Size $b))
 }
 
-function Fill-Saves {
-    if (-not $global:PA.Root) { return }
-    Set-Status 'Suche Saves, Save States, Settings und Presets ...'
+function Render-Saves {
     $global:PA.Loading = $true
     $lvS.BeginUpdate()
     $lvS.Items.Clear()
     $lvS.Groups.Clear()
     $groups = @{}
-    $entries = @(Get-SaveEntries)
-    $global:PA.SaveRows = $entries
-    foreach ($e in $entries) {
+    foreach ($e in @($global:PA.SaveRows)) {
         if (-not $groups.ContainsKey($e.Group)) {
-            $g = New-Object System.Windows.Forms.ListViewGroup($e.Group)
+            $g = New-Object System.Windows.Forms.ListViewGroup((L $e.Group))
             [void]$lvS.Groups.Add($g)
             $groups[$e.Group] = $g
         }
@@ -929,7 +1374,14 @@ function Fill-Saves {
     $lvS.EndUpdate()
     $global:PA.Loading = $false
     Update-SaveLabel
-    Set-Status ('{0} Ordner mit Dateien gefunden.' -f $entries.Count)
+}
+
+function Fill-Saves {
+    if (-not $global:PA.Root) { return }
+    Set-Status (L 'sSearching')
+    $global:PA.SaveRows = @(Get-SaveEntries)
+    Render-Saves
+    Set-Status ((L 'sFound') -f $global:PA.SaveRows.Count)
 }
 
 function Use-Safe([scriptblock]$Action) {
@@ -937,16 +1389,21 @@ function Use-Safe([scriptblock]$Action) {
     $global:PA.Busy = $true
     $form.Cursor = [System.Windows.Forms.Cursors]::WaitCursor
     try { & $Action }
-    catch { Show-Msg ('Fehler: ' + $_.Exception.Message) 'Fehler' 'OK' 'Error' | Out-Null; Write-Log ('FEHLER: ' + $_.Exception.Message) }
+    catch { Show-Msg ((L 'errText') -f $_.Exception.Message) (L 'err') 'OK' 'Error' | Out-Null; Write-Log ('ERROR: ' + $_.Exception.Message) }
     finally { $form.Cursor = [System.Windows.Forms.Cursors]::Default; $global:PA.Busy = $false }
 }
 
 function Require-Root {
     if (-not $global:PA.Root) {
-        Show-Msg 'Bitte zuerst die SD-Karte auswählen ("Suchen") und "Karte prüfen" klicken.' 'Keine Karte' 'OK' 'Information' | Out-Null
+        Show-Msg (L 'noRoot') (L 'noRootTitle') 'OK' 'Information' | Out-Null
         return $false
     }
     return $true
+}
+
+function Reset-Marks {
+    $global:PA.Remove = @{}
+    foreach ($r in $global:PA.Rows) { $global:PA.Remove[$r.Name] = ($r.Cat -eq 'A') }
 }
 
 $lv.Add_ItemChecked({
@@ -957,7 +1414,25 @@ $lv.Add_ItemChecked({
 $lvS.Add_ItemChecked({ Update-SaveLabel })
 
 $txtSearch.Add_TextChanged({ if (-not $global:PA.Busy) { Fill-List } })
-$cmbFilter.Add_SelectedIndexChanged({ if (-not $global:PA.Busy) { Fill-List } })
+$cmbFilter.Add_SelectedIndexChanged({
+    if ($global:PA.Busy) { return }
+    if (($cmbFilter.SelectedIndex -eq 5) -and (-not $cbGroup.Checked)) { $cbGroup.Checked = $true }
+    Fill-List
+})
+$cbGroup.Add_CheckedChanged({ if (-not $global:PA.Busy) { Fill-List } })
+
+$cmbLang.Add_SelectedIndexChanged({
+    if ($cmbLang.SelectedIndex -lt 0) { return }
+    $global:PA.LangIdx = $cmbLang.SelectedIndex
+    try {
+        if (-not (Test-Path -LiteralPath $global:PA.DataDir)) { New-Item -ItemType Directory -Force -Path $global:PA.DataDir | Out-Null }
+        [System.IO.File]::WriteAllText((Join-Path $global:PA.DataDir 'settings.txt'), ('lang=' + $global:PA.LangIdx), (New-Object System.Text.UTF8Encoding($false)))
+    } catch { }
+    Apply-Language
+    if ($global:PA.Rows.Count -gt 0) { Fill-List }
+    if ($global:PA.Root) { Fill-Runs }
+    if ($global:PA.SaveRows.Count -gt 0) { Render-Saves }
+})
 
 $combo.Add_SelectedIndexChanged({
     if ($combo.SelectedItem) { $global:PA.Root = [string]$combo.SelectedItem }
@@ -968,76 +1443,85 @@ $btnFind.Add_Click({ Use-Safe { Fill-Roots } })
 $btnScan.Add_Click({
     Use-Safe {
         if (-not $combo.SelectedItem) { Fill-Roots }
-        if (-not $combo.SelectedItem) { Show-Msg 'Keine Pocket-SD-Karte gefunden. Bitte Karte einstecken und auf "Suchen" klicken.' 'Keine Karte' 'OK' 'Warning' | Out-Null; return }
+        if (-not $combo.SelectedItem) { Show-Msg (L 'noCard') (L 'noRootTitle') 'OK' 'Warning' | Out-Null; return }
         $global:PA.Root = [string]$combo.SelectedItem
         $txtLog.Clear()
-        Write-Log ('Prüfe ' + $global:PA.Root + ' ... (das kann bei einer SD-Karte eine Minute dauern)')
+        Write-Log ((L 'scanning') -f $global:PA.Root)
         $res = Invoke-Scan
         Build-Images
-        $global:PA.Remove = @{}
-        foreach ($r in $global:PA.Rows) { $global:PA.Remove[$r.Name] = ($r.Cat -eq 'A') }
+        Reset-Marks
         Fill-List
         Fill-Runs
         Fill-Saves
         $cnt = @{ A = 0; B = 0; C = 0; D = 0; E = 0 }
         foreach ($r in $global:PA.Rows) { $cnt[$r.Cat]++ }
-        Write-Log ('{0} Cores auf der Karte.' -f $res.Total)
-        Write-Log ('Ohne Spieledateien: {0}   Nur .bin: {1}   Ohne Assets-Ordner: {2}   Ohne Plattform: {3}   Mit Spieledateien: {4}' -f $cnt.A, $cnt.C, $cnt.B, $cnt.E, $cnt.D)
-        Write-Log 'Vorbelegt ist nur die Gruppe "Keine Spieledateien". Entscheide pro Core mit dem Haken, dann "Vorschau der Aktion".'
-        Set-Status 'Prüfung fertig.'
+        Write-Log ((L 'scanCount') -f $res.Total)
+        Write-Log ((L 'scanStats') -f $cnt.A, $cnt.C, $cnt.B, $cnt.E, $cnt.D)
+        Write-Log (L 'scanTip')
+        Set-Status (L 'scanDone')
     }
 })
 
-$btnRec.Add_Click({
-    foreach ($r in $global:PA.Rows) { $global:PA.Remove[$r.Name] = ($r.Cat -eq 'A') }
+$btnRec.Add_Click({ foreach ($r in $global:PA.Rows) { $global:PA.Remove[$r.Name] = ($r.Cat -eq 'A') }; Fill-List })
+$btnNone.Add_Click({ foreach ($r in $global:PA.Rows) { $global:PA.Remove[$r.Name] = $false }; Fill-List })
+$btnMarkRem.Add_Click({ foreach ($it in @($lv.SelectedItems)) { Set-ItemState $it $true }; Update-SelLabel })
+$btnMarkKeep.Add_Click({ foreach ($it in @($lv.SelectedItems)) { Set-ItemState $it $false }; Update-SelLabel })
+$btnOnly.Add_Click({
+    if ($lv.SelectedItems.Count -lt 1) { return }
+    $sel = $lv.SelectedItems[0].Tag
+    if (-not $sel.Primary) { return }
+    foreach ($r in $global:PA.Rows) {
+        if ($r.Primary -eq $sel.Primary) { $global:PA.Remove[$r.Name] = ($r.Name -ne $sel.Name) }
+    }
     Fill-List
-})
-$btnNone.Add_Click({
-    foreach ($r in $global:PA.Rows) { $global:PA.Remove[$r.Name] = $false }
-    Fill-List
-})
-$btnMarkRem.Add_Click({
-    foreach ($it in @($lv.SelectedItems)) { Set-ItemState $it $true }
-    Update-SelLabel
-})
-$btnMarkKeep.Add_Click({
-    foreach ($it in @($lv.SelectedItems)) { Set-ItemState $it $false }
-    Update-SelLabel
 })
 
 $btnPreview.Add_Click({
     Use-Safe {
         $names = Get-RemoveNames
-        if ($names.Count -eq 0) { Show-Msg 'Es ist nichts zum Entfernen markiert.' 'Vorschau' 'OK' 'Information' | Out-Null; return }
+        if ($names.Count -eq 0) { Show-Msg (L 'nothingMarked') (L 'previewTitle') 'OK' 'Information' | Out-Null; return }
         $txtLog.Clear()
         [void](Invoke-Cleanup $names $true $cbAssets.Checked $cbPlat.Checked $cbData.Checked $cbSaves.Checked $cbSkip.Checked)
-        Set-Status 'Vorschau fertig. Es wurde nichts verändert.'
+        Set-Status (L 'previewDone')
     }
 })
 
 $btnRun.Add_Click({
     Use-Safe {
         $names = Get-RemoveNames
-        if ($names.Count -eq 0) { Show-Msg 'Es ist nichts zum Entfernen markiert.' 'Verschieben' 'OK' 'Information' | Out-Null; return }
+        if ($names.Count -eq 0) { Show-Msg (L 'nothingMarked') (L 'moveTitle') 'OK' 'Information' | Out-Null; return }
         $dN = @($names | Where-Object { $global:PA.ByName[$_] -and $global:PA.ByName[$_].Cat -eq 'D' }).Count
-        $q = ('{0} Cores werden mit den angehakten Zusatzordnern nach {1}_to_delete verschoben.' -f $names.Count, $global:PA.Root)
-        if ($dN -gt 0) {
-            $q += ("`r`n`r`nACHTUNG: {0} dieser Cores haben Spieledateien. Von ihnen wird nur der Core-Ordner verschoben, die Spiele-Ordner (Assets) bleiben liegen." -f $dN)
-        }
-        if ($cbSaves.Checked) { $q += "`r`n`r`nAuch Saves und Save States dieser Cores wandern nach _to_delete." }
-        $q += "`r`n`r`nNichts wird endgültig gelöscht, du kannst alles unter 'Rückgängig' zurückholen.`r`n`r`nJetzt verschieben?"
-        if ((Show-Msg $q 'Wirklich verschieben?' 'YesNo' 'Question') -ne 'Yes') { return }
+        $q = ((L 'moveQ') -f $names.Count, $global:PA.Root)
+        if ($dN -gt 0) { $q += ("`r`n`r`n" + ((L 'moveWarnD') -f $dN)) }
+        if ($cbSaves.Checked) { $q += ("`r`n`r`n" + (L 'moveSaves')) }
+        $q += ("`r`n`r`n" + (L 'moveSafe') + "`r`n`r`n" + (L 'moveNow'))
+        if ((Show-Msg $q (L 'moveTitle') 'YesNo' 'Question') -ne 'Yes') { return }
         $txtLog.Clear()
         [void](Invoke-Cleanup $names $false $cbAssets.Checked $cbPlat.Checked $cbData.Checked $cbSaves.Checked $cbSkip.Checked)
-        Set-Status 'Fertig. Pocket testen, dann später _to_delete löschen.'
-        Show-Msg 'Fertig. Details siehst du im Protokollfenster. Der Durchlauf liegt unter _to_delete und kann zurückgeholt werden.' 'Fertig' 'OK' 'Information' | Out-Null
+        Set-Status (L 'moveDoneStatus')
+        Show-Msg (L 'moveDoneMsg') (L 'doneTitle') 'OK' 'Information' | Out-Null
         $res = Invoke-Scan
         Build-Images
-        $global:PA.Remove = @{}
-        foreach ($r in $global:PA.Rows) { $global:PA.Remove[$r.Name] = ($r.Cat -eq 'A') }
+        Reset-Marks
         Fill-List
         Fill-Runs
         Fill-Saves
+    }
+})
+
+$btnLib.Add_Click({
+    Use-Safe {
+        if ((Show-Msg (L 'libQ') (L 'libTitle') 'YesNo' 'Question') -ne 'Yes') { return }
+        $txtLog.Clear()
+        try {
+            [void](Refresh-Library)
+        } catch {
+            Write-Log ((L 'libErr') -f $_.Exception.Message)
+            Show-Msg ((L 'libErr') -f $_.Exception.Message) (L 'libTitle') 'OK' 'Warning' | Out-Null
+            return
+        }
+        if ($global:PA.Rows.Count -gt 0) { Build-Images; Fill-List }
+        Set-Status (L 'libStatus')
     }
 })
 
@@ -1047,7 +1531,7 @@ $btnSNone.Add_Click({ $global:PA.Loading = $true; foreach ($it in $lvS.Items) { 
 
 $btnDest.Add_Click({
     $fbd = New-Object System.Windows.Forms.FolderBrowserDialog
-    $fbd.Description = 'Wohin soll das Backup (ZIP-Datei) gespeichert werden?'
+    $fbd.Description = L 'sDlgDesc'
     if ($fbd.ShowDialog() -eq 'OK') { $txtDest.Text = $fbd.SelectedPath }
 })
 
@@ -1055,26 +1539,25 @@ $btnBackup.Add_Click({
     Use-Safe {
         if (-not (Require-Root)) { return }
         $sel = @($lvS.CheckedItems | ForEach-Object { $_.Tag })
-        if ($sel.Count -eq 0) { Show-Msg 'Es ist nichts markiert. Bitte zuerst "Liste aktualisieren" klicken und Ordner markieren.' 'Backup' 'OK' 'Information' | Out-Null; return }
+        if ($sel.Count -eq 0) { Show-Msg (L 'sNothing') (L 'sBackupTitle') 'OK' 'Information' | Out-Null; return }
         $dest = $txtDest.Text.Trim()
-        if ($dest -eq '') { Show-Msg 'Bitte einen Zielordner angeben.' 'Backup' 'OK' 'Information' | Out-Null; return }
+        if ($dest -eq '') { Show-Msg (L 'sNoDest') (L 'sBackupTitle') 'OK' 'Information' | Out-Null; return }
         $destFull = [System.IO.Path]::GetFullPath($dest)
         if ($destFull.StartsWith($global:PA.Root, [System.StringComparison]::OrdinalIgnoreCase)) {
             $relDest = $destFull.Substring($global:PA.Root.Length)
             foreach ($b in @('Saves', 'Memories', 'Settings', 'Presets')) {
-                if ($relDest -ieq $b -or $relDest.StartsWith($b + '\', [System.StringComparison]::OrdinalIgnoreCase)) {
-                    Show-Msg 'Der Zielordner darf nicht in einem der gesicherten Ordner liegen.' 'Backup' 'OK' 'Warning' | Out-Null; return
+                if (($relDest -ieq $b) -or $relDest.StartsWith($b + '\', [System.StringComparison]::OrdinalIgnoreCase)) {
+                    Show-Msg (L 'sInside') (L 'sBackupTitle') 'OK' 'Warning' | Out-Null; return
                 }
             }
-            $q0 = 'Der Zielordner liegt auf der SD-Karte selbst. Ein Backup auf derselben Karte schützt nicht, wenn die Karte kaputtgeht. Trotzdem dort speichern?'
-            if ((Show-Msg $q0 'Ziel auf der Karte' 'YesNo' 'Warning') -ne 'Yes') { return }
+            if ((Show-Msg (L 'sOnCard') (L 'sOnCardTitle') 'YesNo' 'Warning') -ne 'Yes') { return }
         }
         $txtLog.Clear()
         $r = Invoke-Backup $sel $destFull
-        Set-Status ('Backup fertig: ' + $r.Path)
-        $msg = ('Backup fertig.' + "`r`n`r`n" + $r.Path + "`r`n`r`n" + ('{0} Dateien gesichert.' -f $r.Count))
-        if ($r.Fail -gt 0) { $msg += ("`r`n" + ('{0} Dateien konnten nicht gesichert werden (siehe Protokoll).' -f $r.Fail)) }
-        Show-Msg $msg 'Backup' 'OK' 'Information' | Out-Null
+        Set-Status ((L 'sDoneStatus') -f $r.Path)
+        $msg = ((L 'sDoneMsg') + "`r`n`r`n" + $r.Path + "`r`n`r`n" + ((L 'sDoneCount') -f $r.Count))
+        if ($r.Fail -gt 0) { $msg += ("`r`n" + ((L 'sDoneFail') -f $r.Fail)) }
+        Show-Msg $msg (L 'sBackupTitle') 'OK' 'Information' | Out-Null
     }
 })
 
@@ -1082,31 +1565,32 @@ $btnRestoreZip.Add_Click({
     Use-Safe {
         if (-not (Require-Root)) { return }
         $ofd = New-Object System.Windows.Forms.OpenFileDialog
-        $ofd.Filter = 'Pocket-Backup (*.zip)|*.zip'
-        $ofd.Title = 'Backup auswählen'
+        $ofd.Filter = L 'sRestFilter'
+        $ofd.Title = L 'sRestPick'
         if ($ofd.ShowDialog() -ne 'OK') { return }
-        $q = ('Backup auf die Karte {0} zurückspielen?' -f $global:PA.Root) + "`r`n`r`n" + $ofd.FileName
-        if ($cbOver.Checked) { $q += "`r`n`r`nVorhandene Dateien werden ÜBERSCHRIEBEN." } else { $q += "`r`n`r`nVorhandene Dateien werden übersprungen." }
-        if ((Show-Msg $q 'Zurückspielen' 'YesNo' 'Question') -ne 'Yes') { return }
+        $q = ((L 'sRestQ') -f $global:PA.Root) + "`r`n`r`n" + $ofd.FileName
+        if ($cbOver.Checked) { $q += ("`r`n`r`n" + (L 'sRestOver')) } else { $q += ("`r`n`r`n" + (L 'sRestSkip')) }
+        if ((Show-Msg $q (L 'sRestTitle') 'YesNo' 'Question') -ne 'Yes') { return }
         $txtLog.Clear()
-        Write-Log ('Spiele zurück: ' + $ofd.FileName)
+        Write-Log ((L 'sRestLog') -f $ofd.FileName)
         Invoke-RestoreBackup $ofd.FileName $cbOver.Checked
         Fill-Saves
-        Set-Status 'Backup zurückgespielt.'
+        Set-Status (L 'sRestStatus')
     }
 })
 
 $btnRestore.Add_Click({
     Use-Safe {
+        if (-not (Require-Root)) { return }
         $i = $lb.SelectedIndex
-        if ($i -lt 0 -or $i -ge $global:PA.Runs.Count) { Show-Msg 'Bitte zuerst einen Durchlauf in der Liste auswählen.' 'Zurückholen' 'OK' 'Information' | Out-Null; return }
+        if ($i -lt 0 -or $i -ge $global:PA.Runs.Count) { Show-Msg (L 'pickRun') (L 'restoreTitle') 'OK' 'Information' | Out-Null; return }
         $run = $global:PA.Runs[$i]
-        if ((Show-Msg ('Durchlauf ' + $run.Name + ' zurück auf die Karte holen?' + "`r`n`r`nVorhandene Dateien werden NICHT überschrieben.") 'Zurückholen' 'YesNo' 'Question') -ne 'Yes') { return }
+        if ((Show-Msg (((L 'restoreQ') -f $run.Name) + "`r`n`r`n" + (L 'restoreSkip')) (L 'restoreTitle') 'YesNo' 'Question') -ne 'Yes') { return }
         $txtLog.Clear()
-        Write-Log ('Hole zurück: ' + $run.Name)
+        Write-Log ((L 'restoring') -f $run.Name)
         Invoke-Restore $run.Path $cbReset.Checked
         Fill-Runs
-        Set-Status 'Zurückgeholt. "Karte prüfen" aktualisiert die Liste.'
+        Set-Status (L 'restoredStatus')
     }
 })
 
@@ -1115,28 +1599,40 @@ $btnOpen.Add_Click({
         if (-not (Require-Root)) { return }
         $td = Join-Path $global:PA.Root '_to_delete'
         if (Test-Path -LiteralPath $td) { Start-Process explorer.exe -ArgumentList ('"' + $td + '"') }
-        else { Show-Msg 'Es gibt noch keinen Ordner _to_delete.' 'Ordner' 'OK' 'Information' | Out-Null }
+        else { Show-Msg (L 'noTd') (L 'folderTitle') 'OK' 'Information' | Out-Null }
+    }
+})
+
+$btnLock.Add_Click({
+    Use-Safe {
+        if (-not (Require-Root)) { return }
+        $txtLog.Clear()
+        Update-Locks
+        Set-Status (L 'lockStatus')
     }
 })
 
 $btnDel.Add_Click({
     Use-Safe {
+        if (-not (Require-Root)) { return }
         $i = $lb.SelectedIndex
-        if ($i -lt 0 -or $i -ge $global:PA.Runs.Count) { Show-Msg 'Bitte zuerst einen Durchlauf in der Liste auswählen.' 'Löschen' 'OK' 'Information' | Out-Null; return }
+        if ($i -lt 0 -or $i -ge $global:PA.Runs.Count) { Show-Msg (L 'pickRun') (L 'delTitle') 'OK' 'Information' | Out-Null; return }
         $run = $global:PA.Runs[$i]
-        $q1 = ('Durchlauf ' + $run.Name + ' (' + (Format-MB $run.Bytes) + ' MB) ENDGÜLTIG löschen?' + "`r`n`r`nDanach kann er nicht mehr zurückgeholt werden.")
-        if ((Show-Msg $q1 'Endgültig löschen?' 'YesNo' 'Warning') -ne 'Yes') { return }
-        if ((Show-Msg 'Wirklich sicher? Das kann nicht rückgängig gemacht werden.' 'Letzte Rückfrage' 'YesNo' 'Stop') -ne 'Yes') { return }
+        $q1 = (((L 'delQ') -f $run.Name, (Format-MB $run.Bytes)) + "`r`n`r`n" + (L 'delNoBack'))
+        if ((Show-Msg $q1 (L 'delTitle') 'YesNo' 'Warning') -ne 'Yes') { return }
+        if ((Show-Msg (L 'delLast') (L 'delLastTitle') 'YesNo' 'Stop') -ne 'Yes') { return }
         Remove-Item -LiteralPath $run.Path -Recurse -Force
-        Write-Log ('Gelöscht: ' + $run.Name)
+        Write-Log ((L 'deleted') -f $run.Name)
         Fill-Runs
     }
 })
 
+Apply-Language
+
 $form.Add_Shown({
     Use-Safe {
         Load-CoreData
-        Write-Log ('{0} Core-Beschreibungen und Bilder aus der openFPGA Library sind eingebaut.' -f $global:PA.Info.Count)
+        Write-Log ((L 'libData') -f $global:PA.Info.Count)
         Fill-Roots
         if ($global:PA.Root) { Fill-Runs }
     }
@@ -1678,10 +2174,485 @@ uniplexed.NeoMillieCD|Neo Geo CD at 1x, and CDZ at 2x, from the MiSTer Neo Geo R
 zenibako.Butterscotch|GameMaker runner: Undertale, Deltarune ch. 1 (own data needed)|iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAAAAADEa8dEAAAATUlEQVR42mNgoCtghNL/UXhoXCZiTGIi2rr/qAL/0eWpad1/wkqoZ93wVoQRd9jkqWwdLhtplDKx2shIs8DEtJGRlnGHZiMj7ZIKnQEA6SYKNQLvFZwAAAAASUVORK5CYII=
 zenibako.pico8|PICO-8 player on openfpgaOS|
 zenibako.vvvvvv|VVVVVV on openfpgaOS. Bring your own data.zip.|
+@P|2600|Atari VCS (2600)
+@P|32x|32X
+@P|5200|Atari 5200
+@P|7800|Atari 7800 ProSystem
+@P|alpha96v|Alpha Denshi 68K96V
+@P|alphamission|ASO - Armored Scrum Object
+@P|ambient|Ambient Pocket
+@P|amiga|Amiga
+@P|amstrad|Amstrad CPC
+@P|analogizertool|Analogizer Toolbox
+@P|angband|Angband
+@P|apple2e|Apple IIe
+@P|arcadia|Arcadia 2001
+@P|arduboy|Arduboy
+@P|astdelux|Asteroids Deluxe
+@P|asterix|Asterix
+@P|asteroids|Asteroids
+@P|astrocade|Astrocade
+@P|asuka|Asuka Shoot 'em Up Collection
+@P|atari_g1|Pit-Fighter
+@P|atari_g42|Atari-G42
+@P|atarist|Atari ST
+@P|atarisy2|Atari System 2
+@P|atetris|Tetris (Atari)
+@P|athena|Athena
+@P|avision|Adventure Vision
+@P|bagman|Bagman
+@P|bakraid|Battle Bakraid
+@P|bankpanic|Bank Panic
+@P|batrider|Batrider
+@P|bbcmicro|BBC Micro
+@P|berlwall|The Berlin Wall
+@P|berzerk|Berzerk
+@P|bloodwar|Blood Warrior
+@P|bombjack|Bomb Jack
+@P|bonkadv|Bonk's Adventure
+@P|bonzeadv|Bonze Adventure
+@P|bosconian|Bosconian
+@P|brapboys|B.Rap Boys
+@P|bublbobl|Bubble Bobble
+@P|butterscotch|Butterscotch
+@P|c64|C64
+@P|cadash|Cadash
+@P|cairblad|Change Air Blade
+@P|captaven|Captain America & The Avengers
+@P|capzn1|Capcom ZN-1
+@P|carttools|Cartridge Tools
+@P|cave|Mazinger Z
+@P|cave68000|Cave 68000
+@P|cbuster|Crude Buster
+@P|cdi|CD-i
+@P|chaknpop|Chack'n Pop
+@P|channel_f|Channel F
+@P|chiskit|ChisKit
+@P|cloak|Cloak & Dagger
+@P|cninja|Caveman Ninja
+@P|coleco|ColecoVision
+@P|colortvgame|Color TV-Game
+@P|combatribes|The Combatribes
+@P|congo|Congo Bongo
+@P|cps3|Capcom CPS 3
+@P|cps3jojo|JoJo's Venture
+@P|cps3jojoba|JoJo - Heritage for the Future
+@P|cps3multi|Capcom CPS 3
+@P|cps3re|Red Earth
+@P|cps3sf1|Street Fighter III: New Gen
+@P|cps3sf2|Street Fighter III: 2nd Impact
+@P|cps3sf3|Street Fighter III: 3rd Strike
+@P|creativision|CreatiVision
+@P|darkmist|The Lost Castle In Darkmist
+@P|darkseal|Dark Seal
+@P|dblewing|Double Wings
+@P|deco32|Data East 32-bit ARM
+@P|defender|Defender
+@P|demonwld|Demon's World
+@P|diablo|Diablo
+@P|diamrun|Diamond Run
+@P|dietgo|Diet Go Go
+@P|digdug|Dig Dug
+@P|dkong3|Donkey Kong 3
+@P|dkongjr|Donkey Kong Jr.
+@P|docastlefamily|Universal Do! Castle Hardware
+@P|dominos|Dominos
+@P|donkeykong|Donkey Kong
+@P|doom|Doom
+@P|dooyong|Dooyong Arcade
+@P|doubledragoniii|Double Dragon 3
+@P|dragon32|Dragon 32
+@P|dreamcast|Dreamcast
+@P|drifto94|Drift Out '94
+@P|druaga|Tower of Druaga
+@P|dstroy|Dstroy
+@P|duke3d|Duke Nukem 3D
+@P|dyger|Dyger
+@P|dynagear|Dyna Gear
+@P|edrandy|The Cliffhanger - Edward Randy
+@P|eprom|Esc Robot Monst
+@P|exerion|Exerion
+@P|flappybird|Flappy Bird
+@P|fshark|Flying Shark
+@P|gaia|Gaiapolis
+@P|galaga|Galaga
+@P|galaxianhw|Galaxian Hardware
+@P|gamate|Gamate
+@P|game_king|GameKing
+@P|gameandwatch|Game and Watch
+@P|gamecom|Game.com
+@P|gametank|GameTank
+@P|gaplus|Gaplus
+@P|garegga|Battle Garegga
+@P|gauntlet|Gauntlet
+@P|gb|Game Boy
+@P|gba|Game Boy Advance
+@P|gba_playyan|Game Boy Advance Play-Yan
+@P|gbc|Game Boy Color
+@P|gberet|Green Beret
+@P|gbprinter|Game Boy Printer
+@P|genesis|Genesis
+@P|gg|Game Gear
+@P|gijoe|G.I. Joe: A Real American Hero
+@P|gorf|Gorf
+@P|gp2_bazset|Gals Panic II (Test)
+@P|gradius|Gradius
+@P|gtmr2|Great 1000 Miles Rally 2
+@P|guts|Guts n' Glory
+@P|gyruss|Gyruss
+@P|halflife|Half-Life
+@P|heretic|Heretic
+@P|hexen|Hexen
+@P|hiimpact|High Impact Football
+@P|igspgm|IGS PolyGame Master
+@P|ikkisunsoft|Sunsoft Arcade Collection
+@P|intv|Intellivision
+@P|irem_m72|Irem M72
+@P|irem_m92|Irem M92
+@P|iremm62|Irem M62
+@P|jaguar|Atari Jaguar
+@P|jailbreak|Jailbreak
+@P|joust2|Joust 2
+@P|jt1942|jt1942
+@P|jt1943|jt1943
+@P|jt88game|jt88game
+@P|jtajax|jtajax
+@P|jtaliens|jtaliens
+@P|jtarblst|jtarblst
+@P|jtbiocom|jtbiocom
+@P|jtblkout|jtblkout
+@P|jtbtiger|jtbtiger
+@P|jtbubl|jtbubl
+@P|jtcal50|jtcal50
+@P|jtcastle|jtcastle
+@P|jtcircus|jtcircus
+@P|jtcommnd|jtcommnd
+@P|jtcomsc|jtcomsc
+@P|jtcontra|jtcontra
+@P|jtcop|jtcop
+@P|jtcps1|jtcps1
+@P|jtcps15|jtcps15
+@P|jtcps2|jtcps2
+@P|jtdd|jtdd
+@P|jtdd2|jtdd2
+@P|jtddrbl|jtddrbl
+@P|jtexed|jtexed
+@P|jtflane|jtflane
+@P|jtflstory|jtflstory
+@P|jtfround|jtfround
+@P|jtgae1|jtgae1
+@P|jtgaiden|jtgaiden
+@P|jtgals|jtgals
+@P|jtgng|jtgng
+@P|jtgrad3|jtgrad3
+@P|jtgunsmk|jtgunsmk
+@P|jtharier|jtharier
+@P|jtkarnov|jtkarnov
+@P|jtkchamp|jtkchamp
+@P|jtkicker|jtkicker
+@P|jtkiwi|jtkiwi
+@P|jtktiger|jtktiger
+@P|jtkunio|jtkunio
+@P|jtlabrun|jtlabrun
+@P|jtmeikyu|jtmeikyu
+@P|jtmidres|jtmidres
+@P|jtmikie|jtmikie
+@P|jtmx5k|jtmx5k
+@P|jtmzone|jtmzone
+@P|jtngp|jtngp
+@P|jtngpc|jtngpc
+@P|jtninja|jtninja
+@P|jtoutrun|jtoutrun
+@P|jtpaclan|jtpaclan
+@P|jtpang|jtpang
+@P|jtparoda|jtparoda
+@P|jtpinpon|jtpinpon
+@P|jtpktgal|jtpktgal
+@P|jtpole|jtpole
+@P|jtprmr|jtprmr
+@P|jtrastan|jtrastan
+@P|jtriders|jtriders
+@P|jtroadf|jtroadf
+@P|jtroc|jtroc
+@P|jtroller|jtroller
+@P|jtrumble|jtrumble
+@P|jtrungun|jtrungun
+@P|jts16|jts16
+@P|jts16b|jts16b
+@P|jts18|jts18
+@P|jtsarms|jtsarms
+@P|jtsbaskt|jtsbaskt
+@P|jtsectnz|jtsectnz
+@P|jtsf|jtsf
+@P|jtshanon|jtshanon
+@P|jtshouse|jtshouse
+@P|jtsimson|jtsimson
+@P|jtskykid|jtskykid
+@P|jtslyspy|jtslyspy
+@P|jtsuratk|jtsuratk
+@P|jttaitox|jttaitox
+@P|jtthundr|jtthundr
+@P|jttmnt|jttmnt
+@P|jttoki|jttoki
+@P|jttora|jttora
+@P|jttrack|jttrack
+@P|jttrojan|jttrojan
+@P|jttwin16|jttwin16
+@P|jtvigil|jtvigil
+@P|jtvlfied|jtvlfied
+@P|jtwardnr|jtwardnr
+@P|jtwc|jtwc
+@P|jtwwfss|jtwwfss
+@P|jtxmen|jtxmen
+@P|jtyiear|jtyiear
+@P|kaneko16|Great 1000 Miles Rally
+@P|keen|Commander Keen
+@P|kikikai|KiKi KaiKai
+@P|killerinstinct|Killer Instinct
+@P|kingdmgp|Kingdom Grandprix
+@P|klaxp|Klax (proto)
+@P|krull|Krull
+@P|kyugo|Kyugo Arcade Collection
+@P|lkage|The Legend of Kage
+@P|lotus2|PocketLotus2
+@P|lunarlander|Lunar Lander
+@P|lynx|Lynx
+@P|maclc|Macintosh LC
+@P|maniach|Mania Challenge
+@P|mario|Mario Bros
+@P|masterw|Master of Weapon
+@P|matmania|Mat Mania / Exciting Hour
+@P|mattel_fb_ii|Mattel Football II
+@P|mattel_football|Mattel Football
+@P|mcatadv|Magical Cat Adventure
+@P|mega_duck|Mega Duck
+@P|megacd|MegaCD
+@P|meikyujima|Meikyu Jima
+@P|memtest|Mem Tester
+@P|midway_mcr2|Tron
+@P|minicube64|Minicube64
+@P|mirax|Mirax
+@P|mirlo|Mirlo
+@P|mk|Mortal Kombat
+@P|mk2|Mortal Kombat II
+@P|modplayer|ModPlayer
+@P|moobucky|moobucky
+@P|moomesa|Wild West C.O.W.-Boys of Moo Mesa
+@P|mortalkombat|Mortal Kombat
+@P|mp3player|MP3 Player
+@P|mpatrol|Moon Patrol
+@P|mrdo|Mr. Do!
+@P|mslider|Monster Slider
+@P|msx|MSX
+@P|msx2|MSX2
+@P|mugsmash|Mug Smashers
+@P|mutantf|Death Brade: Mutant Fighter
+@P|mystston|Mysterious Stones
+@P|n64|Nintendo 64
+@P|namco_system11|Namco System 11
+@P|namcocollection|Namco Classic Collection
+@P|namcos2|Namco System 2
+@P|narc|NARC
+@P|nbahangt|NBA Hangtime
+@P|nbajam|NBA Jam
+@P|nbajamte|NBA Jam Tournament Edition
+@P|nds|Nintendo DS
+@P|nes|NES
+@P|nethack|NetHack
+@P|ng|Neo Geo
+@P|ngage|N-Gage
+@P|ngcd|Neo Geo CD
+@P|ngpc|Neo Geo Pocket Color
+@P|nibbler|Nibbler
+@P|nintendo8080|Nintendo 8080 Arcade Collection
+@P|nitrobal|Nitro Ball
+@P|nmk16|Macross Ver.26
+@P|nmk16_m2|Macross II
+@P|odyssey2|Odyssey 2
+@P|openice|NHL Open Ice
+@P|openjazz|OpenJazz
+@P|oscar|Psycho-Nics Oscar
+@P|packbang|Pack'n Bang Bang
+@P|pacman|Pac-Man
+@P|paprium|Paprium
+@P|pce|PC Engine
+@P|pcecd|PC Engine CD
+@P|pcxt|IBM PC/XT
+@P|pdc|Pocket Dream Console
+@P|pdp1|PDP-1: Spacewar!
+@P|performan|Performan
+@P|pico8|PICO-8
+@P|pipibibs|Whoopee!
+@P|playstation|PlayStation
+@P|pleiads|Pleiads
+@P|pocketdoom|PocketDoom
+@P|pocketir|PocketIR
+@P|pocketmp3|MP3 Player
+@P|pocketplayer|PocketPlayer
+@P|pocketquake|PocketQuake
+@P|pocketvgm|PocketVGM
+@P|pocketwide_nes|PocketWIDE NES
+@P|poke_mini|Pokemon Mini
+@P|poleposition|Pole Position
+@P|pong|Pong
+@P|pooyan|Pooyan
+@P|popeye|Popeye
+@P|powdertoy|Powder Toy
+@P|pregx|Konami pre-GX
+@P|prehistorik2|Prehistorik 2
+@P|psikyo|Psikyo 68k
+@P|psx|PlayStation
+@P|punchout|Punch-Out!!
+@P|qbert|Q*Bert
+@P|qix|Qix
+@P|quake|Quake
+@P|quarth|Quarth
+@P|radarscope|Radar Scope
+@P|radio86rk|Radio-86RK
+@P|rallybike|Rally Bike
+@P|rallyx|Rally-X
+@P|ringking|Ring King
+@P|rmpgwt|Rampage World Tour
+@P|robocop2|Robocop 2
+@P|robotron|Robotron
+@P|rohga|Rohga - Armor Force
+@P|rp6502|Picocomputer 6502
+@P|saturn|Sega Saturn
+@P|screamer|Screamer
+@P|screamer2|Screamer 2
+@P|scummvm|ScummVM
+@P|segamodel1|Sega Model 1
+@P|segas32|Sega System 32
+@P|segasys1|Sega System 1/2
+@P|segasys12|Sega System 1 / 2
+@P|segasysc|Sega System C/C2
+@P|segasystem1|Sega System 1/2
+@P|segasysteme|Sega System E
+@P|segaxmulti|Sega X Board
+@P|segaymulti|Sega Y Board
+@P|seicross|Seicross
+@P|seta68k|Seta 68K Arcade
+@P|sg1000|SG-1000
+@P|sgb|Super Gameboy
+@P|shollow|Satan's Hollow
+@P|simcity|SimCity
+@P|skyroads|SkyRoads
+@P|slapfight|Slap Fight
+@P|smashtv|Smash T.V.
+@P|sms|Master System
+@P|snes|SNES
+@P|snowboar|Snow Board Championship
+@P|snowbros|Snow Bros. - Nick & Tom
+@P|snowbros2|Snow Bros. 2
+@P|solomon|Solomon's Key
+@P|spaceinvaders|Space Invaders
+@P|spacerace|Space Race
+@P|spectrumdeck|SpectrumDeck
+@P|spyhunter|Spy Hunter
+@P|sstriker|Sorcer Striker
+@P|ssv|Sammy Seta Visco (SSV)
+@P|starforce|Starforce
+@P|stmblade|Storm Blade
+@P|streetrod|Street Rod
+@P|streetrod2|Street Rod 2
+@P|strikeforce|Strike Force
+@P|studio2|Studio II
+@P|stunrun|S.T.U.N. Runner
+@P|stv|Sega ST-V
+@P|supbtime|Super Burger Time
+@P|superbreakout|Super Breakout
+@P|superhiimpact|Super High Impact
+@P|supervision|Supervision
+@P|sxabcop|A.B. Cop
+@P|sxaburner131|After Burner
+@P|sxaburner2|After Burner II
+@P|sxgpriders|GP Rider
+@P|sxlastsurv|Last Survivor
+@P|sxloffire|Line of Fire
+@P|sxrachero|Racing Hero
+@P|sxsmgp|Super Monaco GP
+@P|sxthndrbld|Thunder Blade
+@P|sygforce2|Galaxy Force II
+@P|sygloc|G-LOC Air Battle
+@P|sypdrift|Power Drift
+@P|syrchase|Rail Chase
+@P|system1|System1
+@P|system_c|Sega System C/C2
+@P|systrkfgtr|Strike Fighter
+@P|taitof2|Taito F2
+@P|taitof3|Taito F3 System
+@P|taitol|Taito L System
+@P|taitosj|Taito System SJ
+@P|tamagotchi|Tamagotchi (Color)
+@P|tamagotchi_p1|Tamagotchi
+@P|tapper|Tapper
+@P|tau|TAU
+@P|tau_gallery|Tau Gallery
+@P|tecmo|Tecmo
+@P|tekipaki|Teki Paki
+@P|tekken3|Tekken 3
+@P|tempest|Tempest
+@P|term2|Terminator 2
+@P|terminator2|Terminator 2
+@P|thndzone|Desert Assault / Thunder Zone
+@P|timepilot|Time Pilot
+@P|timepilot84|Time Pilot '84
+@P|tmnt2|TMNT: Turtles In Time
+@P|toaplan2|Toaplan V2
+@P|toki|Toki
+@P|toobin|Toobin'
+@P|totalcarnage|Total Carnage
+@P|totcarn|Total Carnage
+@P|traders|Traders
+@P|trog|Trog
+@P|truxton2|Truxton 2
+@P|tumblep|Tumble Pop
+@P|tunit|Midway T-Unit
+@P|turtship|Turtle Ship
+@P|twincobr|Twin Cobra
+@P|twineag2|Twin Eagle II
+@P|tyrian|PocketTyrian
+@P|ultrax|Ultra X Weapons
+@P|uplarcade|UPL Arcade Collection
+@P|vaportra|Vapor Trail
+@P|varvara|Varvara
+@P|vasara|Vasara
+@P|vasara2|Vasara 2
+@P|vc4000|VC 4000
+@P|vector06c|Vector-06C
+@P|vectrex|Vectrex
+@P|vic20|VIC-20
+@P|videobrain|VideoBrain Family Computer
+@P|virtualboy|Virtual Boy
+@P|vvvvvv|VVVVVV
+@P|wardner|Wardner
+@P|wizardofwor|Wizard of Wor
+@P|wizdfire|Wizard Fire
+@P|wolfenstein|Wolfenstein
+@P|wolfunit|Mortal Kombat 3
+@P|wonderswan|WonderSwan Color
+@P|wrally|World Rally
+@P|wrally2|World Rally 2
+@P|wrestlefest|WWF WrestleFest
+@P|wwfmania|WWF WrestleMania
+@P|x68000|X68000
+@P|xaindsleena|Xain'd Sleena
+@P|xenophobe|Xenophobe
+@P|xevious|Xevious
+@P|yunit|Midway Y-Unit
+@P|zaxxon|Zaxxon
+@P|zeroteamusa|Zero Team USA
+@P|zerowing|Zero Wing
+@P|zn1gall|Gallop Racer
+@P|zn1sfex|Street Fighter EX
+@P|zn1sfexp|Street Fighter EX Plus
+@P|zn1star|Star Gladiator
+@P|zn1ts2|Battle Arena Toshinden 2
+@P|zxspectrum|ZX Spectrum
 '@
 
 [void]$form.ShowDialog()
 
 } catch {
-    [System.Windows.Forms.MessageBox]::Show(('Unerwarteter Fehler: ' + $_.Exception.Message), 'Fehler', 'OK', 'Error') | Out-Null
+    [System.Windows.Forms.MessageBox]::Show(('Error: ' + $_.Exception.Message), 'Error', 'OK', 'Error') | Out-Null
 }

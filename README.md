@@ -1,15 +1,17 @@
 # Pocket-Organizer
 
-Werkzeug zum Aufräumen der SD-Karte des Analogue Pocket (openFPGA-Cores). Läuft unter Windows per Doppelklick auf `Pocket_Aufraeumer.bat`.
+Werkzeug zum Aufräumen der SD-Karte des Analogue Pocket (openFPGA-Cores). Läuft unter Windows per Doppelklick auf `Pocket_Aufraeumer.bat`. Oberfläche in Deutsch, English und Español (Auswahl oben rechts).
 
 **Status: Entwurf, noch wenig getestet. Vor dem ersten Lauf die ganze SD-Karte sichern.**
 
 ## Was es kann
 - Karte prüfen (Vorschau, ändert nichts): findet Cores ohne Spieledateien, mit nur `.bin`-Dateien, ohne Assets-Ordner.
-- Pro Core Entfernen oder Behalten wählen, mit Suche und Filter.
+- Pro Core Behalten oder Entfernen wählen, mit Bild, Beschreibung, Suche und Filter.
+- Ansicht "Nach Konsole gruppieren": alle Cores einer Konsole zusammen, "Nur diesen behalten" entfernt die übrigen.
 - Entfernte Cores samt Assets, Platforms, Settings und Presets landen in `_to_delete\<Zeitstempel>` und können zurückgeholt werden. Endgültig gelöscht wird nur nach zweifacher Bestätigung.
 - Saves, Save States, Settings und Presets als ZIP sichern und zurückspielen.
-- Optional: entfernte Cores im Pocket Updater (pupdate) auf "überspringen" setzen (mit Sicherung der Einstellungsdatei).
+- pupdate: entfernte Cores werden auf "skip" gesetzt (mit Sicherung der Einstellungsdatei), damit "Update All" sie nicht zurückholt. Die Sperre lässt sich jederzeit erneuern.
+- "Neue Cores aus dem Archiv abrufen": lädt die aktuelle Core-Liste samt Bildern aus der openFPGA Library (GitHub). Installiert wird weiterhin mit dem Pocket Updater.
 
 ## Benutzung
 1. Karte sichern.
@@ -18,6 +20,8 @@ Werkzeug zum Aufräumen der SD-Karte des Analogue Pocket (openFPGA-Cores). Läuf
 
 ## Hinweise
 - Spieledateien werden nie verschoben: Assets-Ordner mit Spielen bleiben immer liegen, ebenso Plattformen, die noch ein anderer Core nutzt.
+- Saves und Save States werden nur mitgenommen, wenn der Haken dafür gesetzt ist.
+- Gesperrt wird nur über pupdate (`pupdate_settings.json`). Andere Updater sind nicht berücksichtigt.
 - Die eingebauten Core-Bilder und Beschreibungen stammen aus der openFPGA Library. Deren Lizenzlage ist uneinheitlich. Vor einer Veröffentlichung klären oder entfernen.
 
 ## Haftung
