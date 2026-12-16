@@ -115,7 +115,7 @@ T 'readAssets' 'Prüfe Assets-Ordner ... {0} von {1}  ({2})' 'Checking Assets fo
 T 'loadImg' 'Lade Bilder ... {0} von {1}' 'Loading images ... {0} of {1}' 'Cargando imágenes ... {0} de {1}'
 T 'scanCount' '{0} Cores auf der Karte.' '{0} cores on the card.' '{0} cores en la tarjeta.'
 T 'scanStats' 'Ohne Spieledateien: {0}   Nur .bin: {1}   Ohne Assets-Ordner: {2}   Ohne Plattform: {3}   Mit Spieledateien: {4}   Startdateien ohne ROMs: {5}' 'Without game files: {0}   Only .bin: {1}   No Assets folder: {2}   No platform: {3}   With game files: {4}   Launchers without ROMs: {5}' 'Sin archivos de juego: {0}   Solo .bin: {1}   Sin carpeta Assets: {2}   Sin plataforma: {3}   Con archivos de juego: {4}   Arranque sin ROMs: {5}'
-T 'scanTip' 'Vorbelegt sind die Gruppen "Keine Spieledateien" und "Startdateien ohne ROMs". Entscheide pro Core mit dem Haken, dann "Vorschau der Aktion" und zum Schluss unten "AUSFÜHREN".' 'The groups "No game files" and "Launchers without ROMs" are pre-ticked. Decide per core with the tick, then "Preview action" and finally "EXECUTE" at the bottom.' 'Vienen marcados los grupos "Sin archivos de juego" y "Arranque sin ROMs". Decide por core con la marca, luego "Vista previa de la acción" y al final "EJECUTAR" abajo.'
+T 'scanTip' 'Vorbelegt ist nur die Gruppe "Keine Spieledateien". Gruppe "Startdateien ohne ROMs" bitte einzeln pruefen (nicht vorgewaehlt). Dann "Vorschau der Aktion" und unten "AUSFUEHREN".' 'Only the group "No game files" is pre-selected. Please review the group "Launchers without ROMs" one by one (not pre-selected). Then "Preview" and finally "EXECUTE" below.' 'Solo el grupo "Sin archivos de juego" viene preseleccionado. Revisa uno por uno el grupo "Arranque sin ROMs" (no preseleccionado). Luego la vista previa y abajo EJECUTAR.'
 T 'scanDone' 'Prüfung fertig.' 'Check finished.' 'Revisión terminada.'
 T 'nothingMarked' 'Es ist nichts zum Entfernen markiert.' 'Nothing is marked for removal.' 'No hay nada marcado para quitar.'
 T 'previewTitle' 'Vorschau' 'Preview' 'Vista previa'
@@ -238,7 +238,7 @@ T 'libHowInstall' 'Installieren kannst du neue Cores weiterhin mit dem Pocket Up
 T 'libStatus' 'Library aktualisiert.' 'Library updated.' 'Library actualizada.'
 T 'libErr' 'Das Archiv konnte nicht geladen werden: {0}. Die eingebauten Daten bleiben erhalten.' 'The archive could not be loaded: {0}. The built-in data is kept.' 'No se pudo cargar el archivo: {0}. Se conservan los datos incluidos.'
 
-T 'gF' 'Startdateien (JSON) ohne ROMs - Spiele lassen sich nicht starten (Empfehlung: entfernen)' 'Launcher files (JSON) without ROMs - games cannot start (recommended: remove)' 'Archivos de arranque (JSON) sin ROMs: los juegos no arrancan (recomendado: quitar)'
+T 'gF' 'Startdateien (JSON) ohne ROMs - Spiele starten vermutlich nicht (bitte pruefen, nicht vorgewaehlt)' 'Launcher files (JSON) without ROMs - games probably do not start (please review, not pre-selected)' 'Archivos de arranque (JSON) sin ROMs: los juegos probablemente no arrancan (revisar, no preseleccionado)'
 T 'hLaunch' '{0} Startdateien (JSON), aber keine davon hat ihre ROMs: die Spiele starten nicht' '{0} launcher files (JSON), but none of them has its ROMs: the games do not start' '{0} archivos de arranque (JSON), pero ninguno tiene sus ROMs: los juegos no arrancan'
 T 'hLaunchPart' '{0} von {1} Startdateien haben ihre ROMs' '{0} of {1} launcher files have their ROMs' '{0} de {1} archivos de arranque tienen sus ROMs'
 T 'infoCommon' '  Info: Assets\{0}\common bleibt ({1} Dateien), nur die Startdateien des Cores werden verschoben' '  Info: Assets\{0}\common stays ({1} files), only the launcher files of the core are moved' '  Info: Assets\{0}\common se queda ({1} archivos), solo se mueven los archivos de arranque del core'
@@ -338,6 +338,16 @@ function Get-PlatformInfo([string]$root, [string]$p) {
 
 function Get-LauncherStats([string]$root, $c, $pinfo) {
     $launch = 0; $ok = 0
+    $nv = @{}
+    try {
+        $dj = [System.IO.File]::ReadAllText((Join-Path $c.Path 'data.json'))
+        foreach ($sm in [regex]::Matches($dj, '\{[^{}]*\}')) {
+            if ($sm.Value -match '"nonvolatile"\s*:\s*true') {
+                $im = [regex]::Match($sm.Value, '"id"\s*:\s*(\d+)')
+                if ($im.Success) { $nv[$im.Groups[1].Value] = $true }
+            }
+        }
+    } catch { }
     foreach ($p in $c.Own) {
         $cdir = Join-Path (Join-Path (Join-Path $root 'Assets') $p) $c.Name
         if (-not (Test-Path -LiteralPath $cdir -PathType Container)) { continue }
@@ -350,7 +360,14 @@ function Get-LauncherStats([string]$root, $c, $pinfo) {
             $dp = ''
             $m = [regex]::Match($txt, '"data_path"\s*:\s*"([^"]*)"')
             if ($m.Success) { $dp = $m.Groups[1].Value }
-            $names = @([regex]::Matches($txt, '"filename"\s*:\s*"([^"]+)"') | ForEach-Object { $_.Groups[1].Value })
+            $names = @()
+            foreach ($sm in [regex]::Matches($txt, '\{[^{}]*"filename"\s*:\s*"([^"]+)"[^{}]*\}')) {
+                $fnm = $sm.Groups[1].Value
+                $idm = [regex]::Match($sm.Value, '"id"\s*:\s*(\d+)')
+                if ($idm.Success -and $nv.ContainsKey($idm.Groups[1].Value)) { continue }
+                if ($fnm -match '\.(sav|cfg|srm|nv|eeprom|mcr|sta)$') { continue }
+                $names += $fnm
+            }
             if ($names.Count -eq 0) { continue }
             $launch++
             $allThere = $true
@@ -1520,7 +1537,7 @@ function Require-Root {
 
 function Reset-Marks {
     $global:PA.Remove = @{}
-    foreach ($r in $global:PA.Rows) { $global:PA.Remove[$r.Name] = (($r.Cat -eq 'A') -or ($r.Cat -eq 'F')) }
+    foreach ($r in $global:PA.Rows) { $global:PA.Remove[$r.Name] = ($r.Cat -eq 'A') }
 }
 
 $lv.Add_ItemChecked({
