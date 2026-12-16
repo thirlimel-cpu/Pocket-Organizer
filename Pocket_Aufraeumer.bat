@@ -84,7 +84,7 @@ T 'btnOnly' 'Nur diesen behalten' 'Keep only this one' 'Conservar solo este'
 T 'btnPrev' 'Vorschau der Aktion' 'Preview action' 'Vista previa de la acción'
 T 'btnRun' 'Markierte nach _to_delete verschieben' 'Move marked to _to_delete' 'Mover marcados a _to_delete'
 T 'btnLib' 'Neue Cores aus dem Archiv abrufen' 'Fetch new cores from the archive' 'Obtener nuevos cores del archivo'
-T 'tip' 'Tipp: Mehrere Zeilen mit Strg/Umschalt markieren, dann "Auswahl: Entfernen/Behalten". Rot = wird entfernt. "Nach Konsole gruppieren" zeigt alle Cores einer Konsole zusammen, "Nur diesen behalten" entfernt die übrigen Cores dieser Konsole.' 'Tip: select several rows with Ctrl/Shift, then "Selection: remove/keep". Red = will be removed. "Group by console" shows all cores of a console together, "Keep only this one" removes the other cores of that console.' 'Consejo: selecciona varias filas con Ctrl/Mayús y pulsa "Selección: quitar/conservar". Rojo = se quitará. "Agrupar por consola" muestra juntos todos los cores de una consola; "Conservar solo este" quita los demás cores de esa consola.'
+T 'tip' 'Tipp: Mehrere Zeilen mit Strg/Umschalt markieren, dann "Auswahl: Entfernen/Behalten". Rot = wird entfernt. Mit der Maus über einen Hinweis siehst du den vollen Text.' 'Tip: select several rows with Ctrl/Shift, then "Selection: remove/keep". Red = will be removed. Hover over a note to see the full text.' 'Consejo: selecciona varias filas con Ctrl/Mayús y pulsa "Selección: quitar/conservar". Rojo = se quitará. Pasa el ratón sobre una nota para ver el texto completo.'
 T 'selLabel' '{0} Cores zum Entfernen markiert (Core-Dateien ca. {1} MB)' '{0} cores marked for removal (core files approx. {1} MB)' '{0} cores marcados para quitar (archivos del core aprox. {1} MB)'
 T 'selGames' ', davon {0} MIT Spieledateien' ', {0} of them WITH game files' ', {0} de ellos CON archivos de juego'
 T 'gA' 'Keine Spieledateien im Assets-Ordner (Empfehlung: entfernen)' 'No game files in the Assets folder (recommended: remove)' 'Sin archivos de juego en la carpeta Assets (recomendado: quitar)'
@@ -94,7 +94,7 @@ T 'gE' 'Ohne eigene Plattform (Tools / Zusatz-Cores)' 'No platform of its own (t
 T 'gD' 'Mit Spieledateien (bleiben, außer du markierst sie selbst)' 'With game files (kept unless you mark them yourself)' 'Con archivos de juego (se conservan salvo que los marques tú)'
 T 'gPlat' '{0} ({1}) - {2} Cores' '{0} ({1}) - {2} cores' '{0} ({1}) - {2} cores'
 T 'gNone' '(ohne Plattform)' '(no platform)' '(sin plataforma)'
-T 'hGames' 'Hat {0} Spieledateien - nur der Core-Ordner würde verschoben, die Spiele bleiben' 'Has {0} game files - only the core folder would be moved, the games stay' 'Tiene {0} archivos de juego: solo se movería la carpeta del core, los juegos se quedan'
+T 'hGames' 'Hat {0} Dateien ({1}) - nur der Core-Ordner würde verschoben, die Spiele bleiben' 'Has {0} files ({1}) - only the core folder would be moved, the games stay' 'Tiene {0} archivos ({1}): solo se movería la carpeta del core, los juegos se quedan'
 T 'hNoPlat' 'Keine eigene Plattform (Tool / Zusatz-Core)' 'No platform of its own (tool / extra core)' 'Sin plataforma propia (herramienta / core extra)'
 T 'hNoAssets' 'Kein Assets-Ordner (Tool oder Mini-Core, braucht evtl. keine Spiele)' 'No Assets folder (tool or mini core, may not need games)' 'Sin carpeta Assets (herramienta o mini core, quizá no necesita juegos)'
 T 'hBin' 'Nur .bin-Dateien (BIOS oder Spiel?): {0}' 'Only .bin files (BIOS or game?): {0}' 'Solo archivos .bin (¿BIOS o juego?): {0}'
@@ -114,8 +114,8 @@ T 'readCores' 'Lese Cores ... {0} von {1}' 'Reading cores ... {0} of {1}' 'Leyen
 T 'readAssets' 'Prüfe Assets-Ordner ... {0} von {1}  ({2})' 'Checking Assets folders ... {0} of {1}  ({2})' 'Revisando carpetas Assets ... {0} de {1}  ({2})'
 T 'loadImg' 'Lade Bilder ... {0} von {1}' 'Loading images ... {0} of {1}' 'Cargando imágenes ... {0} de {1}'
 T 'scanCount' '{0} Cores auf der Karte.' '{0} cores on the card.' '{0} cores en la tarjeta.'
-T 'scanStats' 'Ohne Spieledateien: {0}   Nur .bin: {1}   Ohne Assets-Ordner: {2}   Ohne Plattform: {3}   Mit Spieledateien: {4}' 'Without game files: {0}   Only .bin: {1}   No Assets folder: {2}   No platform: {3}   With game files: {4}' 'Sin archivos de juego: {0}   Solo .bin: {1}   Sin carpeta Assets: {2}   Sin plataforma: {3}   Con archivos de juego: {4}'
-T 'scanTip' 'Vorbelegt ist nur die Gruppe "Keine Spieledateien". Entscheide pro Core mit dem Haken, dann "Vorschau der Aktion".' 'Only the group "No game files" is pre-ticked. Decide per core with the tick, then "Preview action".' 'Solo el grupo "Sin archivos de juego" viene marcado. Decide por core con la marca y luego "Vista previa de la acción".'
+T 'scanStats' 'Ohne Spieledateien: {0}   Nur .bin: {1}   Ohne Assets-Ordner: {2}   Ohne Plattform: {3}   Mit Spieledateien: {4}   Startdateien ohne ROMs: {5}' 'Without game files: {0}   Only .bin: {1}   No Assets folder: {2}   No platform: {3}   With game files: {4}   Launchers without ROMs: {5}' 'Sin archivos de juego: {0}   Solo .bin: {1}   Sin carpeta Assets: {2}   Sin plataforma: {3}   Con archivos de juego: {4}   Arranque sin ROMs: {5}'
+T 'scanTip' 'Vorbelegt sind die Gruppen "Keine Spieledateien" und "Startdateien ohne ROMs". Entscheide pro Core mit dem Haken, dann "Vorschau der Aktion" und zum Schluss unten "AUSFÜHREN".' 'The groups "No game files" and "Launchers without ROMs" are pre-ticked. Decide per core with the tick, then "Preview action" and finally "EXECUTE" at the bottom.' 'Vienen marcados los grupos "Sin archivos de juego" y "Arranque sin ROMs". Decide por core con la marca, luego "Vista previa de la acción" y al final "EJECUTAR" abajo.'
 T 'scanDone' 'Prüfung fertig.' 'Check finished.' 'Revisión terminada.'
 T 'nothingMarked' 'Es ist nichts zum Entfernen markiert.' 'Nothing is marked for removal.' 'No hay nada marcado para quitar.'
 T 'previewTitle' 'Vorschau' 'Preview' 'Vista previa'
@@ -238,6 +238,28 @@ T 'libHowInstall' 'Installieren kannst du neue Cores weiterhin mit dem Pocket Up
 T 'libStatus' 'Library aktualisiert.' 'Library updated.' 'Library actualizada.'
 T 'libErr' 'Das Archiv konnte nicht geladen werden: {0}. Die eingebauten Daten bleiben erhalten.' 'The archive could not be loaded: {0}. The built-in data is kept.' 'No se pudo cargar el archivo: {0}. Se conservan los datos incluidos.'
 
+T 'gF' 'Startdateien (JSON) ohne ROMs - Spiele lassen sich nicht starten (Empfehlung: entfernen)' 'Launcher files (JSON) without ROMs - games cannot start (recommended: remove)' 'Archivos de arranque (JSON) sin ROMs: los juegos no arrancan (recomendado: quitar)'
+T 'hLaunch' '{0} Startdateien (JSON), aber keine davon hat ihre ROMs: die Spiele starten nicht' '{0} launcher files (JSON), but none of them has its ROMs: the games do not start' '{0} archivos de arranque (JSON), pero ninguno tiene sus ROMs: los juegos no arrancan'
+T 'hLaunchPart' '{0} von {1} Startdateien haben ihre ROMs' '{0} of {1} launcher files have their ROMs' '{0} de {1} archivos de arranque tienen sus ROMs'
+T 'infoCommon' '  Info: Assets\{0}\common bleibt ({1} Dateien), nur die Startdateien des Cores werden verschoben' '  Info: Assets\{0}\common stays ({1} files), only the launcher files of the core are moved' '  Info: Assets\{0}\common se queda ({1} archivos), solo se mueven los archivos de arranque del core'
+T 'btnExec' 'AUSFÜHREN - alle Änderungen umsetzen' 'EXECUTE - apply all changes' 'EJECUTAR - aplicar todos los cambios'
+T 'execHint' 'Ein Klick auf AUSFÜHREN setzt ALLE Änderungen aus ALLEN Reitern um: markierte Cores werden nach _to_delete verschoben, dazu kommen Saves-Backup und pupdate-Sperre, wenn sie angehakt sind. Vorher siehst du eine Zusammenfassung und bestätigst. Nichts wird endgültig gelöscht.' 'One click on EXECUTE applies ALL changes from ALL tabs: marked cores are moved to _to_delete, plus the saves backup and the pupdate lock if ticked. You see a summary first and confirm. Nothing is deleted permanently.' 'Un clic en EJECUTAR aplica TODOS los cambios de TODAS las pestañas: los cores marcados se mueven a _to_delete, más la copia de partidas y el bloqueo de pupdate si están marcados. Antes ves un resumen y confirmas. No se borra nada definitivamente.'
+T 'cbBackupRun' 'Beim Ausführen zuerst ein Backup der markierten Ordner erstellen (ZIP)' 'When executing, first create a backup of the selected folders (ZIP)' 'Al ejecutar, crear antes una copia de las carpetas marcadas (ZIP)'
+T 'cbLockRun' 'Beim Ausführen die pupdate-Sperre für alle Cores in _to_delete erneuern' 'When executing, refresh the pupdate lock for all cores in _to_delete' 'Al ejecutar, renovar el bloqueo de pupdate de todos los cores de _to_delete'
+T 'exNothing' 'Es gibt nichts auszuführen: kein Core zum Entfernen markiert, kein Backup und keine Sperre gewählt.' 'There is nothing to execute: no core marked for removal, no backup and no lock selected.' 'No hay nada que ejecutar: ningún core marcado para quitar, ni copia ni bloqueo seleccionados.'
+T 'exTitle' 'Ausführen' 'Execute' 'Ejecutar'
+T 'exIntro' 'Folgendes wird jetzt ausgeführt:' 'The following will be executed now:' 'Ahora se ejecutará lo siguiente:'
+T 'exBackup' '- Backup: {0} Ordner ({1} Dateien, {2}) werden zuerst als ZIP gesichert nach {3}' '- Backup: {0} folders ({1} files, {2}) are first saved as ZIP to {3}' '- Copia: primero se guardan {0} carpetas ({1} archivos, {2}) como ZIP en {3}'
+T 'exMove' '- {0} Cores werden nach {1}_to_delete verschoben (Zusatzordner nach den Haken im Reiter Cores).' '- {0} cores are moved to {1}_to_delete (extra folders as ticked in the Cores tab).' '- Se mueven {0} cores a {1}_to_delete (carpetas extra según las marcas de la pestaña Cores).'
+T 'exLock' '- Die pupdate-Sperre wird für alle Cores in _to_delete erneuert.' '- The pupdate lock is refreshed for all cores in _to_delete.' '- Se renueva el bloqueo de pupdate de todos los cores de _to_delete.'
+T 'exAsk' 'Jetzt ausführen?' 'Execute now?' '¿Ejecutar ahora?'
+T 'exBackupFail' 'Beim Backup konnten {0} Dateien nicht gesichert werden. Trotzdem fortfahren und die Cores verschieben?' '{0} files could not be backed up. Continue anyway and move the cores?' 'No se pudieron copiar {0} archivos. ¿Continuar de todos modos y mover los cores?'
+T 'exDone' 'Alles ausgeführt. Details siehst du im Protokoll. Alles Verschobene liegt in _to_delete und kann zurückgeholt werden.' 'Everything executed. See the log for details. Everything moved is in _to_delete and can be restored.' 'Todo ejecutado. Los detalles están en el registro. Lo movido está en _to_delete y se puede restaurar.'
+T 'exDoneStatus' 'Ausführung abgeschlossen.' 'Execution finished.' 'Ejecución terminada.'
+T 'pvBackup' 'Backup (Vorschau): {0} Ordner, {1} Dateien, {2} würden gesichert nach {3}' 'Backup (preview): {0} folders, {1} files, {2} would be saved to {3}' 'Copia (vista previa): se guardarían {0} carpetas, {1} archivos, {2} en {3}'
+T 'pvLock' 'pupdate-Sperre (Vorschau): würde für alle Cores in _to_delete erneuert' 'pupdate lock (preview): would be refreshed for all cores in _to_delete' 'Bloqueo de pupdate (vista previa): se renovaría para todos los cores de _to_delete'
+T 'scanLaunch' 'Prüfe Startdateien ... {0} von {1}  ({2})' 'Checking launcher files ... {0} of {1}  ({2})' 'Revisando archivos de arranque ... {0} de {1}  ({2})'
+
 # ---------------------------------------------------------------- Hilfsfunktionen
 function Write-Log([string]$msg) {
     $global:PA.Log.AppendText($msg + "`r`n")
@@ -294,20 +316,52 @@ function Get-PlatName([string]$id) {
 
 function Get-PlatformInfo([string]$root, [string]$p) {
     $dir = Join-Path (Join-Path $root 'Assets') $p
+    $set = New-Object 'System.Collections.Generic.HashSet[string]'
     if (-not (Test-Path -LiteralPath $dir -PathType Container)) {
-        return @{ State = 'none'; Count = 0; Ext = '' }
+        return @{ State = 'none'; Count = 0; Ext = ''; Set = $set }
     }
-    $files = @(Get-ChildItem -LiteralPath $dir -Recurse -File -Force -ErrorAction SilentlyContinue |
+    $allFiles = @(Get-ChildItem -LiteralPath $dir -Recurse -File -Force -ErrorAction SilentlyContinue)
+    $len = $dir.Length
+    foreach ($af in $allFiles) { [void]$set.Add($af.FullName.Substring($len).TrimStart('\').ToLower()) }
+    $files = @($allFiles |
         Where-Object { ($global:PA.AllowedExt -notcontains $_.Extension.ToLower()) -and ($_.Name -notmatch '^(LICENSE|README)') })
     if ($files.Count -eq 0) {
-        return @{ State = 'empty'; Count = 0; Ext = '' }
+        return @{ State = 'empty'; Count = 0; Ext = ''; Set = $set; Total = $allFiles.Count }
     }
     $exts = @($files | Group-Object { $_.Extension.ToLower() } | ForEach-Object { '{0} x{1}' -f $_.Name, $_.Count })
     $notBin = @($files | Where-Object { $_.Extension.ToLower() -ne '.bin' })
     if (($notBin.Count -eq 0) -and ($files.Count -le 12)) {
-        return @{ State = 'bin'; Count = $files.Count; Ext = ($exts -join ' ') }
+        return @{ State = 'bin'; Count = $files.Count; Ext = ($exts -join ' '); Set = $set; Total = $allFiles.Count }
     }
-    return @{ State = 'games'; Count = $files.Count; Ext = ($exts -join ' ') }
+    return @{ State = 'games'; Count = $files.Count; Ext = ($exts -join ' '); Set = $set; Total = $allFiles.Count }
+}
+
+function Get-LauncherStats([string]$root, $c, $pinfo) {
+    $launch = 0; $ok = 0
+    foreach ($p in $c.Own) {
+        $cdir = Join-Path (Join-Path (Join-Path $root 'Assets') $p) $c.Name
+        if (-not (Test-Path -LiteralPath $cdir -PathType Container)) { continue }
+        $set = $pinfo[$p].Set
+        $coreLow = $c.Name.ToLower()
+        foreach ($jf in @(Get-ChildItem -LiteralPath $cdir -Recurse -File -Filter '*.json' -Force -ErrorAction SilentlyContinue)) {
+            $txt = ''
+            try { $txt = [System.IO.File]::ReadAllText($jf.FullName) } catch { continue }
+            if (($txt.IndexOf('"instance"') -lt 0) -or ($txt.IndexOf('"data_slots"') -lt 0)) { continue }
+            $dp = ''
+            $m = [regex]::Match($txt, '"data_path"\s*:\s*"([^"]*)"')
+            if ($m.Success) { $dp = $m.Groups[1].Value }
+            $names = @([regex]::Matches($txt, '"filename"\s*:\s*"([^"]+)"') | ForEach-Object { $_.Groups[1].Value })
+            if ($names.Count -eq 0) { continue }
+            $launch++
+            $allThere = $true
+            foreach ($fn in $names) {
+                $rel = ($dp + $fn).Replace('/', '\').TrimStart('\').ToLower()
+                if (-not ($set.Contains('common\' + $rel) -or $set.Contains($coreLow + '\' + $rel))) { $allThere = $false; break }
+            }
+            if ($allThere) { $ok++ }
+        }
+    }
+    return @{ Launch = $launch; Ok = $ok }
 }
 
 function Invoke-Scan {
@@ -360,7 +414,17 @@ function Invoke-Scan {
         elseif ($states -contains 'bin') { $cat = 'C' }
         elseif (@($states | Where-Object { $_ -ne 'none' }).Count -eq 0) { $cat = 'B' }
         else { $cat = 'A' }
-        if ($cat -eq 'C') { $exAll = (@($c.Own | ForEach-Object { $pinfo[$_].Ext } | Where-Object { $_ }) -join ' | ') }
+        if (($cat -eq 'C') -or ($cat -eq 'D')) {
+            $exAll = (@($c.Own | ForEach-Object { $pinfo[$_].Ext } | Where-Object { $_ }) -join ' | ')
+            if ($exAll.Length -gt 70) { $exAll = $exAll.Substring(0, 68) + '..' }
+        }
+        $launch = 0; $launchOk = 0
+        if ($cat -eq 'D') {
+            Set-Status ((L 'scanLaunch') -f $withGames, $cores.Count, $c.Name)
+            $ls = Get-LauncherStats $root $c $pinfo
+            $launch = $ls.Launch; $launchOk = $ls.Ok
+            if (($launch -gt 0) -and ($launchOk -eq 0)) { $cat = 'F'; $withGames-- }
+        }
         $others = @($c.Own | ForEach-Object { $users[$_] } | Where-Object { $_ -ne $c.Name } | Sort-Object -Unique)
         $oTxt = ''
         if ($others.Count -gt 0) {
@@ -371,7 +435,7 @@ function Invoke-Scan {
         $platCount = 0
         if ($c.Own.Count -gt 0) { $primary = $c.Own[0]; $platCount = @($users[$primary]).Count }
         $row = [pscustomobject]@{
-            Name = $c.Name; Cat = $cat; Own = $c.Own; Bytes = (Get-FolderBytes $c.Path); Games = $gameCount
+            Name = $c.Name; Cat = $cat; Own = $c.Own; Bytes = (Get-FolderBytes $c.Path); Games = $gameCount; Launch = $launch; LaunchOk = $launchOk
             Ex = $exAll; Others = $oTxt; Primary = $primary; PlatCount = $platCount; Multi = ($platCount -ge 2)
         }
         $rows += $row
@@ -384,13 +448,15 @@ function Invoke-Scan {
 }
 
 function Get-Desc($r) {
-    if ($global:PA.Info.ContainsKey($r.Name)) { return $global:PA.Info[$r.Name].Desc }
+    if ($global:PA.Info.ContainsKey($r.Name)) { return ([string]$global:PA.Info[$r.Name].Desc).TrimStart([char]39, [char]34) }
     return ''
 }
 
 function Get-Hint($r) {
     $h = @()
-    if ($r.Cat -eq 'D') { $h += ((L 'hGames') -f $r.Games) }
+    if ($r.Cat -eq 'D') { $h += ((L 'hGames') -f $r.Games, $r.Ex) }
+    if ($r.Cat -eq 'F') { $h += ((L 'hLaunch') -f $r.Launch) }
+    if (($r.Cat -eq 'D') -and ($r.Launch -gt 0) -and ($r.LaunchOk -lt $r.Launch)) { $h += ((L 'hLaunchPart') -f $r.LaunchOk, $r.Launch) }
     if ($r.Cat -eq 'E') { $h += (L 'hNoPlat') }
     if ($r.Cat -eq 'B') { $h += (L 'hNoAssets') }
     if ($r.Cat -eq 'C') { $h += ((L 'hBin') -f $r.Ex) }
@@ -467,7 +533,9 @@ function Invoke-Cleanup([string[]]$Selected, [bool]$Dry, [bool]$DoAssets, [bool]
             Write-Log ((L 'warnUsed') -f $p, ($others -join ', ')); $cnt.Warn++; continue
         }
         $inf = Get-PlatformInfo $root $p
-        if ($inf.State -eq 'games') {
+        $ownersDone = @($done | Where-Object { $global:PA.ByName[$_] -and ($global:PA.ByName[$_].Own -contains $p) })
+        $onlyF = ($ownersDone.Count -gt 0) -and (@($ownersDone | Where-Object { $global:PA.ByName[$_].Cat -ne 'F' }).Count -eq 0)
+        if (($inf.State -eq 'games') -and (-not $onlyF)) {
             $isD = @($done | Where-Object { $global:PA.ByName[$_] -and $global:PA.ByName[$_].Cat -eq 'D' -and ($global:PA.ByName[$_].Own -contains $p) }).Count -gt 0
             if ($isD) {
                 Write-Log ((L 'infoStay') -f $p, $inf.Count)
@@ -477,11 +545,23 @@ function Invoke-Cleanup([string[]]$Selected, [bool]$Dry, [bool]$DoAssets, [bool]
             continue
         }
         if ($DoAssets) {
-            $src = Join-Path (Join-Path $root 'Assets') $p
-            if (Move-One $src (Join-Path (Join-Path $base 'Assets') $p) $Dry) {
-                $cnt.Assets++
-                Write-Log ('  Assets    {0}  {1}' -f $verb, $p)
-                [void]$csv.Add([pscustomobject]@{ Was = 'Assets'; Name = $p; Status = $verb })
+            if ($inf.State -eq 'games') {
+                foreach ($fc in $ownersDone) {
+                    $src = Join-Path (Join-Path (Join-Path $root 'Assets') $p) $fc
+                    if (Move-One $src (Join-Path (Join-Path (Join-Path $base 'Assets') $p) $fc) $Dry) {
+                        $cnt.Assets++
+                        Write-Log ('  Assets    {0}  {1}\{2}' -f $verb, $p, $fc)
+                        [void]$csv.Add([pscustomobject]@{ Was = 'Assets'; Name = ($p + '\' + $fc); Status = $verb })
+                    }
+                }
+                Write-Log ((L 'infoCommon') -f $p, $inf.Total)
+            } else {
+                $src = Join-Path (Join-Path $root 'Assets') $p
+                if (Move-One $src (Join-Path (Join-Path $base 'Assets') $p) $Dry) {
+                    $cnt.Assets++
+                    Write-Log ('  Assets    {0}  {1}' -f $verb, $p)
+                    [void]$csv.Add([pscustomobject]@{ Was = 'Assets'; Name = $p; Status = $verb })
+                }
             }
         }
         $freePlats += $p
@@ -957,7 +1037,7 @@ $form.Controls.Add($cmbLang)
 
 $tabs = New-Object System.Windows.Forms.TabControl
 $tabs.Location = New-Object System.Drawing.Point(12, 50)
-$tabs.Size = New-Object System.Drawing.Size(1080, ($form.ClientSize.Height - 50 - 130))
+$tabs.Size = New-Object System.Drawing.Size(1080, ($form.ClientSize.Height - 50 - 236))
 $tabs.Anchor = 'Top,Left,Right,Bottom'
 $form.Controls.Add($tabs)
 
@@ -1009,17 +1089,18 @@ $lv.GridLines = $true
 $lv.HideSelection = $false
 $lv.SmallImageList = $imgList
 $lv.Location = New-Object System.Drawing.Point(6, 38)
-$lv.Size = New-Object System.Drawing.Size(1058, 366)
+$lv.Size = New-Object System.Drawing.Size(1058, 262)
+$lv.ShowItemToolTips = $true
 $lv.Anchor = 'Top,Left,Right,Bottom'
 [void]$lv.Columns.Add('c1', 250)
 [void]$lv.Columns.Add('c2', 280)
 [void]$lv.Columns.Add('c3', 100)
 [void]$lv.Columns.Add('c4', 70)
 [void]$lv.Columns.Add('c5', 90)
-[void]$lv.Columns.Add('c6', 300)
+[void]$lv.Columns.Add('c6', 420)
 $tab1.Controls.Add($lv)
 
-$pnlCb = New-Flow 6 410 1058 28
+$pnlCb = New-Flow 6 306 1058 28
 $cbAssets = New-Cb $true
 $cbPlat = New-Cb $true
 $cbData = New-Cb $true
@@ -1027,31 +1108,30 @@ $cbSaves = New-Cb $false
 foreach ($c in @($cbAssets, $cbPlat, $cbData, $cbSaves)) { $pnlCb.Controls.Add($c) }
 $tab1.Controls.Add($pnlCb)
 
-$pnlSkip = New-Flow 6 438 1058 28
+$pnlSkip = New-Flow 6 332 1058 28
 $cbSkip = New-Cb $true
 $pnlSkip.Controls.Add($cbSkip)
 $tab1.Controls.Add($pnlSkip)
 
-$pnlA = New-Flow 6 470 1058 32
+$pnlA = New-Flow 6 362 1058 32
 $btnRec = New-Btn 28; $btnNone = New-Btn 28; $btnMarkRem = New-Btn 28; $btnMarkKeep = New-Btn 28; $btnOnly = New-Btn 28
 foreach ($c in @($btnRec, $btnNone, $btnMarkRem, $btnMarkKeep, $btnOnly)) { $pnlA.Controls.Add($c) }
 $tab1.Controls.Add($pnlA)
 
-$pnlB = New-Flow 6 506 1058 32
-$btnPreview = New-Btn 28; $btnRun = New-Btn 28; $btnLib = New-Btn 28
-$btnRun.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
-foreach ($c in @($btnPreview, $btnRun, $btnLib)) { $pnlB.Controls.Add($c) }
+$pnlB = New-Flow 6 396 1058 32
+$btnPreview = New-Btn 28; $btnLib = New-Btn 28
+foreach ($c in @($btnPreview, $btnLib)) { $pnlB.Controls.Add($c) }
 $tab1.Controls.Add($pnlB)
 
 $lblSel = New-Object System.Windows.Forms.Label
-$lblSel.Location = New-Object System.Drawing.Point(10, 544)
+$lblSel.Location = New-Object System.Drawing.Point(10, 432)
 $lblSel.AutoSize = $true
 $lblSel.Anchor = 'Bottom,Left'
 $tab1.Controls.Add($lblSel)
 
 $lblTip = New-Object System.Windows.Forms.Label
-$lblTip.Location = New-Object System.Drawing.Point(10, 566)
-$lblTip.Size = New-Object System.Drawing.Size(1050, 34)
+$lblTip.Location = New-Object System.Drawing.Point(10, 452)
+$lblTip.Size = New-Object System.Drawing.Size(1050, 32)
 $lblTip.Anchor = 'Bottom,Left'
 $tab1.Controls.Add($lblTip)
 
@@ -1063,44 +1143,44 @@ $lvS.FullRowSelect = $true
 $lvS.GridLines = $true
 $lvS.HideSelection = $false
 $lvS.Location = New-Object System.Drawing.Point(6, 6)
-$lvS.Size = New-Object System.Drawing.Size(1058, 392)
+$lvS.Size = New-Object System.Drawing.Size(1058, 262)
 $lvS.Anchor = 'Top,Left,Right,Bottom'
 [void]$lvS.Columns.Add('c1', 560)
 [void]$lvS.Columns.Add('c2', 90)
 [void]$lvS.Columns.Add('c3', 100)
 $tab3.Controls.Add($lvS)
 
-$pnlS1 = New-Flow 6 406 1058 32
+$pnlS1 = New-Flow 6 274 1058 32
 $btnSRefresh = New-Btn 28; $btnSAll = New-Btn 28; $btnSNone = New-Btn 28
 foreach ($c in @($btnSRefresh, $btnSAll, $btnSNone)) { $pnlS1.Controls.Add($c) }
 $tab3.Controls.Add($pnlS1)
 
 $lblSTotal = New-Object System.Windows.Forms.Label
-$lblSTotal.Location = New-Object System.Drawing.Point(10, 442)
+$lblSTotal.Location = New-Object System.Drawing.Point(10, 310)
 $lblSTotal.AutoSize = $true
 $lblSTotal.Anchor = 'Bottom,Left'
 $tab3.Controls.Add($lblSTotal)
 
 $lblDest = New-Object System.Windows.Forms.Label
-$lblDest.Location = New-Object System.Drawing.Point(10, 470)
+$lblDest.Location = New-Object System.Drawing.Point(10, 338)
 $lblDest.AutoSize = $true
 $lblDest.Anchor = 'Bottom,Left'
 $tab3.Controls.Add($lblDest)
 
 $txtDest = New-Object System.Windows.Forms.TextBox
-$txtDest.Location = New-Object System.Drawing.Point(210, 466)
+$txtDest.Location = New-Object System.Drawing.Point(210, 334)
 $txtDest.Width = 600
 $txtDest.Anchor = 'Bottom,Left'
 $txtDest.Text = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Pocket-Backups')
 $tab3.Controls.Add($txtDest)
 
 $btnDest = New-Object System.Windows.Forms.Button
-$btnDest.Location = New-Object System.Drawing.Point(820, 464)
+$btnDest.Location = New-Object System.Drawing.Point(820, 332)
 $btnDest.Size = New-Object System.Drawing.Size(120, 28)
 $btnDest.Anchor = 'Bottom,Left'
 $tab3.Controls.Add($btnDest)
 
-$pnlS2 = New-Flow 6 502 1058 32
+$pnlS2 = New-Flow 6 368 1058 32
 $btnBackup = New-Btn 28; $btnRestoreZip = New-Btn 28
 $btnBackup.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
 $cbOver = New-Cb $false
@@ -1108,8 +1188,15 @@ $cbOver.Margin = New-Object System.Windows.Forms.Padding(8, 5, 0, 3)
 foreach ($c in @($btnBackup, $btnRestoreZip, $cbOver)) { $pnlS2.Controls.Add($c) }
 $tab3.Controls.Add($pnlS2)
 
+$cbBackupRun = New-Object System.Windows.Forms.CheckBox
+$cbBackupRun.Checked = $true
+$cbBackupRun.AutoSize = $true
+$cbBackupRun.Location = New-Object System.Drawing.Point(10, 408)
+$cbBackupRun.Anchor = 'Bottom,Left'
+$tab3.Controls.Add($cbBackupRun)
+
 $lblSNote = New-Object System.Windows.Forms.Label
-$lblSNote.Location = New-Object System.Drawing.Point(10, 540)
+$lblSNote.Location = New-Object System.Drawing.Point(10, 438)
 $lblSNote.Size = New-Object System.Drawing.Size(1050, 44)
 $lblSNote.Anchor = 'Bottom,Left'
 $tab3.Controls.Add($lblSNote)
@@ -1139,15 +1226,43 @@ $btnLock = New-Btn 28
 $btnLock.Location = New-Object System.Drawing.Point(10, 340)
 $tab2.Controls.Add($btnLock)
 
+$cbLockRun = New-Object System.Windows.Forms.CheckBox
+$cbLockRun.Checked = $false
+$cbLockRun.AutoSize = $true
+$cbLockRun.Location = New-Object System.Drawing.Point(10, 378)
+$tab2.Controls.Add($cbLockRun)
+
 $btnDel = New-Btn 28
-$btnDel.Location = New-Object System.Drawing.Point(10, 400)
+$btnDel.Location = New-Object System.Drawing.Point(10, 420)
 $btnDel.ForeColor = [System.Drawing.Color]::DarkRed
 $tab2.Controls.Add($btnDel)
 
 $lblDel = New-Object System.Windows.Forms.Label
-$lblDel.Location = New-Object System.Drawing.Point(10, 434)
+$lblDel.Location = New-Object System.Drawing.Point(10, 454)
 $lblDel.AutoSize = $true
 $tab2.Controls.Add($lblDel)
+
+# --- Globaler Ausfuehren-Bereich (in jedem Reiter sichtbar)
+$pnlRun = New-Object System.Windows.Forms.Panel
+$pnlRun.Location = New-Object System.Drawing.Point(12, ($form.ClientSize.Height - 180))
+$pnlRun.Size = New-Object System.Drawing.Size(1080, 52)
+$pnlRun.Anchor = 'Bottom,Left,Right'
+$form.Controls.Add($pnlRun)
+
+$btnExec = New-Object System.Windows.Forms.Button
+$btnExec.Location = New-Object System.Drawing.Point(0, 2)
+$btnExec.Size = New-Object System.Drawing.Size(360, 48)
+$btnExec.Font = New-Object System.Drawing.Font('Segoe UI', 11, [System.Drawing.FontStyle]::Bold)
+$btnExec.BackColor = [System.Drawing.Color]::FromArgb(255, 30, 120, 60)
+$btnExec.ForeColor = [System.Drawing.Color]::White
+$btnExec.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
+$pnlRun.Controls.Add($btnExec)
+
+$lblExecHint = New-Object System.Windows.Forms.Label
+$lblExecHint.Location = New-Object System.Drawing.Point(372, 2)
+$lblExecHint.Size = New-Object System.Drawing.Size(700, 48)
+$lblExecHint.Anchor = 'Top,Left,Right'
+$pnlRun.Controls.Add($lblExecHint)
 
 # --- Log und Status
 $txtLog = New-Object System.Windows.Forms.TextBox
@@ -1195,7 +1310,9 @@ function Apply-Language {
     $lv.Columns[3].Text = L 'col4'; $lv.Columns[4].Text = L 'col5'; $lv.Columns[5].Text = L 'col6'
     $cbAssets.Text = L 'cbAssets'; $cbPlat.Text = L 'cbPlat'; $cbData.Text = L 'cbData'; $cbSaves.Text = L 'cbSaves'; $cbSkip.Text = L 'cbSkip'
     $btnRec.Text = L 'btnRec'; $btnNone.Text = L 'btnNone'; $btnMarkRem.Text = L 'btnRem'; $btnMarkKeep.Text = L 'btnKeepSel'; $btnOnly.Text = L 'btnOnly'
-    $btnPreview.Text = L 'btnPrev'; $btnRun.Text = L 'btnRun'; $btnLib.Text = L 'btnLib'
+    $btnPreview.Text = L 'btnPrev'; $btnLib.Text = L 'btnLib'
+    $btnExec.Text = L 'btnExec'; $lblExecHint.Text = L 'execHint'
+    $cbBackupRun.Text = L 'cbBackupRun'; $cbLockRun.Text = L 'cbLockRun'
     $lblTip.Text = L 'tip'
     $lvS.Columns[0].Text = L 'sCol1'; $lvS.Columns[1].Text = L 'sCol2'; $lvS.Columns[2].Text = L 'sCol3'
     $btnSRefresh.Text = L 'sRefresh'; $btnSAll.Text = L 'sAll'; $btnSNone.Text = L 'sNone'
@@ -1306,8 +1423,8 @@ function Fill-List {
             $gr[$k] = $g
         }
     } else {
-        $titles = @{ A = 'gA'; C = 'gC'; B = 'gB'; E = 'gE'; D = 'gD' }
-        foreach ($k in @('A', 'C', 'B', 'E', 'D')) {
+        $titles = @{ A = 'gA'; F = 'gF'; C = 'gC'; B = 'gB'; E = 'gE'; D = 'gD' }
+        foreach ($k in @('A', 'F', 'C', 'B', 'E', 'D')) {
             $g = New-Object System.Windows.Forms.ListViewGroup((L $titles[$k]))
             [void]$lv.Groups.Add($g)
             $gr[$k] = $g
@@ -1403,7 +1520,7 @@ function Require-Root {
 
 function Reset-Marks {
     $global:PA.Remove = @{}
-    foreach ($r in $global:PA.Rows) { $global:PA.Remove[$r.Name] = ($r.Cat -eq 'A') }
+    foreach ($r in $global:PA.Rows) { $global:PA.Remove[$r.Name] = (($r.Cat -eq 'A') -or ($r.Cat -eq 'F')) }
 }
 
 $lv.Add_ItemChecked({
@@ -1453,16 +1570,16 @@ $btnScan.Add_Click({
         Fill-List
         Fill-Runs
         Fill-Saves
-        $cnt = @{ A = 0; B = 0; C = 0; D = 0; E = 0 }
+        $cnt = @{ A = 0; B = 0; C = 0; D = 0; E = 0; F = 0 }
         foreach ($r in $global:PA.Rows) { $cnt[$r.Cat]++ }
         Write-Log ((L 'scanCount') -f $res.Total)
-        Write-Log ((L 'scanStats') -f $cnt.A, $cnt.C, $cnt.B, $cnt.E, $cnt.D)
+        Write-Log ((L 'scanStats') -f $cnt.A, $cnt.C, $cnt.B, $cnt.E, $cnt.D, $cnt.F)
         Write-Log (L 'scanTip')
         Set-Status (L 'scanDone')
     }
 })
 
-$btnRec.Add_Click({ foreach ($r in $global:PA.Rows) { $global:PA.Remove[$r.Name] = ($r.Cat -eq 'A') }; Fill-List })
+$btnRec.Add_Click({ Reset-Marks; Fill-List })
 $btnNone.Add_Click({ foreach ($r in $global:PA.Rows) { $global:PA.Remove[$r.Name] = $false }; Fill-List })
 $btnMarkRem.Add_Click({ foreach ($it in @($lv.SelectedItems)) { Set-ItemState $it $true }; Update-SelLabel })
 $btnMarkKeep.Add_Click({ foreach ($it in @($lv.SelectedItems)) { Set-ItemState $it $false }; Update-SelLabel })
@@ -1482,30 +1599,16 @@ $btnPreview.Add_Click({
         if ($names.Count -eq 0) { Show-Msg (L 'nothingMarked') (L 'previewTitle') 'OK' 'Information' | Out-Null; return }
         $txtLog.Clear()
         [void](Invoke-Cleanup $names $true $cbAssets.Checked $cbPlat.Checked $cbData.Checked $cbSaves.Checked $cbSkip.Checked)
+        if ($cbBackupRun.Checked) {
+            $pv = @($lvS.CheckedItems | ForEach-Object { $_.Tag })
+            if ($pv.Count -gt 0) {
+                $pf = 0; $pb = 0
+                foreach ($e in $pv) { $pf += $e.Files; $pb += $e.Bytes }
+                Write-Log ((L 'pvBackup') -f $pv.Count, $pf, (Format-Size $pb), $txtDest.Text)
+            }
+        }
+        if ($cbLockRun.Checked) { Write-Log (L 'pvLock') }
         Set-Status (L 'previewDone')
-    }
-})
-
-$btnRun.Add_Click({
-    Use-Safe {
-        $names = Get-RemoveNames
-        if ($names.Count -eq 0) { Show-Msg (L 'nothingMarked') (L 'moveTitle') 'OK' 'Information' | Out-Null; return }
-        $dN = @($names | Where-Object { $global:PA.ByName[$_] -and $global:PA.ByName[$_].Cat -eq 'D' }).Count
-        $q = ((L 'moveQ') -f $names.Count, $global:PA.Root)
-        if ($dN -gt 0) { $q += ("`r`n`r`n" + ((L 'moveWarnD') -f $dN)) }
-        if ($cbSaves.Checked) { $q += ("`r`n`r`n" + (L 'moveSaves')) }
-        $q += ("`r`n`r`n" + (L 'moveSafe') + "`r`n`r`n" + (L 'moveNow'))
-        if ((Show-Msg $q (L 'moveTitle') 'YesNo' 'Question') -ne 'Yes') { return }
-        $txtLog.Clear()
-        [void](Invoke-Cleanup $names $false $cbAssets.Checked $cbPlat.Checked $cbData.Checked $cbSaves.Checked $cbSkip.Checked)
-        Set-Status (L 'moveDoneStatus')
-        Show-Msg (L 'moveDoneMsg') (L 'doneTitle') 'OK' 'Information' | Out-Null
-        $res = Invoke-Scan
-        Build-Images
-        Reset-Marks
-        Fill-List
-        Fill-Runs
-        Fill-Saves
     }
 })
 
@@ -1535,29 +1638,84 @@ $btnDest.Add_Click({
     if ($fbd.ShowDialog() -eq 'OK') { $txtDest.Text = $fbd.SelectedPath }
 })
 
+function Get-BackupDest {
+    $dest = $txtDest.Text.Trim()
+    if ($dest -eq '') { Show-Msg (L 'sNoDest') (L 'sBackupTitle') 'OK' 'Information' | Out-Null; return $null }
+    $destFull = [System.IO.Path]::GetFullPath($dest)
+    if ($destFull.StartsWith($global:PA.Root, [System.StringComparison]::OrdinalIgnoreCase)) {
+        $relDest = $destFull.Substring($global:PA.Root.Length)
+        foreach ($b in @('Saves', 'Memories', 'Settings', 'Presets')) {
+            if (($relDest -ieq $b) -or $relDest.StartsWith($b + '\', [System.StringComparison]::OrdinalIgnoreCase)) {
+                Show-Msg (L 'sInside') (L 'sBackupTitle') 'OK' 'Warning' | Out-Null; return $null
+            }
+        }
+        if ((Show-Msg (L 'sOnCard') (L 'sOnCardTitle') 'YesNo' 'Warning') -ne 'Yes') { return $null }
+    }
+    return $destFull
+}
+
 $btnBackup.Add_Click({
     Use-Safe {
         if (-not (Require-Root)) { return }
         $sel = @($lvS.CheckedItems | ForEach-Object { $_.Tag })
         if ($sel.Count -eq 0) { Show-Msg (L 'sNothing') (L 'sBackupTitle') 'OK' 'Information' | Out-Null; return }
-        $dest = $txtDest.Text.Trim()
-        if ($dest -eq '') { Show-Msg (L 'sNoDest') (L 'sBackupTitle') 'OK' 'Information' | Out-Null; return }
-        $destFull = [System.IO.Path]::GetFullPath($dest)
-        if ($destFull.StartsWith($global:PA.Root, [System.StringComparison]::OrdinalIgnoreCase)) {
-            $relDest = $destFull.Substring($global:PA.Root.Length)
-            foreach ($b in @('Saves', 'Memories', 'Settings', 'Presets')) {
-                if (($relDest -ieq $b) -or $relDest.StartsWith($b + '\', [System.StringComparison]::OrdinalIgnoreCase)) {
-                    Show-Msg (L 'sInside') (L 'sBackupTitle') 'OK' 'Warning' | Out-Null; return
-                }
-            }
-            if ((Show-Msg (L 'sOnCard') (L 'sOnCardTitle') 'YesNo' 'Warning') -ne 'Yes') { return }
-        }
+        $destFull = Get-BackupDest
+        if (-not $destFull) { return }
         $txtLog.Clear()
         $r = Invoke-Backup $sel $destFull
         Set-Status ((L 'sDoneStatus') -f $r.Path)
         $msg = ((L 'sDoneMsg') + "`r`n`r`n" + $r.Path + "`r`n`r`n" + ((L 'sDoneCount') -f $r.Count))
         if ($r.Fail -gt 0) { $msg += ("`r`n" + ((L 'sDoneFail') -f $r.Fail)) }
         Show-Msg $msg (L 'sBackupTitle') 'OK' 'Information' | Out-Null
+    }
+})
+
+$btnExec.Add_Click({
+    Use-Safe {
+        if (-not (Require-Root)) { return }
+        $names = Get-RemoveNames
+        $selSaves = @()
+        if ($cbBackupRun.Checked) { $selSaves = @($lvS.CheckedItems | ForEach-Object { $_.Tag }) }
+        $doLock = $cbLockRun.Checked
+        if (($names.Count -eq 0) -and ($selSaves.Count -eq 0) -and (-not $doLock)) {
+            Show-Msg (L 'exNothing') (L 'exTitle') 'OK' 'Information' | Out-Null; return
+        }
+        $q = (L 'exIntro')
+        if ($selSaves.Count -gt 0) {
+            $sf = 0; $sb = 0
+            foreach ($e in $selSaves) { $sf += $e.Files; $sb += $e.Bytes }
+            $q += ("`r`n" + ((L 'exBackup') -f $selSaves.Count, $sf, (Format-Size $sb), $txtDest.Text))
+        }
+        if ($names.Count -gt 0) {
+            $q += ("`r`n" + ((L 'exMove') -f $names.Count, $global:PA.Root))
+            $dN = @($names | Where-Object { $global:PA.ByName[$_] -and $global:PA.ByName[$_].Cat -eq 'D' }).Count
+            if ($dN -gt 0) { $q += ("`r`n`r`n" + ((L 'moveWarnD') -f $dN)) }
+            if ($cbSaves.Checked) { $q += ("`r`n`r`n" + (L 'moveSaves')) }
+        }
+        if ($doLock) { $q += ("`r`n" + (L 'exLock')) }
+        $q += ("`r`n`r`n" + (L 'moveSafe') + "`r`n`r`n" + (L 'exAsk'))
+        if ((Show-Msg $q (L 'exTitle') 'YesNo' 'Question') -ne 'Yes') { return }
+        $txtLog.Clear()
+        if ($selSaves.Count -gt 0) {
+            $destFull = Get-BackupDest
+            if (-not $destFull) { return }
+            $r = Invoke-Backup $selSaves $destFull
+            if ($r.Fail -gt 0) {
+                if ((Show-Msg ((L 'exBackupFail') -f $r.Fail) (L 'exTitle') 'YesNo' 'Warning') -ne 'Yes') { return }
+            }
+        }
+        if ($names.Count -gt 0) {
+            [void](Invoke-Cleanup $names $false $cbAssets.Checked $cbPlat.Checked $cbData.Checked $cbSaves.Checked $cbSkip.Checked)
+        }
+        if ($doLock) { Update-Locks }
+        Set-Status (L 'exDoneStatus')
+        Show-Msg (L 'exDone') (L 'exTitle') 'OK' 'Information' | Out-Null
+        $res = Invoke-Scan
+        Build-Images
+        Reset-Marks
+        Fill-List
+        Fill-Runs
+        Fill-Saves
     }
 })
 
