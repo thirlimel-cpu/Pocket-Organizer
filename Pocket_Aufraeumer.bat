@@ -365,14 +365,14 @@ function Get-LauncherStats([string]$root, $c, $pinfo) {
                 $fnm = $sm.Groups[1].Value
                 $idm = [regex]::Match($sm.Value, '"id"\s*:\s*(\d+)')
                 if ($idm.Success -and $nv.ContainsKey($idm.Groups[1].Value)) { continue }
-                if ($fnm -match '\.(sav|cfg|srm|nv|eeprom|mcr|sta)$') { continue }
+                if ($fnm -match '\.(sav|cfg|srm|nv|eeprom|mcr|sta|ovr|pal|png|bmp|jpg|txt|cht)$') { continue }
                 $names += $fnm
             }
             if ($names.Count -eq 0) { continue }
             $launch++
             $allThere = $true
             foreach ($fn in $names) {
-                $rel = ($dp + $fn).Replace('/', '\').TrimStart('\').ToLower()
+                $rel = ($dp.Replace('/', '\').Trim('\') + '\' + $fn.Replace('/', '\')).Trim('\').ToLower()
                 if (-not ($set.Contains('common\' + $rel) -or $set.Contains($coreLow + '\' + $rel))) { $allThere = $false; break }
             }
             if ($allThere) { $ok++ }
