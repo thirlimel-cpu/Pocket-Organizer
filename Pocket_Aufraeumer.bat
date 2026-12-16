@@ -269,6 +269,7 @@ T 'pvLockCores' 'pupdate-Sperre (Vorschau): würde für {0} Core(s) gesetzt' 'pu
 T 'pvPlat' 'Plattform-Zuordnung (Vorschau): {0} wird von {1} auf {2} beschränkt' 'Platform assignment (preview): {0} would be limited from {1} to {2}' 'Plataforma (vista previa): {0} se limitaria de {1} a {2}'
 T 'platDone' 'Plattform-Zuordnung geändert: {0} von {1} auf {2} (Sicherung: core.json.orig)' 'Platform assignment changed: {0} from {1} to {2} (backup: core.json.orig)' 'Plataforma cambiada: {0} de {1} a {2} (copia: core.json.orig)'
 T 'platSkip' 'Plattform-Zuordnung übersprungen (nicht gefunden oder nur eine Plattform): {0}' 'Platform assignment skipped (not found or only one platform): {0}' 'Plataforma omitida (no encontrada o solo una): {0}'
+T 'busy' 'Bitte warten ... Vorgang läuft (die Karte wird gelesen oder analysiert)' 'Please wait ... working (the card is being read or analyzed)' 'Espera ... en curso (se esta leyendo o analizando la tarjeta)'
 
 # ---------------------------------------------------------------- Hilfsfunktionen
 function Write-Log([string]$msg) {
@@ -375,7 +376,7 @@ function Get-LauncherStats([string]$root, $c, $pinfo) {
                 $fnm = $sm.Groups[1].Value
                 $idm = [regex]::Match($sm.Value, '"id"\s*:\s*(\d+)')
                 if ($idm.Success -and $nv.ContainsKey($idm.Groups[1].Value)) { continue }
-                if ($fnm -match '\.(sav|cfg|srm|nv|eeprom|mcr|sta|ovr|pal|png|bmp|jpg|txt|cht)$') { continue }
+                if ($fnm -match '\.(sav|cfg|srm|nv|eeprom|mcr|sta|ovr|pal|png|bmp|jpg|txt|cht|ini)$') { continue }
                 $names += $fnm
             }
             $launch++
@@ -1346,6 +1347,38 @@ $form.Controls.Add($lblStatus)
 
 $global:PA.Log = $txtLog
 $global:PA.Status = $lblStatus
+
+$pnlBusy = New-Object System.Windows.Forms.Panel
+$pnlBusy.Size = New-Object System.Drawing.Size(560, 90)
+$pnlBusy.Location = New-Object System.Drawing.Point(280, 220)
+$pnlBusy.BorderStyle = 'FixedSingle'
+$pnlBusy.BackColor = [System.Drawing.Color]::FromArgb(255, 255, 250, 225)
+$pnlBusy.Visible = $false
+$lblBusy = New-Object System.Windows.Forms.Label
+$lblBusy.Location = New-Object System.Drawing.Point(12, 12)
+$lblBusy.Size = New-Object System.Drawing.Size(530, 36)
+$lblBusy.Font = New-Object System.Drawing.Font('Segoe UI', 10, [System.Drawing.FontStyle]::Bold)
+$pbBusy = New-Object System.Windows.Forms.ProgressBar
+$pbBusy.Style = 'Marquee'
+$pbBusy.MarqueeAnimationSpeed = 25
+$pbBusy.Location = New-Object System.Drawing.Point(12, 56)
+$pbBusy.Size = New-Object System.Drawing.Size(530, 18)
+$pnlBusy.Controls.Add($lblBusy)
+$pnlBusy.Controls.Add($pbBusy)
+$form.Controls.Add($pnlBusy)
+
+function Show-Busy([bool]$on) {
+    if ($on) {
+        $lblBusy.Text = L 'busy'
+        $pnlBusy.Location = New-Object System.Drawing.Point([int](($form.ClientSize.Width - $pnlBusy.Width) / 2), 200)
+        $pnlBusy.Visible = $true
+        $pnlBusy.BringToFront()
+        $pnlBusy.Refresh()
+        [System.Windows.Forms.Application]::DoEvents()
+    } else {
+        $pnlBusy.Visible = $false
+    }
+}
 $global:PA.ImgList = $imgList
 
 # ---------------------------------------------------------------- Logik der Oberfläche
@@ -1556,7 +1589,7 @@ function Render-Saves {
         $it.Tag = $e
         $it.Group = $groups[$e.Group]
         [void]$lvS.Items.Add($it)
-        $it.Checked = $true
+        $it.Checked = $false
     }
     $lvS.EndUpdate()
     $global:PA.Loading = $false
@@ -1575,9 +1608,10 @@ function Use-Safe([scriptblock]$Action) {
     if ($global:PA.Busy) { return }
     $global:PA.Busy = $true
     $form.Cursor = [System.Windows.Forms.Cursors]::WaitCursor
+    Show-Busy $true
     try { & $Action }
     catch { Show-Msg ((L 'errText') -f $_.Exception.Message) (L 'err') 'OK' 'Error' | Out-Null; Write-Log ('ERROR: ' + $_.Exception.Message) }
-    finally { $form.Cursor = [System.Windows.Forms.Cursors]::Default; $global:PA.Busy = $false }
+    finally { Show-Busy $false; $form.Cursor = [System.Windows.Forms.Cursors]::Default; $global:PA.Busy = $false }
 }
 
 $txtDest.Add_TextChanged({ $lblDestInfo.Text = ((L 'sDestInfo') -f $txtDest.Text) })
