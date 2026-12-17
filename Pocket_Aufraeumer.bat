@@ -250,7 +250,7 @@ T 'exNothing' 'Es gibt nichts auszuführen: kein Core zum Entfernen markiert, ke
 T 'exTitle' 'Ausführen' 'Execute' 'Ejecutar'
 T 'exIntro' 'Folgendes wird jetzt ausgeführt:' 'The following will be executed now:' 'Ahora se ejecutará lo siguiente:'
 T 'exBackup' '- Backup: {0} Ordner ({1} Dateien, {2}) werden zuerst als ZIP gesichert nach {3}' '- Backup: {0} folders ({1} files, {2}) are first saved as ZIP to {3}' '- Copia: primero se guardan {0} carpetas ({1} archivos, {2}) como ZIP en {3}'
-T 'exMove' '- {0} Cores werden nach {1}_to_delete verschoben (Zusatzordner nach den Haken im Reiter Cores).' '- {0} cores are moved to {1}_to_delete (extra folders as ticked in the Cores tab).' '- Se mueven {0} cores a {1}_to_delete (carpetas extra según las marcas de la pestaña Cores).'
+T 'exMove' '- {0} Cores werden in den Ordner {1} verschoben (Zusatzordner nach den Haken im Reiter Cores).' '- {0} cores are moved to the folder {1} (extra folders as ticked in the Cores tab).' '- Se mueven {0} cores a la carpeta {1} (carpetas extra segun las marcas de la pestana Cores).'
 T 'exLock' '- Die pupdate-Sperre wird für alle Cores in _to_delete erneuert.' '- The pupdate lock is refreshed for all cores in _to_delete.' '- Se renueva el bloqueo de pupdate de todos los cores de _to_delete.'
 T 'exAsk' 'Jetzt ausführen?' 'Execute now?' '¿Ejecutar ahora?'
 T 'exBackupFail' 'Beim Backup konnten {0} Dateien nicht gesichert werden. Trotzdem fortfahren und die Cores verschieben?' '{0} files could not be backed up. Continue anyway and move the cores?' 'No se pudieron copiar {0} archivos. ¿Continuar de todos modos y mover los cores?'
@@ -274,6 +274,13 @@ T 'col9' 'GitHub' 'GitHub' 'GitHub'
 T 'ghOpen' 'GitHub öffnen' 'Open GitHub' 'Abrir GitHub'
 T 'ghNone' 'Kein GitHub-Link für diesen Core gefunden.' 'No GitHub link found for this core.' 'No se encontro enlace de GitHub para este core.'
 T 'ghTip' 'GitHub-Spalte: Klick öffnet die Seite des Cores, Strg+Klick das Profil des Entwicklers.' 'GitHub column: click opens the core page, Ctrl+click opens the developer profile.' 'Columna GitHub: clic abre la pagina del core, Ctrl+clic el perfil del desarrollador.'
+T 'btnImg' 'Bilder laden' 'Load images' 'Cargar imagenes'
+T 'imgStatus' 'Bilder geladen.' 'Images loaded.' 'Imagenes cargadas.'
+T 'delDirLbl' 'Speicherort für aussortierte Cores (leer = Ordner _to_delete auf der SD-Karte):' 'Location for removed cores (empty = _to_delete folder on the SD card):' 'Ubicacion de los cores quitados (vacio = carpeta _to_delete de la tarjeta SD):'
+T 'delDirNow' 'Aktuell: {0}' 'Currently: {0}' 'Actual: {0}'
+T 'delDirPick' 'Ordner wählen ...' 'Choose folder ...' 'Elegir carpeta ...'
+T 'delDirReset' 'Zurück auf SD-Karte' 'Back to SD card' 'Volver a la tarjeta SD'
+T 'delDirCard' '_to_delete auf der SD-Karte' '_to_delete on the SD card' '_to_delete en la tarjeta SD'
 
 # ---------------------------------------------------------------- Hilfsfunktionen
 function Write-Log([string]$msg) {
@@ -554,7 +561,7 @@ function Set-CorePlatforms([string[]]$Names, [bool]$Dry) {
 function Invoke-Cleanup([string[]]$Selected, [bool]$Dry, [bool]$DoAssets, [bool]$DoPlat, [bool]$DoData, [bool]$DoSaves, [bool]$DoSkip) {
     $root = $global:PA.Root
     $stamp = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'
-    $base = Join-Path (Join-Path $root '_to_delete') $stamp
+    $base = Join-Path (Get-DelRoot) $stamp
     $verb = L 'vMoved'
     if ($Dry) { $verb = L 'vWould' }
     $csv = New-Object System.Collections.ArrayList
@@ -696,8 +703,7 @@ function Invoke-Cleanup([string[]]$Selected, [bool]$Dry, [bool]$DoAssets, [bool]
 # ---------------------------------------------------------------- Rückgängig
 
 function Get-Runs {
-    $root = $global:PA.Root
-    $td = Join-Path $root '_to_delete'
+    $td = Get-DelRoot
     $runs = @()
     if (Test-Path -LiteralPath $td) {
         foreach ($d in (Get-ChildItem -LiteralPath $td -Directory | Sort-Object Name -Descending)) {
@@ -745,7 +751,7 @@ function Invoke-Restore([string]$RunPath, [bool]$ResetSkip) {
 }
 
 function Update-Locks {
-    $td = Join-Path $global:PA.Root '_to_delete'
+    $td = Get-DelRoot
     $names = @()
     if (Test-Path -LiteralPath $td) {
         foreach ($run in (Get-ChildItem -LiteralPath $td -Directory)) {
@@ -770,6 +776,20 @@ function Get-GitHubLink($r, [bool]$Profile) {
     if ($url -match '^https?://') { return $url }
     if ($author -match '^[A-Za-z0-9][A-Za-z0-9-]*$') { return ('https://github.com/' + $author) }
     return ''
+}
+
+function Get-DelRoot {
+    $c = ([string]$global:PA.DelDir).Trim()
+    if ($c -ne '') { return $c }
+    return (Join-Path $global:PA.Root '_to_delete')
+}
+
+function Save-Settings {
+    try {
+        if (-not (Test-Path -LiteralPath $global:PA.DataDir)) { New-Item -ItemType Directory -Force -Path $global:PA.DataDir | Out-Null }
+        $txt = 'lang=' + $global:PA.LangIdx + "`r`n" + 'deldir=' + ([string]$global:PA.DelDir).Trim() + "`r`n"
+        [System.IO.File]::WriteAllText((Join-Path $global:PA.DataDir 'settings.txt'), $txt, (New-Object System.Text.UTF8Encoding($false)))
+    } catch { }
 }
 
 # ---------------------------------------------------------------- Core-Bilder, Beschreibungen, Bibliothek
@@ -1051,6 +1071,8 @@ try {
     if (Test-Path -LiteralPath $sfile) {
         $mm = [regex]::Match((Get-Content -LiteralPath $sfile -Raw), 'lang=(\d)')
         if ($mm.Success) { $li = [int]$mm.Groups[1].Value; if ($li -ge 0 -and $li -le 2) { $global:PA.LangIdx = $li } }
+        $dm = [regex]::Match((Get-Content -LiteralPath $sfile -Raw), '(?m)^deldir=(.*?)\r?$')
+        if ($dm.Success) { $global:PA.DelDir = $dm.Groups[1].Value.Trim() }
     } else {
         $two = [System.Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName
         if ($two -eq 'de') { $global:PA.LangIdx = 0 } elseif ($two -eq 'es') { $global:PA.LangIdx = 2 } else { $global:PA.LangIdx = 1 }
@@ -1103,9 +1125,27 @@ $cmbLang.Anchor = 'Top,Right'
 $cmbLang.SelectedIndex = $global:PA.LangIdx
 $form.Controls.Add($cmbLang)
 
+$bannerColor = [System.Drawing.Color]::FromArgb(255, 226, 222, 248)
+$pnlBanner = New-Object System.Windows.Forms.Panel
+$pnlBanner.Location = New-Object System.Drawing.Point(0, 0)
+$pnlBanner.Size = New-Object System.Drawing.Size($form.ClientSize.Width, 46)
+$pnlBanner.Anchor = 'Top,Left,Right'
+$pnlBanner.BackColor = $bannerColor
+$lblTitle = New-Object System.Windows.Forms.Label
+$lblTitle.Text = 'Pocket Organizer'
+$lblTitle.Font = New-Object System.Drawing.Font('Segoe UI', 13, [System.Drawing.FontStyle]::Bold)
+$lblTitle.ForeColor = [System.Drawing.Color]::FromArgb(255, 70, 60, 130)
+$lblTitle.AutoSize = $true
+$lblTitle.Location = New-Object System.Drawing.Point(660, 9)
+$pnlBanner.Controls.Add($lblTitle)
+$form.Controls.Add($pnlBanner)
+$pnlBanner.SendToBack()
+$lbl.BackColor = $bannerColor
+$lblLang.BackColor = $bannerColor
+
 $tabs = New-Object System.Windows.Forms.TabControl
-$tabs.Location = New-Object System.Drawing.Point(12, 50)
-$tabs.Size = New-Object System.Drawing.Size(1080, ($form.ClientSize.Height - 50 - 236))
+$tabs.Location = New-Object System.Drawing.Point(12, 52)
+$tabs.Size = New-Object System.Drawing.Size(1080, ($form.ClientSize.Height - 52 - 236))
 $tabs.Anchor = 'Top,Left,Right,Bottom'
 $form.Controls.Add($tabs)
 
@@ -1117,6 +1157,9 @@ $tab3.AutoScroll = $true
 $tabs.TabPages.Add($tab3)
 $tab2 = New-Object System.Windows.Forms.TabPage
 $tabs.TabPages.Add($tab2)
+$tab1.UseVisualStyleBackColor = $false; $tab1.BackColor = [System.Drawing.Color]::FromArgb(255, 224, 238, 252)
+$tab3.UseVisualStyleBackColor = $false; $tab3.BackColor = [System.Drawing.Color]::FromArgb(255, 252, 228, 237)
+$tab2.UseVisualStyleBackColor = $false; $tab2.BackColor = [System.Drawing.Color]::FromArgb(255, 226, 246, 233)
 
 # --- Tab 1
 $lblS = New-Object System.Windows.Forms.Label
@@ -1149,6 +1192,42 @@ $imgList = New-Object System.Windows.Forms.ImageList
 $imgList.ImageSize = New-Object System.Drawing.Size(40, 40)
 $imgList.ColorDepth = [System.Windows.Forms.ColorDepth]::Depth32Bit
 
+function New-CheckImages([int]$sz, $color) {
+    $il = New-Object System.Windows.Forms.ImageList
+    $il.ImageSize = New-Object System.Drawing.Size($sz, $sz)
+    $il.ColorDepth = [System.Windows.Forms.ColorDepth]::Depth32Bit
+    foreach ($on in @($false, $true)) {
+        $bmp = New-Object System.Drawing.Bitmap($sz, $sz)
+        $g = [System.Drawing.Graphics]::FromImage($bmp)
+        $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+        $g.Clear([System.Drawing.Color]::Transparent)
+        $rect = New-Object System.Drawing.Rectangle(2, 2, ($sz - 5), ($sz - 5))
+        if ($on) {
+            $br = New-Object System.Drawing.SolidBrush($color)
+            $g.FillRectangle($br, $rect)
+            $br.Dispose()
+            $pw = New-Object System.Drawing.Pen([System.Drawing.Color]::White, 2.5)
+            $pts = @(
+                (New-Object System.Drawing.PointF(($sz * 0.24), ($sz * 0.52))),
+                (New-Object System.Drawing.PointF(($sz * 0.43), ($sz * 0.72))),
+                (New-Object System.Drawing.PointF(($sz * 0.78), ($sz * 0.28)))
+            )
+            $g.DrawLines($pw, $pts)
+            $pw.Dispose()
+        } else {
+            $wb = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::White)
+            $g.FillRectangle($wb, $rect)
+            $wb.Dispose()
+            $pg = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 110, 110, 110), 1.5)
+            $g.DrawRectangle($pg, $rect)
+            $pg.Dispose()
+        }
+        $g.Dispose()
+        $il.Images.Add($bmp)
+    }
+    return $il
+}
+
 $lv = New-Object System.Windows.Forms.ListView
 $lv.View = 'Details'
 $lv.CheckBoxes = $true
@@ -1159,6 +1238,7 @@ $lv.SmallImageList = $imgList
 $lv.Location = New-Object System.Drawing.Point(6, 38)
 $lv.Size = New-Object System.Drawing.Size(1058, 262)
 $lv.ShowItemToolTips = $true
+$lv.StateImageList = (New-CheckImages 24 ([System.Drawing.Color]::FromArgb(255, 205, 70, 60)))
 $lv.Anchor = 'Top,Left,Right,Bottom'
 [void]$lv.Columns.Add('c1', 230)
 [void]$lv.Columns.Add('c2', 200)
@@ -1191,8 +1271,8 @@ foreach ($c in @($btnRec, $btnNone, $btnMarkRem, $btnMarkKeep, $btnOnly)) { $pnl
 $tab1.Controls.Add($pnlA)
 
 $pnlB = New-Flow 6 396 1058 32
-$btnPreview = New-Btn 28; $btnLib = New-Btn 28
-foreach ($c in @($btnPreview, $btnLib)) { $pnlB.Controls.Add($c) }
+$btnPreview = New-Btn 28; $btnImg = New-Btn 28; $btnLib = New-Btn 28
+foreach ($c in @($btnPreview, $btnImg, $btnLib)) { $pnlB.Controls.Add($c) }
 $tab1.Controls.Add($pnlB)
 
 $lblSel = New-Object System.Windows.Forms.Label
@@ -1214,6 +1294,7 @@ $lvS.CheckBoxes = $true
 $lvS.FullRowSelect = $true
 $lvS.GridLines = $true
 $lvS.HideSelection = $false
+$lvS.StateImageList = (New-CheckImages 24 ([System.Drawing.Color]::FromArgb(255, 50, 120, 200)))
 $lvS.Location = New-Object System.Drawing.Point(6, 6)
 $lvS.Size = New-Object System.Drawing.Size(1058, 262)
 $lvS.Anchor = 'Top,Left,Right,Bottom'
@@ -1284,18 +1365,18 @@ $tab3.Controls.Add($lblSNote)
 # --- Tab 2
 $lb = New-Object System.Windows.Forms.ListBox
 $lb.Location = New-Object System.Drawing.Point(6, 6)
-$lb.Size = New-Object System.Drawing.Size(1058, 250)
+$lb.Size = New-Object System.Drawing.Size(1058, 200)
 $lb.Anchor = 'Top,Left,Right'
 $tab2.Controls.Add($lb)
 
 $cbReset = New-Object System.Windows.Forms.CheckBox
 $cbReset.Checked = $false
-$cbReset.Location = New-Object System.Drawing.Point(10, 268)
+$cbReset.Location = New-Object System.Drawing.Point(10, 218)
 $cbReset.AutoSize = $true
 $tab2.Controls.Add($cbReset)
 
 $pnlR1 = New-Object System.Windows.Forms.FlowLayoutPanel
-$pnlR1.Location = New-Object System.Drawing.Point(6, 300)
+$pnlR1.Location = New-Object System.Drawing.Point(6, 250)
 $pnlR1.Size = New-Object System.Drawing.Size(1058, 32)
 $pnlR1.WrapContents = $false
 $btnRestore = New-Btn 28; $btnOpen = New-Btn 28
@@ -1303,7 +1384,7 @@ foreach ($c in @($btnRestore, $btnOpen)) { $pnlR1.Controls.Add($c) }
 $tab2.Controls.Add($pnlR1)
 
 $btnLock = New-Btn 28
-$btnLock.Location = New-Object System.Drawing.Point(10, 340)
+$btnLock.Location = New-Object System.Drawing.Point(10, 290)
 $tab2.Controls.Add($btnLock)
 
 $cbLockRun = New-Object System.Windows.Forms.CheckBox
@@ -1314,17 +1395,43 @@ $cbLockRun.Location = New-Object System.Drawing.Point(10, 378)
 $tab2.Controls.Add($cbLockRun)
 
 $lblLockInfo = New-Object System.Windows.Forms.Label
-$lblLockInfo.Location = New-Object System.Drawing.Point(10, 374)
+$lblLockInfo.Location = New-Object System.Drawing.Point(10, 324)
 $lblLockInfo.Size = New-Object System.Drawing.Size(1040, 66)
 $tab2.Controls.Add($lblLockInfo)
 
 $btnDel = New-Btn 28
-$btnDel.Location = New-Object System.Drawing.Point(10, 446)
+$btnDel.Location = New-Object System.Drawing.Point(10, 396)
 $btnDel.ForeColor = [System.Drawing.Color]::DarkRed
 $tab2.Controls.Add($btnDel)
 
 $lblDel = New-Object System.Windows.Forms.Label
-$lblDel.Location = New-Object System.Drawing.Point(10, 480)
+$lblDel.Location = New-Object System.Drawing.Point(10, 430)
+
+$lblDelDir = New-Object System.Windows.Forms.Label
+$lblDelDir.Location = New-Object System.Drawing.Point(10, 458)
+$lblDelDir.AutoSize = $true
+$tab2.Controls.Add($lblDelDir)
+
+$txtDelDir = New-Object System.Windows.Forms.TextBox
+$txtDelDir.Location = New-Object System.Drawing.Point(10, 480)
+$txtDelDir.Width = 560
+$txtDelDir.Text = [string]$global:PA.DelDir
+$tab2.Controls.Add($txtDelDir)
+
+$btnDelDirPick = New-Btn 26
+$btnDelDirPick.Location = New-Object System.Drawing.Point(580, 478)
+$tab2.Controls.Add($btnDelDirPick)
+
+$btnDelDirReset = New-Btn 26
+$btnDelDirReset.Location = New-Object System.Drawing.Point(720, 478)
+$tab2.Controls.Add($btnDelDirReset)
+
+$lblDelDirNow = New-Object System.Windows.Forms.Label
+$lblDelDirNow.Location = New-Object System.Drawing.Point(10, 508)
+$lblDelDirNow.Size = New-Object System.Drawing.Size(1040, 20)
+$lblDelDirNow.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
+$lblDelDirNow.ForeColor = [System.Drawing.Color]::FromArgb(255, 0, 90, 60)
+$tab2.Controls.Add($lblDelDirNow)
 $lblDel.AutoSize = $true
 $tab2.Controls.Add($lblDel)
 
@@ -1429,7 +1536,7 @@ function Apply-Language {
     $lv.Columns[6].Text = L 'col7'; $lv.Columns[7].Text = L 'col8'; $lv.Columns[8].Text = L 'col9'
     $cbAssets.Text = L 'cbAssets'; $cbPlat.Text = L 'cbPlat'; $cbData.Text = L 'cbData'; $cbSaves.Text = L 'cbSaves'; $cbSkip.Text = L 'cbSkip'
     $btnRec.Text = L 'btnRec'; $btnNone.Text = L 'btnNone'; $btnMarkRem.Text = L 'btnRem'; $btnMarkKeep.Text = L 'btnKeepSel'; $btnOnly.Text = L 'btnOnly'
-    $btnPreview.Text = L 'btnPrev'; $btnLib.Text = L 'btnLib'
+    $btnPreview.Text = L 'btnPrev'; $btnImg.Text = L 'btnImg'; $btnLib.Text = L 'btnLib'
     $btnExec.Text = L 'btnExec'; $lblExecHint.Text = L 'execHint'
     $cbBackupRun.Text = L 'cbBackupRun'; $cbLockRun.Text = L 'cbLockRun'
     $lblTip.Text = ((L 'tip') + ' ' + (L 'ghTip'))
@@ -1443,6 +1550,8 @@ function Apply-Language {
     $cbReset.Text = L 'cbReset'
     $btnRestore.Text = L 'btnRestore'; $btnOpen.Text = L 'btnOpen'; $btnLock.Text = L 'btnLock'; $btnDel.Text = L 'btnDel'
     $lblDel.Text = L 'delWarn'
+    $lblDelDir.Text = L 'delDirLbl'; $btnDelDirPick.Text = L 'delDirPick'; $btnDelDirReset.Text = L 'delDirReset'
+    Update-DelInfo
     $global:PA.Busy = $prevBusy
     if ($global:PA.Rows.Count -eq 0) { $lblStatus.Text = L 'ready' }
 }
@@ -1497,6 +1606,8 @@ function Update-SelLabel {
 function Build-Images {
     $il = $global:PA.ImgList
     $il.Images.Clear()
+    if (-not $global:PA.ShowImages) { $lv.SmallImageList = $null; return }
+    $lv.SmallImageList = $imgList
     $i = 0
     foreach ($r in $global:PA.Rows) {
         $i++
@@ -1639,6 +1750,24 @@ function Use-Safe([scriptblock]$Action) {
 
 $txtDest.Add_TextChanged({ $lblDestInfo.Text = ((L 'sDestInfo') -f $txtDest.Text) })
 
+function Update-DelInfo {
+    $c = ([string]$global:PA.DelDir).Trim()
+    if ($c -ne '') { $p = $c } else { $p = L 'delDirCard' }
+    $lblDelDirNow.Text = ((L 'delDirNow') -f $p)
+}
+
+$txtDelDir.Add_TextChanged({
+    $global:PA.DelDir = $txtDelDir.Text.Trim()
+    Save-Settings
+    Update-DelInfo
+    if ($global:PA.Root) { Fill-Runs }
+})
+$btnDelDirPick.Add_Click({
+    $fb = New-Object System.Windows.Forms.FolderBrowserDialog
+    if ($fb.ShowDialog() -eq 'OK') { $txtDelDir.Text = $fb.SelectedPath }
+})
+$btnDelDirReset.Add_Click({ $txtDelDir.Text = '' })
+
 function Require-Root {
     if (-not $global:PA.Root) {
         Show-Msg (L 'noRoot') (L 'noRootTitle') 'OK' 'Information' | Out-Null
@@ -1700,8 +1829,7 @@ $cmbLang.Add_SelectedIndexChanged({
     if ($cmbLang.SelectedIndex -lt 0) { return }
     $global:PA.LangIdx = $cmbLang.SelectedIndex
     try {
-        if (-not (Test-Path -LiteralPath $global:PA.DataDir)) { New-Item -ItemType Directory -Force -Path $global:PA.DataDir | Out-Null }
-        [System.IO.File]::WriteAllText((Join-Path $global:PA.DataDir 'settings.txt'), ('lang=' + $global:PA.LangIdx), (New-Object System.Text.UTF8Encoding($false)))
+        Save-Settings
     } catch { }
     Apply-Language
     if ($global:PA.Rows.Count -gt 0) { Fill-List }
@@ -1773,6 +1901,14 @@ $btnPreview.Add_Click({
     }
 })
 
+$btnImg.Add_Click({
+    Use-Safe {
+        $global:PA.ShowImages = $true
+        if ($global:PA.Rows.Count -gt 0) { Build-Images; Fill-List }
+        Set-Status (L 'imgStatus')
+    }
+})
+
 $btnLib.Add_Click({
     Use-Safe {
         if ((Show-Msg (L 'libQ') (L 'libTitle') 'YesNo' 'Question') -ne 'Yes') { return }
@@ -1784,6 +1920,7 @@ $btnLib.Add_Click({
             Show-Msg ((L 'libErr') -f $_.Exception.Message) (L 'libTitle') 'OK' 'Warning' | Out-Null
             return
         }
+        $global:PA.ShowImages = $true
         if ($global:PA.Rows.Count -gt 0) { Build-Images; Fill-List }
         Set-Status (L 'libStatus')
     }
@@ -1849,7 +1986,7 @@ $btnExec.Add_Click({
             $q += ("`r`n" + ((L 'exBackup') -f $selSaves.Count, $sf, (Format-Size $sb), $txtDest.Text))
         }
         if ($names.Count -gt 0) {
-            $q += ("`r`n" + ((L 'exMove') -f $names.Count, $global:PA.Root))
+            $q += ("`r`n" + ((L 'exMove') -f $names.Count, (Get-DelRoot)))
             $dN = @($names | Where-Object { $global:PA.ByName[$_] -and $global:PA.ByName[$_].Cat -eq 'D' }).Count
             if ($dN -gt 0) { $q += ("`r`n`r`n" + ((L 'moveWarnD') -f $dN)) }
             if ($cbSaves.Checked) { $q += ("`r`n`r`n" + (L 'moveSaves')) }
@@ -1919,7 +2056,7 @@ $btnRestore.Add_Click({
 $btnOpen.Add_Click({
     Use-Safe {
         if (-not (Require-Root)) { return }
-        $td = Join-Path $global:PA.Root '_to_delete'
+        $td = Get-DelRoot
         if (Test-Path -LiteralPath $td) { Start-Process explorer.exe -ArgumentList ('"' + $td + '"') }
         else { Show-Msg (L 'noTd') (L 'folderTitle') 'OK' 'Information' | Out-Null }
     }
