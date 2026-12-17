@@ -2740,6 +2740,29 @@ $lv.Add_MouseMove({
 })
 $lv.Add_MouseLeave({ $global:PA.Help.Text = L 'helpDefault' })
 
+# --- Reiter 2 und 4: feste Leisten oben/unten, damit die Knoepfe immer sichtbar sind
+function Dock-Strip($tab, $ctrls, [string]$dock, [int]$h, [int]$offY) {
+    $pnl = New-Object System.Windows.Forms.Panel
+    $pnl.Dock = $dock
+    $pnl.Height = $h
+    foreach ($c in $ctrls) {
+        $tab.Controls.Remove($c)
+        $c.Location = New-Object System.Drawing.Point($c.Location.X, ($c.Location.Y - $offY))
+        $c.Anchor = 'Top,Left'
+        $pnl.Controls.Add($c)
+    }
+    $tab.Controls.Add($pnl)
+}
+$tab3.AutoScroll = $false; $tab3.Padding = New-Object System.Windows.Forms.Padding(6)
+Dock-Strip $tab3 @($pnlS1, $lblSTotal, $lblDest, $txtDest, $btnDest, $pnlS2, $cbBackupRun, $lblDestInfo, $lblSNote) 'Bottom' 266 270
+$lvS.Dock = 'Fill'
+$lvS.BringToFront()
+$tab4.AutoScroll = $false; $tab4.Padding = New-Object System.Windows.Forms.Padding(6)
+Dock-Strip $tab4 @($btnUpdCheck, $btnUpdLib, $cmbUpdMode) 'Top' 40 0
+Dock-Strip $tab4 @($pnlU1, $cbUpdTools, $lblUpdSel, $lblUpdInfo) 'Bottom' 186 268
+$lvU.Dock = 'Fill'
+$lvU.BringToFront()
+
 $lblHelp.Text = L 'helpDefault'
 if (([string]$global:PA.BackDir).Trim() -ne '') {
     $global:PA.SetDest = $true
