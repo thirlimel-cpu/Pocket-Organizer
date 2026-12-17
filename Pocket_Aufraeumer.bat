@@ -1104,9 +1104,14 @@ $form.Controls.Add($btnFind)
 
 $btnScan = New-Object System.Windows.Forms.Button
 $btnScan.Location = New-Object System.Drawing.Point(380, 11)
-$btnScan.Size = New-Object System.Drawing.Size(240, 28)
+$btnScan.Size = New-Object System.Drawing.Size(200, 28)
 $btnScan.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
 $form.Controls.Add($btnScan)
+
+$btnImg = New-Object System.Windows.Forms.Button
+$btnImg.Location = New-Object System.Drawing.Point(590, 11)
+$btnImg.Size = New-Object System.Drawing.Size(110, 28)
+$form.Controls.Add($btnImg)
 
 $lblLang = New-Object System.Windows.Forms.Label
 $lblLang.Location = New-Object System.Drawing.Point(870, 17)
@@ -1133,10 +1138,10 @@ $pnlBanner.Anchor = 'Top,Left,Right'
 $pnlBanner.BackColor = $bannerColor
 $lblTitle = New-Object System.Windows.Forms.Label
 $lblTitle.Text = 'Pocket Organizer'
-$lblTitle.Font = New-Object System.Drawing.Font('Segoe UI', 13, [System.Drawing.FontStyle]::Bold)
+$lblTitle.Font = New-Object System.Drawing.Font('Segoe UI', 11, [System.Drawing.FontStyle]::Bold)
 $lblTitle.ForeColor = [System.Drawing.Color]::FromArgb(255, 70, 60, 130)
 $lblTitle.AutoSize = $true
-$lblTitle.Location = New-Object System.Drawing.Point(660, 9)
+$lblTitle.Location = New-Object System.Drawing.Point(714, 12)
 $pnlBanner.Controls.Add($lblTitle)
 $form.Controls.Add($pnlBanner)
 $pnlBanner.SendToBack()
@@ -1145,7 +1150,7 @@ $lblLang.BackColor = $bannerColor
 
 $tabs = New-Object System.Windows.Forms.TabControl
 $tabs.Location = New-Object System.Drawing.Point(12, 52)
-$tabs.Size = New-Object System.Drawing.Size(1080, ($form.ClientSize.Height - 52 - 236))
+$tabs.Size = New-Object System.Drawing.Size(1080, ($form.ClientSize.Height - 52 - 198))
 $tabs.Anchor = 'Top,Left,Right,Bottom'
 $form.Controls.Add($tabs)
 
@@ -1271,8 +1276,8 @@ foreach ($c in @($btnRec, $btnNone, $btnMarkRem, $btnMarkKeep, $btnOnly)) { $pnl
 $tab1.Controls.Add($pnlA)
 
 $pnlB = New-Flow 6 396 1058 32
-$btnPreview = New-Btn 28; $btnImg = New-Btn 28; $btnLib = New-Btn 28
-foreach ($c in @($btnPreview, $btnImg, $btnLib)) { $pnlB.Controls.Add($c) }
+$btnPreview = New-Btn 28; $btnLib = New-Btn 28
+foreach ($c in @($btnPreview, $btnLib)) { $pnlB.Controls.Add($c) }
 $tab1.Controls.Add($pnlB)
 
 $lblSel = New-Object System.Windows.Forms.Label
@@ -1437,7 +1442,7 @@ $tab2.Controls.Add($lblDel)
 
 # --- Globaler Ausfuehren-Bereich (in jedem Reiter sichtbar)
 $pnlRun = New-Object System.Windows.Forms.Panel
-$pnlRun.Location = New-Object System.Drawing.Point(12, ($form.ClientSize.Height - 180))
+$pnlRun.Location = New-Object System.Drawing.Point(12, ($form.ClientSize.Height - 142))
 $pnlRun.Size = New-Object System.Drawing.Size(1080, 52)
 $pnlRun.Anchor = 'Bottom,Left,Right'
 $form.Controls.Add($pnlRun)
@@ -1463,8 +1468,8 @@ $txtLog.Multiline = $true
 $txtLog.ReadOnly = $true
 $txtLog.ScrollBars = 'Vertical'
 $txtLog.Font = New-Object System.Drawing.Font('Consolas', 9)
-$txtLog.Location = New-Object System.Drawing.Point(12, ($form.ClientSize.Height - 122))
-$txtLog.Size = New-Object System.Drawing.Size(1080, 96)
+$txtLog.Location = New-Object System.Drawing.Point(12, ($form.ClientSize.Height - 84))
+$txtLog.Size = New-Object System.Drawing.Size(1080, 58)
 $txtLog.Anchor = 'Bottom,Left,Right'
 $form.Controls.Add($txtLog)
 
