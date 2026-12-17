@@ -270,6 +270,10 @@ T 'pvPlat' 'Plattform-Zuordnung (Vorschau): {0} wird von {1} auf {2} beschränkt
 T 'platDone' 'Plattform-Zuordnung geändert: {0} von {1} auf {2} (Sicherung: core.json.orig)' 'Platform assignment changed: {0} from {1} to {2} (backup: core.json.orig)' 'Plataforma cambiada: {0} de {1} a {2} (copia: core.json.orig)'
 T 'platSkip' 'Plattform-Zuordnung übersprungen (nicht gefunden oder nur eine Plattform): {0}' 'Platform assignment skipped (not found or only one platform): {0}' 'Plataforma omitida (no encontrada o solo una): {0}'
 T 'busy' 'Bitte warten ... Vorgang läuft (die Karte wird gelesen oder analysiert)' 'Please wait ... working (the card is being read or analyzed)' 'Espera ... en curso (se esta leyendo o analizando la tarjeta)'
+T 'col9' 'GitHub' 'GitHub' 'GitHub'
+T 'ghOpen' 'GitHub öffnen' 'Open GitHub' 'Abrir GitHub'
+T 'ghNone' 'Kein GitHub-Link für diesen Core gefunden.' 'No GitHub link found for this core.' 'No se encontro enlace de GitHub para este core.'
+T 'ghTip' 'GitHub-Spalte: Klick öffnet die Seite des Cores, Strg+Klick das Profil des Entwicklers.' 'GitHub column: click opens the core page, Ctrl+click opens the developer profile.' 'Columna GitHub: clic abre la pagina del core, Ctrl+clic el perfil del desarrollador.'
 
 # ---------------------------------------------------------------- Hilfsfunktionen
 function Write-Log([string]$msg) {
@@ -404,15 +408,18 @@ function Invoke-Scan {
         $cj = Join-Path $d.FullName 'core.json'
         if (-not (Test-Path -LiteralPath $cj)) { continue }
         $plats = @()
+        $url = ''; $author = ''
         try {
             $txt = Get-Content -LiteralPath $cj -Raw -Encoding UTF8
+            $um = [regex]::Match($txt, '"url"\s*:\s*"([^"]*)"'); if ($um.Success) { $url = $um.Groups[1].Value.Trim() }
+            $am = [regex]::Match($txt, '"author"\s*:\s*"([^"]*)"'); if ($am.Success) { $author = $am.Groups[1].Value.Trim() }
             $m = [regex]::Match($txt, '"platform_ids"\s*:\s*\[(.*?)\]', 'Singleline')
             if ($m.Success) {
                 $plats = @([regex]::Matches($m.Groups[1].Value, '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value })
             }
         } catch { $plats = @() }
         $own = @($plats | Where-Object { $global:PA.Protected -notcontains $_ })
-        $cores += [pscustomobject]@{ Name = $d.Name; Path = $d.FullName; Plats = $plats; Own = $own }
+        $cores += [pscustomobject]@{ Name = $d.Name; Path = $d.FullName; Plats = $plats; Own = $own; Url = $url; Author = $author }
         foreach ($p in $plats) {
             if (-not $users.ContainsKey($p)) { $users[$p] = @() }
             $users[$p] += $d.Name
@@ -463,7 +470,7 @@ function Invoke-Scan {
         if ($c.Own.Count -gt 0) { $primary = $c.Own[0]; $platCount = @($users[$primary]).Count }
         $row = [pscustomobject]@{
             Name = $c.Name; Cat = $cat; Own = $c.Own; Bytes = (Get-FolderBytes $c.Path); Games = $gameCount; Launch = $launch; LaunchOk = $launchOk
-            Ex = $exAll; Others = $oTxt; Primary = $primary; PlatCount = $platCount; Multi = ($platCount -ge 2)
+            Url = $c.Url; Author = $c.Author; Ex = $exAll; Others = $oTxt; Primary = $primary; PlatCount = $platCount; Multi = ($platCount -ge 2)
         }
         $rows += $row
         $byName[$c.Name] = $row
@@ -749,6 +756,20 @@ function Update-Locks {
     $names = @($names | Sort-Object -Unique)
     if ($names.Count -eq 0) { Write-Log (L 'lockNone'); return }
     [void](Set-UpdaterSkip $names $true $false (Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'))
+}
+
+function Get-GitHubLink($r, [bool]$Profile) {
+    $url = [string]$r.Url
+    $author = ([string]$r.Author).Trim()
+    $m = [regex]::Match($url, '^https?://(www\.)?github\.com/([^/\s]+)', 'IgnoreCase')
+    if ($Profile) {
+        if ($m.Success) { return ('https://github.com/' + $m.Groups[2].Value) }
+        if ($author -match '^[A-Za-z0-9][A-Za-z0-9-]*$') { return ('https://github.com/' + $author) }
+        return ''
+    }
+    if ($url -match '^https?://') { return $url }
+    if ($author -match '^[A-Za-z0-9][A-Za-z0-9-]*$') { return ('https://github.com/' + $author) }
+    return ''
 }
 
 # ---------------------------------------------------------------- Core-Bilder, Beschreibungen, Bibliothek
@@ -1147,6 +1168,7 @@ $lv.Anchor = 'Top,Left,Right,Bottom'
 [void]$lv.Columns.Add('c6', 220)
 [void]$lv.Columns.Add('c7', 100)
 [void]$lv.Columns.Add('c8', 110)
+[void]$lv.Columns.Add('c9', 80)
 $tab1.Controls.Add($lv)
 
 $pnlCb = New-Flow 6 306 1058 28
@@ -1404,13 +1426,13 @@ function Apply-Language {
     $cbGroup.Text = L 'group'
     $lv.Columns[0].Text = L 'col1'; $lv.Columns[1].Text = L 'col2'; $lv.Columns[2].Text = L 'col3'
     $lv.Columns[3].Text = L 'col4'; $lv.Columns[4].Text = L 'col5'; $lv.Columns[5].Text = L 'col6'
-    $lv.Columns[6].Text = L 'col7'; $lv.Columns[7].Text = L 'col8'
+    $lv.Columns[6].Text = L 'col7'; $lv.Columns[7].Text = L 'col8'; $lv.Columns[8].Text = L 'col9'
     $cbAssets.Text = L 'cbAssets'; $cbPlat.Text = L 'cbPlat'; $cbData.Text = L 'cbData'; $cbSaves.Text = L 'cbSaves'; $cbSkip.Text = L 'cbSkip'
     $btnRec.Text = L 'btnRec'; $btnNone.Text = L 'btnNone'; $btnMarkRem.Text = L 'btnRem'; $btnMarkKeep.Text = L 'btnKeepSel'; $btnOnly.Text = L 'btnOnly'
     $btnPreview.Text = L 'btnPrev'; $btnLib.Text = L 'btnLib'
     $btnExec.Text = L 'btnExec'; $lblExecHint.Text = L 'execHint'
     $cbBackupRun.Text = L 'cbBackupRun'; $cbLockRun.Text = L 'cbLockRun'
-    $lblTip.Text = L 'tip'
+    $lblTip.Text = ((L 'tip') + ' ' + (L 'ghTip'))
     $lvS.Columns[0].Text = L 'sCol1'; $lvS.Columns[1].Text = L 'sCol2'; $lvS.Columns[2].Text = L 'sCol3'
     $btnSRefresh.Text = L 'sRefresh'; $btnSAll.Text = L 'sAll'; $btnSNone.Text = L 'sNone'
     $lblDest.Text = L 'sDest'; $btnDest.Text = L 'sPick'
@@ -1541,6 +1563,7 @@ function Fill-List {
         [void]$it.SubItems.Add((Get-Hint $r))
         [void]$it.SubItems.Add((Get-Box ([bool]$global:PA.LockSel[$r.Name])))
         if ($r.Own.Count -gt 1) { [void]$it.SubItems.Add((Get-Box ([bool]$global:PA.PlatSel[$r.Name]))) } else { [void]$it.SubItems.Add('-') }
+        [void]$it.SubItems.Add($(if ((Get-GitHubLink $r $false) -ne '') { (L 'ghOpen') } else { '-' }))
         $it.Tag = $r
         if ($byGroup) { $it.Group = $gr[[string]$r.Primary] } else { $it.Group = $gr[$r.Cat] }
         [void]$lv.Items.Add($it)
@@ -1649,7 +1672,12 @@ $lv.Add_MouseClick({
     $idx = $h.Item.SubItems.IndexOf($h.SubItem)
     $r = $h.Item.Tag
     if (-not $r) { return }
-    if ($idx -eq 6) {
+    if ($idx -eq 8) {
+        $prof = (([System.Windows.Forms.Control]::ModifierKeys -band [System.Windows.Forms.Keys]::Control) -ne 0)
+        $link = Get-GitHubLink $r $prof
+        if (($link -ne '') -and ($link -match '^https?://')) { Start-Process $link }
+        else { Show-Msg (L 'ghNone') (L 'ghOpen') 'OK' 'Information' | Out-Null }
+    } elseif ($idx -eq 6) {
         $v = -not [bool]$global:PA.LockSel[$r.Name]
         $global:PA.LockSel[$r.Name] = $v
         $h.Item.SubItems[6].Text = Get-Box $v
