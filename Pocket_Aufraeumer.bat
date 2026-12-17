@@ -328,7 +328,7 @@ T 'hDelDir' 'Hier landen aussortierte Cores. Liste öffnen: SD-Karte (Standard),
 T 'hExec' 'Setzt ALLE Änderungen aus ALLEN Reitern um. Vorher kommt eine Zusammenfassung zur Bestätigung. Ohne eigene Auswahl passiert nichts.' 'Applies ALL changes from ALL tabs. A summary asks for confirmation first. Without your own selection nothing happens.' 'Aplica TODOS los cambios de TODAS las pestanas. Antes pide confirmacion con un resumen. Sin seleccion propia no pasa nada.'
 T 'tab4' 'Core-Updates' 'Core updates' 'Actualizaciones de cores'
 T 'uCheck' 'Core-Updates prüfen' 'Check core updates' 'Buscar actualizaciones'
-T 'uMode0' 'Nur Cores auf meiner Karte mit neuerer Version' 'Only cores on my card with a newer version' 'Solo cores de mi tarjeta con version mas nueva'
+T 'uMode0' 'Updates für meine Cores + neue Cores der letzten 14 Tage' 'Updates for my cores + new cores of the last 14 days' 'Actualizaciones de mis cores + cores nuevos de los ultimos 14 dias'
 T 'uMode1' 'Alle Releases von heute und gestern' 'All releases from today and yesterday' 'Todos los lanzamientos de hoy y ayer'
 T 'uMode2' 'Alle Releases der letzten 7 Tage' 'All releases of the last 7 days' 'Todos los lanzamientos de los ultimos 7 dias'
 T 'uMode3' 'Alle Releases der letzten 30 Tage' 'All releases of the last 30 days' 'Todos los lanzamientos de los ultimos 30 dias'
@@ -338,6 +338,8 @@ T 'uCol3' 'Neueste Version' 'Latest version' 'Ultima version'
 T 'uCol4' 'Datum' 'Date' 'Fecha'
 T 'uCol5' 'Status' 'Status' 'Estado'
 T 'uCol6' 'Spieledateien im Release?' 'Game files in release?' 'Juegos en el lanzamiento?'
+T 'uLib' 'Analogue Pocket Library öffnen' 'Open Analogue Pocket Library' 'Abrir Analogue Pocket Library'
+T 'hULib' 'Öffnet die Analogue Pocket Library im Browser. Dort siehst du alle Cores mit Beschreibung und Release-Datum.' 'Opens the Analogue Pocket Library in the browser. It lists all cores with description and release date.' 'Abre la Analogue Pocket Library en el navegador. Muestra todos los cores con descripcion y fecha.'
 T 'uCGames' 'JA - enthält Spieledateien ({0} Dateien, {1})' 'YES - contains game files ({0} files, {1})' 'SI - incluye archivos de juego ({0} archivos, {1})'
 T 'uCLaunch' 'NEIN - nur Launcher, Spiele selbst beschaffen' 'NO - launchers only, get the games yourself' 'NO - solo lanzadores, consigue los juegos tu mismo'
 T 'uCNone' 'NEIN - keine Assets im Release' 'NO - no assets in the release' 'NO - sin assets en el lanzamiento'
@@ -352,7 +354,7 @@ T 'uAll' 'Alle Updates ankreuzen' 'Tick all updates' 'Marcar todas las actualiza
 T 'uNoneBtn' 'Nichts ankreuzen' 'Tick nothing' 'No marcar nada'
 T 'uInstall' 'Angekreuzte installieren' 'Install ticked' 'Instalar las marcadas'
 T 'uTools' 'Tools-Ordner auch mitnehmen (meist nicht nötig)' 'Also take the Tools folder (usually not needed)' 'Incluir tambien la carpeta Tools (normalmente innecesario)'
-T 'uInfo' 'Die Liste kommt aus dem öffentlichen Core-Verzeichnis (openfpga-cores-inventory). Beim Installieren wird das ZIP des neuesten Releases geladen und nur Cores, Assets und Platforms auf die Karte kopiert. Dateien im Core-Ordner werden ersetzt, bereits vorhandene Dateien in Assets und Platforms (z. B. deine Spiele) werden NICHT überschrieben. Der alte Core-Ordner wird vorher auf deinem Computer gesichert. Aussortierte Cores tauchen nur auf, wenn du die Ansicht mit allen Releases wählst.' 'The list comes from the public core directory (openfpga-cores-inventory). Installing downloads the ZIP of the latest release and copies only Cores, Assets and Platforms to the card. Files in the core folder are replaced, existing files in Assets and Platforms (for example your games) are NOT overwritten. The old core folder is backed up on your computer first. Removed cores only show up if you pick a view with all releases.' 'La lista viene del directorio publico de cores (openfpga-cores-inventory). Al instalar se descarga el ZIP del ultimo lanzamiento y solo se copian Cores, Assets y Platforms a la tarjeta. Los archivos de la carpeta del core se reemplazan; los archivos existentes en Assets y Platforms (por ejemplo tus juegos) NO se sobrescriben. Antes se guarda una copia de la carpeta antigua en tu ordenador. Los cores quitados solo aparecen si eliges una vista con todos los lanzamientos.'
+T 'uInfo' 'Die Liste kommt aus dem öffentlichen Core-Verzeichnis (openfpga-cores-inventory). Beim Installieren wird das ZIP des neuesten Releases geladen und nur Cores, Assets und Platforms auf die Karte kopiert. Dateien im Core-Ordner werden ersetzt, bereits vorhandene Dateien in Assets und Platforms (z. B. deine Spiele) werden NICHT überschrieben. Es wird keine Sicherung des alten Cores angelegt. Die Standardansicht zeigt Updates für deine Cores und neue Cores der letzten 14 Tage; Cores, die du früher aussortiert hast, können dort wieder als neu erscheinen.' 'The list comes from the public core directory (openfpga-cores-inventory). Installing downloads the ZIP of the latest release and copies only Cores, Assets and Platforms to the card. Files in the core folder are replaced, existing files in Assets and Platforms (for example your games) are NOT overwritten. No backup of the old core is made. The default view shows updates for your cores and new cores of the last 14 days; cores you removed earlier may show up again as new.' 'La lista viene del directorio publico de cores (openfpga-cores-inventory). Al instalar se descarga el ZIP del ultimo lanzamiento y solo se copian Cores, Assets y Platforms a la tarjeta. Los archivos de la carpeta del core se reemplazan; los existentes en Assets y Platforms (por ejemplo tus juegos) NO se sobrescriben. No se hace copia del core antiguo. La vista estandar muestra actualizaciones de tus cores y cores nuevos de los ultimos 14 dias; los cores que quitaste pueden volver a aparecer como nuevos.'
 T 'uTitle' 'Core-Updates' 'Core updates' 'Actualizaciones de cores'
 T 'uLoading' 'Lade die Liste der neuesten Core-Releases ...' 'Loading the list of latest core releases ...' 'Cargando la lista de ultimos lanzamientos ...'
 T 'uNoNet' 'Die Update-Liste konnte nicht geladen werden (Internet?): {0}' 'The update list could not be loaded (internet?): {0}' 'No se pudo cargar la lista de actualizaciones (internet?): {0}'
@@ -360,7 +362,7 @@ T 'uResult' '{0} Cores in der Liste, davon {1} mit Update.' '{0} cores in the li
 T 'uSel' 'Angekreuzt: {0}' 'Ticked: {0}' 'Marcados: {0}'
 T 'uNothing' 'Es ist kein Core angekreuzt.' 'No core is ticked.' 'No hay ningun core marcado.'
 T 'uQ' '{0} Core(s) von GitHub laden und auf die Karte {1} installieren:' 'Download {0} core(s) from GitHub and install them on the card {1}:' 'Descargar {0} core(s) de GitHub e instalarlos en la tarjeta {1}:'
-T 'uQ2' 'Der alte Core-Ordner wird vorher gesichert in: {0}. Vorhandene Dateien in Assets und Platforms werden nicht überschrieben.' 'The old core folder is backed up first in: {0}. Existing files in Assets and Platforms are not overwritten.' 'La carpeta antigua del core se guarda antes en: {0}. Los archivos existentes en Assets y Platforms no se sobrescriben.'
+T 'uQ2' 'Vorhandene Dateien in Assets und Platforms werden nicht überschrieben. Dateien im Core-Ordner werden ersetzt.' 'Existing files in Assets and Platforms are not overwritten. Files in the core folder are replaced.' 'Los archivos existentes en Assets y Platforms no se sobrescriben. Los archivos de la carpeta del core se reemplazan.'
 T 'uQTools' 'Der Tools-Ordner wird ebenfalls mitkopiert.' 'The Tools folder is copied as well.' 'La carpeta Tools tambien se copia.'
 T 'uAsk' 'Jetzt installieren?' 'Install now?' 'Instalar ahora?'
 T 'uInstalling' 'Installiere {0} von {1}: {2}' 'Installing {0} of {1}: {2}' 'Instalando {0} de {1}: {2}'
@@ -375,7 +377,7 @@ T 'hUMode' 'Was die Liste zeigen soll: nur Updates für deine Cores oder alle Re
 T 'hUList' 'Haken setzen = dieser Core wird bei Klick auf Angekreuzte installieren geladen. Standardmäßig ist nichts angekreuzt.' 'Tick = this core is downloaded when you click Install ticked. Nothing is ticked by default.' 'Marca = este core se descarga al pulsar Instalar las marcadas. Por defecto no hay nada marcado.'
 T 'hUAll' 'Kreuzt alle Cores mit verfügbarem Update an.' 'Ticks all cores with an available update.' 'Marca todos los cores con actualizacion disponible.'
 T 'hUNone' 'Entfernt alle Haken.' 'Clears all ticks.' 'Quita todas las marcas.'
-T 'hUInstall' 'Lädt die angekreuzten Cores herunter und kopiert Cores, Assets und Platforms auf die Karte. Vorher kommt eine Bestätigung und der alte Core-Ordner wird gesichert.' 'Downloads the ticked cores and copies Cores, Assets and Platforms to the card. A confirmation comes first and the old core folder is backed up.' 'Descarga los cores marcados y copia Cores, Assets y Platforms a la tarjeta. Antes pide confirmacion y se guarda una copia de la carpeta antigua.'
+T 'hUInstall' 'Lädt die angekreuzten Cores herunter und kopiert Cores, Assets und Platforms auf die Karte. Vorher kommt eine Bestätigung.' 'Downloads the ticked cores and copies Cores, Assets and Platforms to the card. A confirmation comes first.' 'Descarga los cores marcados y copia Cores, Assets y Platforms a la tarjeta. Antes pide confirmacion.'
 T 'hUTools' 'Manche Releases enthalten einen Tools-Ordner (kleine Hilfsprogramme). Die Karte braucht ihn nicht. Mit Haken wird er mitkopiert.' 'Some releases contain a Tools folder (small helper programs). The card does not need it. Ticked: it is copied too.' 'Algunos lanzamientos incluyen una carpeta Tools (pequenos programas). La tarjeta no la necesita. Con marca tambien se copia.'
 T 'uRun' 'CORE-UPDATE DURCHFÜHREN' 'RUN CORE UPDATE' 'EJECUTAR ACTUALIZACION'
 T 'uRunHint' 'Lädt alle angekreuzten Cores herunter, entpackt sie und kopiert Cores, Assets und Platforms in die Hauptebene der SD-Karte. Vorher kommt eine Bestätigung. Ohne Haken passiert nichts.' 'Downloads all ticked cores, unpacks them and copies Cores, Assets and Platforms to the root of the SD card. A confirmation comes first. Without ticks nothing happens.' 'Descarga todos los cores marcados, los descomprime y copia Cores, Assets y Platforms a la raiz de la tarjeta SD. Antes pide confirmacion. Sin marcas no pasa nada.'
@@ -1201,12 +1203,6 @@ function Install-CoreRelease([string]$id, [string]$url, [bool]$withTools, [strin
         $wc = New-Object System.Net.WebClient
         $wc.Headers.Add('User-Agent', 'PocketOrganizer')
         try { $wc.DownloadFile($url, $tmp) } finally { $wc.Dispose() }
-        $old = Join-Path (Join-Path $root 'Cores') $id
-        if (Test-Path -LiteralPath $old) {
-            $bk = Join-Path (Join-Path (Join-Path $global:PA.DataDir 'update-backup') $stamp) $id
-            New-Item -ItemType Directory -Force -Path $bk | Out-Null
-            Copy-Item -Path (Join-Path $old '*') -Destination $bk -Recurse -Force
-        }
         $rootFull = [System.IO.Path]::GetFullPath($root).TrimEnd('\') + '\'
         $zip = [System.IO.Compression.ZipFile]::OpenRead($tmp)
         try {
@@ -1732,6 +1728,11 @@ $btnUpdCheck.Size = New-Object System.Drawing.Size(200, 28)
 $btnUpdCheck.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
 $tab4.Controls.Add($btnUpdCheck)
 
+$btnUpdLib = New-Object System.Windows.Forms.Button
+$btnUpdLib.Location = New-Object System.Drawing.Point(668, 6)
+$btnUpdLib.Size = New-Object System.Drawing.Size(260, 28)
+$tab4.Controls.Add($btnUpdLib)
+
 $cmbUpdMode = New-Object System.Windows.Forms.ComboBox
 $cmbUpdMode.DropDownStyle = 'DropDownList'
 $cmbUpdMode.Location = New-Object System.Drawing.Point(216, 9)
@@ -1937,6 +1938,7 @@ function Apply-Language {
     $cbUpdTools.Text = L 'uTools'
     $lblUpdInfo.Text = L 'uInfo'
     $btnBackupAll.Text = L 'sBackupAll'
+    $btnUpdLib.Text = L 'uLib'
     $btnUpdRun.Text = L 'uRun'; $lblUpdRunHint.Text = L 'uRunHint'
     Update-DelInfo
     $global:PA.Busy = $prevBusy
@@ -2542,6 +2544,7 @@ $btnUpdCheck.Add_Click({
         $days = -1
         if ($mode -eq 1) { $days = 1 } elseif ($mode -eq 2) { $days = 7 } elseif ($mode -eq 3) { $days = 30 }
         $cut = ''
+        $cut14 = (Get-Date).AddDays(-14).ToString('yyyy-MM-dd', [System.Globalization.CultureInfo]::InvariantCulture)
         if ($days -ge 0) { $cut = (Get-Date).AddDays(-$days).ToString('yyyy-MM-dd', [System.Globalization.CultureInfo]::InvariantCulture) }
         $coresDir = Join-Path $global:PA.Root 'Cores'
         $have = @{}
@@ -2555,7 +2558,10 @@ $btnUpdCheck.Add_Click({
             $inst = $null
             if ($have.ContainsKey($id)) { $inst = Get-InstalledCore $global:PA.Root $id }
             $st = Get-UpdStatus $inst $x
-            if ($days -lt 0) { if ($st -ne 'upd') { continue } }
+            if ($days -lt 0) {
+                $isNew = (($st -eq 'new') -and ([string]$x.Date -ne '') -and ([string]::CompareOrdinal([string]$x.Date, $cut14) -ge 0))
+                if (($st -ne 'upd') -and (-not $isNew)) { continue }
+            }
             else { if (([string]$x.Date -eq '') -or ([string]::CompareOrdinal([string]$x.Date, $cut) -lt 0)) { continue } }
             if ($st -eq 'upd') { $nUpd++ }
             $iv = ''; $idt = ''
@@ -2578,6 +2584,8 @@ $btnUpdCheck.Add_Click({
     }
 })
 
+$btnUpdLib.Add_Click({ Start-Process 'https://openfpga-library.github.io/analogue-pocket/' })
+
 $btnUpdAll.Add_Click({
     $global:PA.Loading = $true
     foreach ($it in $lvU.Items) { if ($it.Tag.Status -eq 'upd') { $it.Checked = $true } }
@@ -2598,7 +2606,7 @@ $btnUpdInstall.Add_Click({
         if ($sel.Count -eq 0) { Show-Msg (L 'uNothing') (L 'uTitle') 'OK' 'Information' | Out-Null; return }
         $names = (@($sel | Select-Object -First 15 | ForEach-Object { '  ' + $_.Id + '  ' + $_.NewVer }) -join "`r`n")
         if ($sel.Count -gt 15) { $names += ("`r`n  ... +" + ($sel.Count - 15)) }
-        $q = (((L 'uQ') -f $sel.Count, $global:PA.Root) + "`r`n`r`n" + $names + "`r`n`r`n" + ((L 'uQ2') -f (Join-Path $global:PA.DataDir 'update-backup')))
+        $q = (((L 'uQ') -f $sel.Count, $global:PA.Root) + "`r`n`r`n" + $names + "`r`n`r`n" + (L 'uQ2'))
         if ($cbUpdTools.Checked) { $q += ("`r`n" + (L 'uQTools')) }
         $q += ("`r`n`r`n" + (L 'uAsk'))
         if ((Show-Msg $q (L 'uTitle') 'YesNo' 'Question') -ne 'Yes') { return }
@@ -2717,7 +2725,7 @@ $tabs.Add_SelectedIndexChanged({
     $btnExec.Visible = (-not $on); $lblExecHint.Visible = (-not $on)
 })
 $btnUpdRun.Add_Click({ $btnUpdInstall.PerformClick() })
-Add-Help $btnUpdCheck 'hUCheck'; Add-Help $cmbUpdMode 'hUMode'; Add-Help $lvU 'hUList'; Add-Help $btnUpdAll 'hUAll'; Add-Help $btnUpdNone 'hUNone'; Add-Help $btnUpdInstall 'hUInstall'; Add-Help $cbUpdTools 'hUTools'
+Add-Help $btnUpdLib 'hULib'; Add-Help $btnUpdCheck 'hUCheck'; Add-Help $cmbUpdMode 'hUMode'; Add-Help $lvU 'hUList'; Add-Help $btnUpdAll 'hUAll'; Add-Help $btnUpdNone 'hUNone'; Add-Help $btnUpdInstall 'hUInstall'; Add-Help $cbUpdTools 'hUTools'
 
 $lv.Add_MouseMove({
     param($sender, $e)
