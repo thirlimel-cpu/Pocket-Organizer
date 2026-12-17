@@ -191,7 +191,7 @@ T 'sRefresh' 'Liste aktualisieren' 'Refresh list' 'Actualizar lista'
 T 'sAll' 'Alle markieren' 'Select all' 'Marcar todo'
 T 'sNone' 'Keine markieren' 'Select none' 'Desmarcar todo'
 T 'sTotal' '{0} Ordner markiert: {1} Dateien, {2}' '{0} folders selected: {1} files, {2}' '{0} carpetas marcadas: {1} archivos, {2}'
-T 'sDest' 'Zielordner für das Backup:' 'Backup target folder:' 'Carpeta de destino de la copia:'
+T 'sDest' 'Zielordner für das Backup (Liste öffnen oder Ordner wählen):' 'Backup target folder (open the list or pick a folder):' 'Carpeta de destino de la copia (abre la lista o elige carpeta):'
 T 'sPick' 'Wählen ...' 'Browse ...' 'Elegir ...'
 T 'sBackup' 'Backup erstellen (ZIP)' 'Create backup (ZIP)' 'Crear copia (ZIP)'
 T 'sRestore' 'Backup zurückspielen ...' 'Restore backup ...' 'Restaurar copia ...'
@@ -276,7 +276,7 @@ T 'ghNone' 'Kein GitHub-Link für diesen Core gefunden.' 'No GitHub link found f
 T 'ghTip' 'GitHub-Spalte: Klick öffnet die Seite des Cores, Strg+Klick das Profil des Entwicklers.' 'GitHub column: click opens the core page, Ctrl+click opens the developer profile.' 'Columna GitHub: clic abre la pagina del core, Ctrl+clic el perfil del desarrollador.'
 T 'btnImg' 'Bilder laden' 'Load images' 'Cargar imagenes'
 T 'imgStatus' 'Bilder geladen.' 'Images loaded.' 'Imagenes cargadas.'
-T 'delDirLbl' 'Speicherort für aussortierte Cores (leer = Ordner _to_delete auf der SD-Karte):' 'Location for removed cores (empty = _to_delete folder on the SD card):' 'Ubicacion de los cores quitados (vacio = carpeta _to_delete de la tarjeta SD):'
+T 'delDirLbl' 'Speicherort für aussortierte Cores (Liste öffnen oder Ordner wählen; Standard = Ordner _to_delete auf der SD-Karte):' 'Location for removed cores (open the list or pick a folder; default = _to_delete folder on the SD card):' 'Ubicacion de los cores quitados (abre la lista o elige carpeta; por defecto = carpeta _to_delete de la tarjeta SD):'
 T 'delDirNow' 'Aktuell: {0}' 'Currently: {0}' 'Actual: {0}'
 T 'delDirPick' 'Ordner wählen ...' 'Choose folder ...' 'Elegir carpeta ...'
 T 'delDirReset' 'Zurück auf SD-Karte' 'Back to SD card' 'Volver a la tarjeta SD'
@@ -312,7 +312,7 @@ T 'hSList' 'Haken = dieser Ordner wird beim Ausführen in das Backup aufgenommen
 T 'hSRefresh' 'Liest die Saves auf der Karte neu ein.' 'Re-reads the saves on the card.' 'Vuelve a leer los saves de la tarjeta.'
 T 'hSAll' 'Hakt alle Ordner der Liste an.' 'Ticks all folders in the list.' 'Marca todas las carpetas de la lista.'
 T 'hSNone' 'Entfernt alle Haken in der Liste.' 'Clears all ticks in the list.' 'Quita todas las marcas de la lista.'
-T 'hDest' 'Ordner, in dem die ZIP-Datei des Backups gespeichert wird. Standard: Ordner Pocket-Backups auf der SD-Karte.' 'Folder where the backup ZIP is stored. Default: folder Pocket-Backups on the SD card.' 'Carpeta donde se guarda el ZIP de la copia. Por defecto: carpeta Pocket-Backups en la tarjeta SD.'
+T 'hDest' 'Zielordner für das Saves-Backup. Liste öffnen: SD-Karte, Dokumente, Desktop, Downloads oder anderes Laufwerk. Oder Pfad eintippen bzw. Wählen klicken.' 'Target folder for the saves backup. Open the list: SD card, Documents, Desktop, Downloads or another drive. Or type a path or click Browse.' 'Carpeta de destino de la copia. Abre la lista: tarjeta SD, Documentos, Escritorio, Descargas u otra unidad. O escribe una ruta o pulsa Elegir.'
 T 'hDestPick' 'Wähle einen anderen Speicherort, zum Beispiel einen Ordner auf deinem Computer.' 'Choose another location, for example a folder on your computer.' 'Elige otra ubicacion, por ejemplo una carpeta de tu ordenador.'
 T 'hBackup' 'Erstellt sofort ein ZIP-Backup der angehakten Ordner im Zielordner. Die Karte wird nicht verändert.' 'Creates a ZIP backup of the ticked folders in the target folder right now. The card is not changed.' 'Crea ahora un ZIP de las carpetas marcadas en la carpeta de destino. No cambia la tarjeta.'
 T 'hRestoreZip' 'Spielt ein früheres Backup (ZIP) auf die Karte zurück. Vorhandene Dateien werden nur mit dem Haken daneben überschrieben.' 'Restores an earlier backup (ZIP) to the card. Existing files are only overwritten with the tick next to it.' 'Restaura una copia anterior (ZIP) en la tarjeta. Los archivos existentes solo se sobrescriben con la marca.'
@@ -324,8 +324,52 @@ T 'hRestoreRun' 'Holt den gewählten Durchlauf zurück auf die Karte. Vorhandene
 T 'hOpenRun' 'Öffnet den Sammelordner im Explorer.' 'Opens the collection folder in Explorer.' 'Abre la carpeta de recogida en el Explorador.'
 T 'hLockBtn' 'Setzt die pupdate-Sperre sofort für alle Cores, die gerade im Sammelordner liegen.' 'Sets the pupdate lock right now for all cores currently in the collection folder.' 'Pone el bloqueo de pupdate ahora en todos los cores de la carpeta de recogida.'
 T 'hDelRun' 'Löscht den gewählten Durchlauf ENDGÜLTIG. Danach gibt es kein Zurück mehr.' 'Deletes the selected run PERMANENTLY. There is no way back.' 'Borra la ejecucion elegida DEFINITIVAMENTE. No hay vuelta atras.'
-T 'hDelDir' 'Hier landen aussortierte Cores. Leer = Ordner _to_delete auf der SD-Karte. Ein Ordner auf dem Computer geht auch.' 'Removed cores end up here. Empty = folder _to_delete on the SD card. A folder on your computer works too.' 'Aqui van los cores quitados. Vacio = carpeta _to_delete en la tarjeta SD. Tambien sirve una carpeta del ordenador.'
+T 'hDelDir' 'Hier landen aussortierte Cores. Liste öffnen: SD-Karte (Standard), Dokumente, Desktop, Downloads oder anderes Laufwerk. Oder Ordner wählen.' 'Removed cores end up here. Open the list: SD card (default), Documents, Desktop, Downloads or another drive. Or pick a folder.' 'Aqui van los cores quitados. Abre la lista: tarjeta SD (por defecto), Documentos, Escritorio, Descargas u otra unidad. O elige una carpeta.'
 T 'hExec' 'Setzt ALLE Änderungen aus ALLEN Reitern um. Vorher kommt eine Zusammenfassung zur Bestätigung. Ohne eigene Auswahl passiert nichts.' 'Applies ALL changes from ALL tabs. A summary asks for confirmation first. Without your own selection nothing happens.' 'Aplica TODOS los cambios de TODAS las pestanas. Antes pide confirmacion con un resumen. Sin seleccion propia no pasa nada.'
+T 'tab4' 'Core-Updates' 'Core updates' 'Actualizaciones de cores'
+T 'uCheck' 'Core-Updates prüfen' 'Check core updates' 'Buscar actualizaciones'
+T 'uMode0' 'Nur Cores auf meiner Karte mit neuerer Version' 'Only cores on my card with a newer version' 'Solo cores de mi tarjeta con version mas nueva'
+T 'uMode1' 'Alle Releases von heute und gestern' 'All releases from today and yesterday' 'Todos los lanzamientos de hoy y ayer'
+T 'uMode2' 'Alle Releases der letzten 7 Tage' 'All releases of the last 7 days' 'Todos los lanzamientos de los ultimos 7 dias'
+T 'uMode3' 'Alle Releases der letzten 30 Tage' 'All releases of the last 30 days' 'Todos los lanzamientos de los ultimos 30 dias'
+T 'uCol1' 'Core' 'Core' 'Core'
+T 'uCol2' 'Auf der Karte' 'On the card' 'En la tarjeta'
+T 'uCol3' 'Neueste Version' 'Latest version' 'Ultima version'
+T 'uCol4' 'Datum' 'Date' 'Fecha'
+T 'uCol5' 'Status' 'Status' 'Estado'
+T 'uStUpd' 'Update verfügbar' 'Update available' 'Actualizacion disponible'
+T 'uStOk' 'aktuell' 'up to date' 'al dia'
+T 'uStNew' 'nicht auf der Karte' 'not on the card' 'no esta en la tarjeta'
+T 'uNone' 'nicht installiert' 'not installed' 'no instalado'
+T 'uAll' 'Alle Updates ankreuzen' 'Tick all updates' 'Marcar todas las actualizaciones'
+T 'uNoneBtn' 'Nichts ankreuzen' 'Tick nothing' 'No marcar nada'
+T 'uInstall' 'Angekreuzte installieren' 'Install ticked' 'Instalar las marcadas'
+T 'uTools' 'Tools-Ordner auch mitnehmen (meist nicht nötig)' 'Also take the Tools folder (usually not needed)' 'Incluir tambien la carpeta Tools (normalmente innecesario)'
+T 'uInfo' 'Die Liste kommt aus dem öffentlichen Core-Verzeichnis (openfpga-cores-inventory). Beim Installieren wird das ZIP des neuesten Releases geladen und nur Cores, Assets und Platforms auf die Karte kopiert. Dateien im Core-Ordner werden ersetzt, bereits vorhandene Dateien in Assets und Platforms (z. B. deine Spiele) werden NICHT überschrieben. Der alte Core-Ordner wird vorher auf deinem Computer gesichert. Aussortierte Cores tauchen nur auf, wenn du die Ansicht mit allen Releases wählst.' 'The list comes from the public core directory (openfpga-cores-inventory). Installing downloads the ZIP of the latest release and copies only Cores, Assets and Platforms to the card. Files in the core folder are replaced, existing files in Assets and Platforms (for example your games) are NOT overwritten. The old core folder is backed up on your computer first. Removed cores only show up if you pick a view with all releases.' 'La lista viene del directorio publico de cores (openfpga-cores-inventory). Al instalar se descarga el ZIP del ultimo lanzamiento y solo se copian Cores, Assets y Platforms a la tarjeta. Los archivos de la carpeta del core se reemplazan; los archivos existentes en Assets y Platforms (por ejemplo tus juegos) NO se sobrescriben. Antes se guarda una copia de la carpeta antigua en tu ordenador. Los cores quitados solo aparecen si eliges una vista con todos los lanzamientos.'
+T 'uTitle' 'Core-Updates' 'Core updates' 'Actualizaciones de cores'
+T 'uLoading' 'Lade die Liste der neuesten Core-Releases ...' 'Loading the list of latest core releases ...' 'Cargando la lista de ultimos lanzamientos ...'
+T 'uNoNet' 'Die Update-Liste konnte nicht geladen werden (Internet?): {0}' 'The update list could not be loaded (internet?): {0}' 'No se pudo cargar la lista de actualizaciones (internet?): {0}'
+T 'uResult' '{0} Cores in der Liste, davon {1} mit Update.' '{0} cores in the list, {1} of them with an update.' '{0} cores en la lista, {1} con actualizacion.'
+T 'uSel' 'Angekreuzt: {0}' 'Ticked: {0}' 'Marcados: {0}'
+T 'uNothing' 'Es ist kein Core angekreuzt.' 'No core is ticked.' 'No hay ningun core marcado.'
+T 'uQ' '{0} Core(s) von GitHub laden und auf die Karte {1} installieren:' 'Download {0} core(s) from GitHub and install them on the card {1}:' 'Descargar {0} core(s) de GitHub e instalarlos en la tarjeta {1}:'
+T 'uQ2' 'Der alte Core-Ordner wird vorher gesichert in: {0}. Vorhandene Dateien in Assets und Platforms werden nicht überschrieben.' 'The old core folder is backed up first in: {0}. Existing files in Assets and Platforms are not overwritten.' 'La carpeta antigua del core se guarda antes en: {0}. Los archivos existentes en Assets y Platforms no se sobrescriben.'
+T 'uQTools' 'Der Tools-Ordner wird ebenfalls mitkopiert.' 'The Tools folder is copied as well.' 'La carpeta Tools tambien se copia.'
+T 'uAsk' 'Jetzt installieren?' 'Install now?' 'Instalar ahora?'
+T 'uInstalling' 'Installiere {0} von {1}: {2}' 'Installing {0} of {1}: {2}' 'Instalando {0} de {1}: {2}'
+T 'uOne' '  fertig: {0} Dateien geschrieben, {1} vorhandene übersprungen, {2} Fehler' '  done: {0} files written, {1} existing skipped, {2} errors' '  listo: {0} archivos escritos, {1} existentes omitidos, {2} errores'
+T 'uFail' '  FEHLER bei {0}: {1}' '  ERROR for {0}: {1}' '  ERROR en {0}: {1}'
+T 'uDone' 'Fertig: {0} Core(s) installiert, {1} mit Fehler. Scanne die Karte danach erneut, damit die Core-Liste im ersten Reiter aktuell ist.' 'Done: {0} core(s) installed, {1} with errors. Scan the card again afterwards so the core list in the first tab is up to date.' 'Listo: {0} core(s) instalados, {1} con errores. Despues vuelve a revisar la tarjeta para actualizar la lista del primer tab.'
+T 'uDoneStatus' 'Core-Updates installiert' 'Core updates installed' 'Actualizaciones instaladas'
+T 'sBackupAll' 'Alle Saves sofort sichern' 'Back up all saves now' 'Copiar todas las partidas ya'
+T 'hSBackupAll' 'Sichert mit einem Klick ALLE Saves in der Liste in den Zielordner, auch ohne Haken.' 'Backs up ALL saves in the list to the target folder with one click, even without ticks.' 'Copia TODAS las partidas de la lista a la carpeta de destino con un clic, incluso sin marcas.'
+T 'hUCheck' 'Lädt die aktuelle Release-Liste aus dem Internet und vergleicht sie mit den Cores auf deiner Karte. Es wird nichts installiert.' 'Loads the current release list from the internet and compares it with the cores on your card. Nothing is installed.' 'Carga la lista actual de lanzamientos y la compara con los cores de tu tarjeta. No instala nada.'
+T 'hUMode' 'Was die Liste zeigen soll: nur Updates für deine Cores oder alle Releases der letzten Tage (auch Cores, die nicht auf der Karte sind).' 'What the list shows: only updates for your cores or all releases of the last days (also cores that are not on the card).' 'Que muestra la lista: solo actualizaciones de tus cores o todos los lanzamientos de los ultimos dias (tambien cores que no estan en la tarjeta).'
+T 'hUList' 'Haken setzen = dieser Core wird bei Klick auf Angekreuzte installieren geladen. Standardmäßig ist nichts angekreuzt.' 'Tick = this core is downloaded when you click Install ticked. Nothing is ticked by default.' 'Marca = este core se descarga al pulsar Instalar las marcadas. Por defecto no hay nada marcado.'
+T 'hUAll' 'Kreuzt alle Cores mit verfügbarem Update an.' 'Ticks all cores with an available update.' 'Marca todos los cores con actualizacion disponible.'
+T 'hUNone' 'Entfernt alle Haken.' 'Clears all ticks.' 'Quita todas las marcas.'
+T 'hUInstall' 'Lädt die angekreuzten Cores herunter und kopiert Cores, Assets und Platforms auf die Karte. Vorher kommt eine Bestätigung und der alte Core-Ordner wird gesichert.' 'Downloads the ticked cores and copies Cores, Assets and Platforms to the card. A confirmation comes first and the old core folder is backed up.' 'Descarga los cores marcados y copia Cores, Assets y Platforms a la tarjeta. Antes pide confirmacion y se guarda una copia de la carpeta antigua.'
+T 'hUTools' 'Manche Releases enthalten einen Tools-Ordner (kleine Hilfsprogramme). Die Karte braucht ihn nicht. Mit Haken wird er mitkopiert.' 'Some releases contain a Tools folder (small helper programs). The card does not need it. Ticked: it is copied too.' 'Algunos lanzamientos incluyen una carpeta Tools (pequenos programas). La tarjeta no la necesita. Con marca tambien se copia.'
 
 # ---------------------------------------------------------------- Hilfsfunktionen
 function Write-Log([string]$msg) {
@@ -832,7 +876,7 @@ function Get-DelRoot {
 function Save-Settings {
     try {
         if (-not (Test-Path -LiteralPath $global:PA.DataDir)) { New-Item -ItemType Directory -Force -Path $global:PA.DataDir | Out-Null }
-        $txt = 'lang=' + $global:PA.LangIdx + "`r`n" + 'deldir=' + ([string]$global:PA.DelDir).Trim() + "`r`n"
+        $txt = 'lang=' + $global:PA.LangIdx + "`r`n" + 'deldir=' + ([string]$global:PA.DelDir).Trim() + "`r`n" + 'backdir=' + ([string]$global:PA.BackDir).Trim() + "`r`n"
         [System.IO.File]::WriteAllText((Join-Path $global:PA.DataDir 'settings.txt'), $txt, (New-Object System.Text.UTF8Encoding($false)))
     } catch { }
 }
@@ -1083,6 +1127,110 @@ function Invoke-RestoreBackup([string]$ZipPath, [bool]$Overwrite) {
     Write-Log ((L 'sRestRes') -f $n, $skipExist, $skipOther)
 }
 
+# ---------------------------------------------------------------- Core-Updates
+
+function Get-CoreInventory {
+    [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12
+    Add-Type -AssemblyName System.Web.Extensions
+    $wc = New-Object System.Net.WebClient
+    $wc.Encoding = [System.Text.Encoding]::UTF8
+    $wc.Headers.Add('User-Agent', 'PocketOrganizer')
+    try { $txt = $wc.DownloadString('https://openfpga-cores-inventory.github.io/analogue-pocket/api/v3/cores.json') } finally { $wc.Dispose() }
+    $ser = New-Object System.Web.Script.Serialization.JavaScriptSerializer
+    $ser.MaxJsonLength = [int]::MaxValue
+    $ser.RecursionLimit = 200
+    $doc = $ser.DeserializeObject($txt)
+    $res = @{}
+    foreach ($c in $doc['data']) {
+        $id = [string]$c['id']
+        if ($id -eq '') { continue }
+        $best = $null; $bestDate = ''
+        foreach ($r in $c['releases']) {
+            $dr = ''
+            try { $dr = [string]$r['core']['metadata']['date_release'] } catch { }
+            if (($null -eq $best) -or ([string]::CompareOrdinal($dr, $bestDate) -gt 0)) { $best = $r; $bestDate = $dr }
+        }
+        if ($null -eq $best) { continue }
+        $url = ''; $ver = ''; $lic = $false
+        try { $url = [string]$best['download_url'] } catch { }
+        try { $ver = [string]$best['core']['metadata']['version'] } catch { }
+        try { $lic = [bool]$best['requires_license'] } catch { }
+        if ($url -eq '') { continue }
+        $res[$id] = @{ Id = $id; Url = $url; Ver = $ver; Date = $bestDate; Lic = $lic }
+    }
+    return $res
+}
+
+function Get-InstalledCore([string]$root, [string]$id) {
+    $cj = Join-Path (Join-Path (Join-Path $root 'Cores') $id) 'core.json'
+    if (-not (Test-Path -LiteralPath $cj)) { return $null }
+    $ver = ''; $date = ''
+    try {
+        $j = (Get-Content -LiteralPath $cj -Raw -Encoding UTF8) | ConvertFrom-Json
+        $ver = [string]$j.core.metadata.version
+        $date = [string]$j.core.metadata.date_release
+    } catch { }
+    return @{ Ver = $ver; Date = $date }
+}
+
+function Get-UpdStatus($inst, $inv) {
+    if ($null -eq $inst) { return 'new' }
+    $a = $inst.Ver.Trim().TrimStart('v', 'V').ToLowerInvariant()
+    $b = ([string]$inv.Ver).Trim().TrimStart('v', 'V').ToLowerInvariant()
+    if ($a -eq $b) { return 'ok' }
+    if (($inst.Date -ne '') -and ($inv.Date -ne '') -and ([string]::CompareOrdinal($inv.Date, $inst.Date) -lt 0)) { return 'ok' }
+    return 'upd'
+}
+
+function Install-CoreRelease([string]$id, [string]$url, [bool]$withTools, [string]$stamp) {
+    $root = $global:PA.Root
+    $res = @{ Ok = $false; Written = 0; Skipped = 0; Failed = 0; Err = '' }
+    [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12
+    $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ('pocket_core_' + [guid]::NewGuid().ToString('N') + '.zip')
+    try {
+        $wc = New-Object System.Net.WebClient
+        $wc.Headers.Add('User-Agent', 'PocketOrganizer')
+        try { $wc.DownloadFile($url, $tmp) } finally { $wc.Dispose() }
+        $old = Join-Path (Join-Path $root 'Cores') $id
+        if (Test-Path -LiteralPath $old) {
+            $bk = Join-Path (Join-Path (Join-Path $global:PA.DataDir 'update-backup') $stamp) $id
+            New-Item -ItemType Directory -Force -Path $bk | Out-Null
+            Copy-Item -Path (Join-Path $old '*') -Destination $bk -Recurse -Force
+        }
+        $rootFull = [System.IO.Path]::GetFullPath($root).TrimEnd('\') + '\'
+        $zip = [System.IO.Compression.ZipFile]::OpenRead($tmp)
+        try {
+            foreach ($e in $zip.Entries) {
+                $n = $e.FullName.Replace('\', '/')
+                if ($n.EndsWith('/')) { continue }
+                $m = [regex]::Match($n, '^(?:[^/]+/)??(Cores|Assets|Platforms|Tools)/(.+)$', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+                if (-not $m.Success) { continue }
+                $cat = $m.Groups[1].Value.ToLowerInvariant()
+                if ($cat -eq 'tools' -and (-not $withTools)) { continue }
+                $catName = (Get-Culture).TextInfo.ToTitleCase($cat)
+                $rel = $catName + '\' + $m.Groups[2].Value.Replace('/', '\')
+                try {
+                    $dest = [System.IO.Path]::GetFullPath((Join-Path $root $rel))
+                    if (-not $dest.StartsWith($rootFull, [System.StringComparison]::OrdinalIgnoreCase)) { $res.Failed++; continue }
+                    $exists = Test-Path -LiteralPath $dest
+                    if ($exists -and ($cat -ne 'cores')) { $res.Skipped++; continue }
+                    $dd = [System.IO.Path]::GetDirectoryName($dest)
+                    if (-not (Test-Path -LiteralPath $dd)) { New-Item -ItemType Directory -Force -Path $dd | Out-Null }
+                    if ($exists) { try { [System.IO.File]::SetAttributes($dest, [System.IO.FileAttributes]::Normal) } catch { } }
+                    [System.IO.Compression.ZipFileExtensions]::ExtractToFile($e, $dest, $true)
+                    $res.Written++
+                } catch { $res.Failed++ }
+            }
+        } finally { $zip.Dispose() }
+        $res.Ok = $true
+    } catch {
+        $res.Err = $_.Exception.Message
+    } finally {
+        if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue }
+    }
+    return $res
+}
+
 # ---------------------------------------------------------------- Oberflaeche
 
 function New-Flow([int]$x, [int]$y, [int]$w, [int]$h) {
@@ -1118,6 +1266,8 @@ try {
         if ($mm.Success) { $li = [int]$mm.Groups[1].Value; if ($li -ge 0 -and $li -le 2) { $global:PA.LangIdx = $li } }
         $dm = [regex]::Match((Get-Content -LiteralPath $sfile -Raw), '(?m)^deldir=(.*?)\r?$')
         if ($dm.Success) { $global:PA.DelDir = $dm.Groups[1].Value.Trim() }
+        $bm2 = [regex]::Match((Get-Content -LiteralPath $sfile -Raw), '(?m)^backdir=(.*?)\r?$')
+        if ($bm2.Success) { $global:PA.BackDir = $bm2.Groups[1].Value.Trim() }
     } else {
         $two = [System.Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName
         if ($two -eq 'de') { $global:PA.LangIdx = 0 } elseif ($two -eq 'es') { $global:PA.LangIdx = 2 } else { $global:PA.LangIdx = 1 }
@@ -1210,6 +1360,10 @@ $tabs.TabPages.Add($tab2)
 $tab1.UseVisualStyleBackColor = $false; $tab1.BackColor = [System.Drawing.Color]::FromArgb(255, 224, 238, 252)
 $tab3.UseVisualStyleBackColor = $false; $tab3.BackColor = [System.Drawing.Color]::FromArgb(255, 252, 228, 237)
 $tab2.UseVisualStyleBackColor = $false; $tab2.BackColor = [System.Drawing.Color]::FromArgb(255, 226, 246, 233)
+$tab4 = New-Object System.Windows.Forms.TabPage
+$tab4.AutoScroll = $true
+$tabs.TabPages.Add($tab4)
+$tab4.UseVisualStyleBackColor = $false; $tab4.BackColor = [System.Drawing.Color]::FromArgb(255, 255, 241, 214)
 
 # --- Tab 1
 $lblS = New-Object System.Windows.Forms.Label
@@ -1370,7 +1524,8 @@ $lblDest.AutoSize = $true
 $lblDest.Anchor = 'Bottom,Left'
 $tab3.Controls.Add($lblDest)
 
-$txtDest = New-Object System.Windows.Forms.TextBox
+$txtDest = New-Object System.Windows.Forms.ComboBox
+$txtDest.DropDownStyle = 'DropDown'
 $txtDest.Location = New-Object System.Drawing.Point(210, 334)
 $txtDest.Width = 600
 $txtDest.Anchor = 'Bottom,Left'
@@ -1384,11 +1539,12 @@ $btnDest.Anchor = 'Bottom,Left'
 $tab3.Controls.Add($btnDest)
 
 $pnlS2 = New-Flow 6 368 1058 32
-$btnBackup = New-Btn 28; $btnRestoreZip = New-Btn 28
+$btnBackup = New-Btn 28; $btnBackupAll = New-Btn 28; $btnRestoreZip = New-Btn 28
+$btnBackupAll.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
 $btnBackup.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
 $cbOver = New-Cb $false
 $cbOver.Margin = New-Object System.Windows.Forms.Padding(8, 5, 0, 3)
-foreach ($c in @($btnBackup, $btnRestoreZip, $cbOver)) { $pnlS2.Controls.Add($c) }
+foreach ($c in @($btnBackup, $btnBackupAll, $btnRestoreZip, $cbOver)) { $pnlS2.Controls.Add($c) }
 $tab3.Controls.Add($pnlS2)
 
 $cbBackupRun = New-Object System.Windows.Forms.CheckBox
@@ -1462,7 +1618,8 @@ $lblDelDir.Location = New-Object System.Drawing.Point(10, 458)
 $lblDelDir.AutoSize = $true
 $tab2.Controls.Add($lblDelDir)
 
-$txtDelDir = New-Object System.Windows.Forms.TextBox
+$txtDelDir = New-Object System.Windows.Forms.ComboBox
+$txtDelDir.DropDownStyle = 'DropDown'
 $txtDelDir.Location = New-Object System.Drawing.Point(10, 480)
 $txtDelDir.Width = 560
 $txtDelDir.Text = [string]$global:PA.DelDir
@@ -1484,6 +1641,61 @@ $lblDelDirNow.ForeColor = [System.Drawing.Color]::FromArgb(255, 0, 90, 60)
 $tab2.Controls.Add($lblDelDirNow)
 $lblDel.AutoSize = $true
 $tab2.Controls.Add($lblDel)
+
+# --- Tab 4: Core-Updates
+$btnUpdCheck = New-Object System.Windows.Forms.Button
+$btnUpdCheck.Location = New-Object System.Drawing.Point(6, 6)
+$btnUpdCheck.Size = New-Object System.Drawing.Size(200, 28)
+$btnUpdCheck.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
+$tab4.Controls.Add($btnUpdCheck)
+
+$cmbUpdMode = New-Object System.Windows.Forms.ComboBox
+$cmbUpdMode.DropDownStyle = 'DropDownList'
+$cmbUpdMode.Location = New-Object System.Drawing.Point(216, 9)
+$cmbUpdMode.Width = 440
+$tab4.Controls.Add($cmbUpdMode)
+
+$lvU = New-Object System.Windows.Forms.ListView
+$lvU.View = 'Details'
+$lvU.CheckBoxes = $true
+$lvU.FullRowSelect = $true
+$lvU.GridLines = $true
+$lvU.HideSelection = $false
+$lvU.StateImageList = (New-CheckImages 24 ([System.Drawing.Color]::FromArgb(255, 50, 150, 90)))
+$lvU.Location = New-Object System.Drawing.Point(6, 42)
+$lvU.Size = New-Object System.Drawing.Size(1058, 224)
+$lvU.Anchor = 'Top,Left,Right,Bottom'
+[void]$lvU.Columns.Add('c1', 300)
+[void]$lvU.Columns.Add('c2', 150)
+[void]$lvU.Columns.Add('c3', 150)
+[void]$lvU.Columns.Add('c4', 100)
+[void]$lvU.Columns.Add('c5', 200)
+$tab4.Controls.Add($lvU)
+
+$pnlU1 = New-Flow 6 272 1058 32
+$btnUpdAll = New-Btn 28; $btnUpdNone = New-Btn 28; $btnUpdInstall = New-Btn 28
+$btnUpdInstall.Font = New-Object System.Drawing.Font('Segoe UI', 9, [System.Drawing.FontStyle]::Bold)
+foreach ($c in @($btnUpdAll, $btnUpdNone, $btnUpdInstall)) { $pnlU1.Controls.Add($c) }
+$tab4.Controls.Add($pnlU1)
+
+$cbUpdTools = New-Object System.Windows.Forms.CheckBox
+$cbUpdTools.Checked = $false
+$cbUpdTools.AutoSize = $true
+$cbUpdTools.Location = New-Object System.Drawing.Point(10, 308)
+$cbUpdTools.Anchor = 'Bottom,Left'
+$tab4.Controls.Add($cbUpdTools)
+
+$lblUpdSel = New-Object System.Windows.Forms.Label
+$lblUpdSel.Location = New-Object System.Drawing.Point(10, 334)
+$lblUpdSel.AutoSize = $true
+$lblUpdSel.Anchor = 'Bottom,Left'
+$tab4.Controls.Add($lblUpdSel)
+
+$lblUpdInfo = New-Object System.Windows.Forms.Label
+$lblUpdInfo.Location = New-Object System.Drawing.Point(10, 358)
+$lblUpdInfo.Size = New-Object System.Drawing.Size(1050, 90)
+$lblUpdInfo.Anchor = 'Bottom,Left'
+$tab4.Controls.Add($lblUpdInfo)
 
 # --- Globaler Ausfuehren-Bereich (in jedem Reiter sichtbar)
 $pnlRun = New-Object System.Windows.Forms.Panel
@@ -1612,6 +1824,18 @@ function Apply-Language {
     $lblDel.Text = L 'delWarn'
     $lblHelp.Text = L 'helpDefault'
     $lblDelDir.Text = L 'delDirLbl'; $btnDelDirPick.Text = L 'delDirPick'; $btnDelDirReset.Text = L 'delDirReset'
+    $tab4.Text = L 'tab4'
+    $btnUpdCheck.Text = L 'uCheck'
+    $um = $cmbUpdMode.SelectedIndex
+    $cmbUpdMode.Items.Clear()
+    foreach ($k in @('uMode0', 'uMode1', 'uMode2', 'uMode3')) { [void]$cmbUpdMode.Items.Add((L $k)) }
+    if ($um -lt 0) { $um = 0 }
+    $cmbUpdMode.SelectedIndex = $um
+    $lvU.Columns[0].Text = L 'uCol1'; $lvU.Columns[1].Text = L 'uCol2'; $lvU.Columns[2].Text = L 'uCol3'; $lvU.Columns[3].Text = L 'uCol4'; $lvU.Columns[4].Text = L 'uCol5'
+    $btnUpdAll.Text = L 'uAll'; $btnUpdNone.Text = L 'uNoneBtn'; $btnUpdInstall.Text = L 'uInstall'
+    $cbUpdTools.Text = L 'uTools'
+    $lblUpdInfo.Text = L 'uInfo'
+    $btnBackupAll.Text = L 'sBackupAll'
     Update-DelInfo
     $global:PA.Busy = $prevBusy
     if ($global:PA.Rows.Count -eq 0) { $lblStatus.Text = L 'ready' }
@@ -1816,15 +2040,61 @@ function Get-DestInfo {
     return ((L 'sDestInfo') -f $p, $loc)
 }
 
-function Set-DefaultDest {
-    if ($global:PA.DestCustom -or (-not $global:PA.Root)) { return }
+function Get-LocationList([string]$leaf) {
+    $l = New-Object System.Collections.ArrayList
+    if ($global:PA.Root) { [void]$l.Add((Join-Path $global:PA.Root $leaf)) }
+    foreach ($sf in @('MyDocuments', 'Desktop')) {
+        try { $p = [Environment]::GetFolderPath($sf); if ($p) { [void]$l.Add((Join-Path $p $leaf)) } } catch { }
+    }
+    try { [void]$l.Add((Join-Path (Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads') $leaf)) } catch { }
+    try {
+        foreach ($dr in [System.IO.DriveInfo]::GetDrives()) {
+            if ((-not $dr.IsReady) -or ($dr.DriveType -eq [System.IO.DriveType]::CDRom)) { continue }
+            $rt = $dr.RootDirectory.FullName
+            if ($global:PA.Root -and ($rt.TrimEnd('\') -ieq ([string]$global:PA.Root).TrimEnd('\'))) { continue }
+            if ($env:SystemDrive -and ($rt.TrimEnd('\') -ieq $env:SystemDrive.TrimEnd('\'))) { continue }
+            [void]$l.Add((Join-Path $rt $leaf))
+        }
+    } catch { }
+    return @($l | Select-Object -Unique)
+}
+
+function Refresh-Locations {
     $global:PA.SetDest = $true
-    $txtDest.Text = (Join-Path $global:PA.Root 'Pocket-Backups')
+    $t = $txtDest.Text
+    $txtDest.Items.Clear()
+    foreach ($p in (Get-LocationList 'Pocket-Backups')) { [void]$txtDest.Items.Add($p) }
+    $txtDest.Text = $t
     $global:PA.SetDest = $false
+    $global:PA.SetDel = $true
+    $txtDelDir.Items.Clear()
+    foreach ($p in (Get-LocationList '_to_delete')) { [void]$txtDelDir.Items.Add($p) }
+    if (([string]$global:PA.DelDir).Trim() -ne '') { $txtDelDir.Text = [string]$global:PA.DelDir }
+    elseif ($global:PA.Root) { $txtDelDir.Text = (Join-Path $global:PA.Root '_to_delete') }
+    else { $txtDelDir.Text = '' }
+    $global:PA.SetDel = $false
+    $lblDestInfo.Text = Get-DestInfo
+}
+
+function Set-DefaultDest {
+    if (-not $global:PA.Root) { return }
+    if (-not $global:PA.DestCustom) {
+        $global:PA.SetDest = $true
+        $txtDest.Text = (Join-Path $global:PA.Root 'Pocket-Backups')
+        $global:PA.SetDest = $false
+    }
+    Refresh-Locations
 }
 
 $txtDest.Add_TextChanged({
-    if (-not $global:PA.SetDest) { $global:PA.DestCustom = $true }
+    if (-not $global:PA.SetDest) {
+        $t = $txtDest.Text.Trim()
+        $def = ''
+        if ($global:PA.Root) { $def = Join-Path $global:PA.Root 'Pocket-Backups' }
+        if (($t -eq '') -or ($t -ieq $def)) { $global:PA.DestCustom = $false; $global:PA.BackDir = '' }
+        else { $global:PA.DestCustom = $true; $global:PA.BackDir = $t }
+        Save-Settings
+    }
     $lblDestInfo.Text = Get-DestInfo
 })
 
@@ -1835,7 +2105,11 @@ function Update-DelInfo {
 }
 
 $txtDelDir.Add_TextChanged({
-    $global:PA.DelDir = $txtDelDir.Text.Trim()
+    if ($global:PA.SetDel) { return }
+    $t = $txtDelDir.Text.Trim()
+    $def = ''
+    if ($global:PA.Root) { $def = Join-Path $global:PA.Root '_to_delete' }
+    if (($t -eq '') -or ($t -ieq $def)) { $global:PA.DelDir = '' } else { $global:PA.DelDir = $t }
     Save-Settings
     Update-DelInfo
     if ($global:PA.Root) { Fill-Runs }
@@ -1844,7 +2118,13 @@ $btnDelDirPick.Add_Click({
     $fb = New-Object System.Windows.Forms.FolderBrowserDialog
     if ($fb.ShowDialog() -eq 'OK') { $txtDelDir.Text = $fb.SelectedPath }
 })
-$btnDelDirReset.Add_Click({ $txtDelDir.Text = '' })
+$btnDelDirReset.Add_Click({
+    $global:PA.DelDir = ''
+    Save-Settings
+    Refresh-Locations
+    Update-DelInfo
+    if ($global:PA.Root) { Fill-Runs }
+})
 
 function Require-Root {
     if (-not $global:PA.Root) {
@@ -2030,20 +2310,25 @@ function Get-BackupDest {
     return $destFull
 }
 
+function Start-SaveBackup($sel) {
+    if (-not (Require-Root)) { return }
+    $sel = @($sel)
+    if ($sel.Count -eq 0) { Show-Msg (L 'sNothing') (L 'sBackupTitle') 'OK' 'Information' | Out-Null; return }
+    $destFull = Get-BackupDest
+    if (-not $destFull) { return }
+    $txtLog.Clear()
+    $r = Invoke-Backup $sel $destFull
+    Set-Status ((L 'sDoneStatus') -f $r.Path)
+    $msg = ((L 'sDoneMsg') + "`r`n`r`n" + $r.Path + "`r`n`r`n" + ((L 'sDoneCount') -f $r.Count))
+    if ($r.Fail -gt 0) { $msg += ("`r`n" + ((L 'sDoneFail') -f $r.Fail)) }
+    Show-Msg $msg (L 'sBackupTitle') 'OK' 'Information' | Out-Null
+}
+
 $btnBackup.Add_Click({
-    Use-Safe {
-        if (-not (Require-Root)) { return }
-        $sel = @($lvS.CheckedItems | ForEach-Object { $_.Tag })
-        if ($sel.Count -eq 0) { Show-Msg (L 'sNothing') (L 'sBackupTitle') 'OK' 'Information' | Out-Null; return }
-        $destFull = Get-BackupDest
-        if (-not $destFull) { return }
-        $txtLog.Clear()
-        $r = Invoke-Backup $sel $destFull
-        Set-Status ((L 'sDoneStatus') -f $r.Path)
-        $msg = ((L 'sDoneMsg') + "`r`n`r`n" + $r.Path + "`r`n`r`n" + ((L 'sDoneCount') -f $r.Count))
-        if ($r.Fail -gt 0) { $msg += ("`r`n" + ((L 'sDoneFail') -f $r.Fail)) }
-        Show-Msg $msg (L 'sBackupTitle') 'OK' 'Information' | Out-Null
-    }
+    Use-Safe { Start-SaveBackup @($lvS.CheckedItems | ForEach-Object { $_.Tag }) }
+})
+$btnBackupAll.Add_Click({
+    Use-Safe { Start-SaveBackup @($lvS.Items | ForEach-Object { $_.Tag }) }
 })
 
 $btnExec.Add_Click({
@@ -2095,6 +2380,132 @@ $btnExec.Add_Click({
         Fill-List
         Fill-Runs
         Fill-Saves
+    }
+})
+
+function Update-UpdLabel {
+    if ($global:PA.Loading) { return }
+    $lblUpdSel.Text = ((L 'uSel') -f $lvU.CheckedItems.Count)
+}
+$lvU.Add_ItemChecked({ Update-UpdLabel })
+
+function Get-UpdStatusText([string]$st) {
+    if ($st -eq 'upd') { return (L 'uStUpd') }
+    if ($st -eq 'new') { return (L 'uStNew') }
+    return (L 'uStOk')
+}
+
+function Fill-Updates {
+    $global:PA.Loading = $true
+    $lvU.BeginUpdate()
+    $lvU.Items.Clear()
+    $order = @{ 'upd' = 0; 'new' = 1; 'ok' = 2 }
+    $rows = @($global:PA.Upd | Sort-Object @{ Expression = { $order[$_.Status] } }, @{ Expression = { $_.NewDate }; Descending = $true }, @{ Expression = { $_.Id } })
+    foreach ($r in $rows) {
+        $inst = $r.InstVer
+        if ($r.Status -eq 'new') { $inst = L 'uNone' }
+        $it = New-Object System.Windows.Forms.ListViewItem($r.Id)
+        [void]$it.SubItems.Add([string]$inst)
+        [void]$it.SubItems.Add([string]$r.NewVer)
+        [void]$it.SubItems.Add([string]$r.NewDate)
+        [void]$it.SubItems.Add((Get-UpdStatusText $r.Status))
+        $it.Tag = $r
+        $it.Checked = $false
+        if ($r.Status -eq 'upd') { $it.ForeColor = [System.Drawing.Color]::FromArgb(255, 20, 110, 50) }
+        elseif ($r.Status -eq 'ok') { $it.ForeColor = [System.Drawing.Color]::Gray }
+        [void]$lvU.Items.Add($it)
+    }
+    $lvU.EndUpdate()
+    $global:PA.Loading = $false
+    Update-UpdLabel
+}
+
+$btnUpdCheck.Add_Click({
+    Use-Safe {
+        if (-not (Require-Root)) { return }
+        $txtLog.Clear()
+        Set-Status (L 'uLoading')
+        Write-Log (L 'uLoading')
+        try { $inv = Get-CoreInventory }
+        catch { Show-Msg ((L 'uNoNet') -f $_.Exception.Message) (L 'uTitle') 'OK' 'Warning' | Out-Null; return }
+        $mode = $cmbUpdMode.SelectedIndex
+        $days = -1
+        if ($mode -eq 1) { $days = 1 } elseif ($mode -eq 2) { $days = 7 } elseif ($mode -eq 3) { $days = 30 }
+        $cut = ''
+        if ($days -ge 0) { $cut = (Get-Date).AddDays(-$days).ToString('yyyy-MM-dd', [System.Globalization.CultureInfo]::InvariantCulture) }
+        $coresDir = Join-Path $global:PA.Root 'Cores'
+        $have = @{}
+        if (Test-Path -LiteralPath $coresDir) {
+            foreach ($dd in (Get-ChildItem -LiteralPath $coresDir -Directory -ErrorAction SilentlyContinue)) { $have[$dd.Name] = $true }
+        }
+        $list = New-Object System.Collections.ArrayList
+        $nUpd = 0
+        foreach ($id in $inv.Keys) {
+            $x = $inv[$id]
+            $inst = $null
+            if ($have.ContainsKey($id)) { $inst = Get-InstalledCore $global:PA.Root $id }
+            $st = Get-UpdStatus $inst $x
+            if ($days -lt 0) { if ($st -ne 'upd') { continue } }
+            else { if (([string]$x.Date -eq '') -or ([string]::CompareOrdinal([string]$x.Date, $cut) -lt 0)) { continue } }
+            if ($st -eq 'upd') { $nUpd++ }
+            $iv = ''; $idt = ''
+            if ($inst) { $iv = $inst.Ver; $idt = $inst.Date }
+            [void]$list.Add(@{ Id = $id; Url = $x.Url; NewVer = $x.Ver; NewDate = $x.Date; InstVer = $iv; InstDate = $idt; Status = $st })
+        }
+        $global:PA.Upd = @($list)
+        Fill-Updates
+        Write-Log ((L 'uResult') -f $list.Count, $nUpd)
+        Set-Status ((L 'uResult') -f $list.Count, $nUpd)
+    }
+})
+
+$btnUpdAll.Add_Click({
+    $global:PA.Loading = $true
+    foreach ($it in $lvU.Items) { if ($it.Tag.Status -eq 'upd') { $it.Checked = $true } }
+    $global:PA.Loading = $false
+    Update-UpdLabel
+})
+$btnUpdNone.Add_Click({
+    $global:PA.Loading = $true
+    foreach ($it in $lvU.Items) { $it.Checked = $false }
+    $global:PA.Loading = $false
+    Update-UpdLabel
+})
+
+$btnUpdInstall.Add_Click({
+    Use-Safe {
+        if (-not (Require-Root)) { return }
+        $sel = @($lvU.CheckedItems | ForEach-Object { $_.Tag })
+        if ($sel.Count -eq 0) { Show-Msg (L 'uNothing') (L 'uTitle') 'OK' 'Information' | Out-Null; return }
+        $names = (@($sel | Select-Object -First 15 | ForEach-Object { '  ' + $_.Id + '  ' + $_.NewVer }) -join "`r`n")
+        if ($sel.Count -gt 15) { $names += ("`r`n  ... +" + ($sel.Count - 15)) }
+        $q = (((L 'uQ') -f $sel.Count, $global:PA.Root) + "`r`n`r`n" + $names + "`r`n`r`n" + ((L 'uQ2') -f (Join-Path $global:PA.DataDir 'update-backup')))
+        if ($cbUpdTools.Checked) { $q += ("`r`n" + (L 'uQTools')) }
+        $q += ("`r`n`r`n" + (L 'uAsk'))
+        if ((Show-Msg $q (L 'uTitle') 'YesNo' 'Question') -ne 'Yes') { return }
+        $txtLog.Clear()
+        $stamp = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'
+        $okN = 0; $failN = 0; $i = 0
+        foreach ($r in $sel) {
+            $i++
+            $msg = ((L 'uInstalling') -f $i, $sel.Count, $r.Id)
+            Set-Status $msg
+            Write-Log $msg
+            [System.Windows.Forms.Application]::DoEvents()
+            $x = Install-CoreRelease $r.Id $r.Url $cbUpdTools.Checked $stamp
+            if ($x.Ok) {
+                $okN++
+                Write-Log ((L 'uOne') -f $x.Written, $x.Skipped, $x.Failed)
+                $r.Status = 'ok'; $r.InstVer = $r.NewVer; $r.InstDate = $r.NewDate
+            } else {
+                $failN++
+                Write-Log ((L 'uFail') -f $r.Id, $x.Err)
+            }
+        }
+        Fill-Updates
+        Set-Status (L 'uDoneStatus')
+        Write-Log ((L 'uDone') -f $okN, $failN)
+        Show-Msg ((L 'uDone') -f $okN, $failN) (L 'uTitle') 'OK' 'Information' | Out-Null
     }
 })
 
@@ -2179,6 +2590,8 @@ Add-Help $txtDest 'hDest'; Add-Help $btnDest 'hDestPick'; Add-Help $btnBackup 'h
 Add-Help $lb 'hRuns'; Add-Help $cbReset 'hReset'; Add-Help $btnRestore 'hRestoreRun'; Add-Help $btnOpen 'hOpenRun'; Add-Help $btnLock 'hLockBtn'; Add-Help $btnDel 'hDelRun'
 Add-Help $txtDelDir 'hDelDir'; Add-Help $btnDelDirPick 'hDelDir'; Add-Help $btnDelDirReset 'hDelDir'
 Add-Help $btnExec 'hExec'; Add-Help $lblExecHint 'hExec'
+Add-Help $btnBackupAll 'hSBackupAll'
+Add-Help $btnUpdCheck 'hUCheck'; Add-Help $cmbUpdMode 'hUMode'; Add-Help $lvU 'hUList'; Add-Help $btnUpdAll 'hUAll'; Add-Help $btnUpdNone 'hUNone'; Add-Help $btnUpdInstall 'hUInstall'; Add-Help $cbUpdTools 'hUTools'
 
 $lv.Add_MouseMove({
     param($sender, $e)
@@ -2194,6 +2607,12 @@ $lv.Add_MouseMove({
 $lv.Add_MouseLeave({ $global:PA.Help.Text = L 'helpDefault' })
 
 $lblHelp.Text = L 'helpDefault'
+if (([string]$global:PA.BackDir).Trim() -ne '') {
+    $global:PA.SetDest = $true
+    $txtDest.Text = ([string]$global:PA.BackDir).Trim()
+    $global:PA.SetDest = $false
+    $global:PA.DestCustom = $true
+}
 Apply-Language
 
 $form.Add_Shown({
