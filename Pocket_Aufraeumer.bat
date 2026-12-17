@@ -154,9 +154,9 @@ T 'updMiss' '  pupdate hat für {0} Cores noch keinen Eintrag. Sie lassen sich e
 T 'runLine' '{0}   |   {1} Cores   |   {2} MB' '{0}   |   {1} cores   |   {2} MB' '{0}   |   {1} cores   |   {2} MB'
 T 'runNone' '(Kein Durchlauf in _to_delete vorhanden)' '(No run in _to_delete)' '(No hay ninguna ejecución en _to_delete)'
 T 'cbReset' 'Beim Zurückholen auch die pupdate-Sperre (skip) wieder aufheben' 'When restoring, also remove the pupdate lock (skip)' 'Al restaurar, quitar tambien el bloqueo de pupdate (skip)'
-T 'btnRestore' 'Ausgewählten Durchlauf zurückholen' 'Restore selected run' 'Restaurar la ejecución seleccionada'
+T 'btnRestore' 'Entfernte Cores dieses Durchlaufs zurück auf die Karte holen' 'Move removed cores of this run back to the card' 'Devolver a la tarjeta los cores quitados de esta ejecucion'
 T 'btnOpen' 'Ordner im Explorer öffnen' 'Open folder in Explorer' 'Abrir carpeta en el Explorador'
-T 'btnLock' 'Sperre jetzt für alle Cores in _to_delete setzen' 'Set the lock now for all cores in _to_delete' 'Bloquear ahora todos los cores de _to_delete'
+T 'btnLock' 'pupdate-Sperre für alle Cores in _to_delete setzen' 'Set pupdate lock for all cores in _to_delete' 'Bloquear en pupdate todos los cores de _to_delete'
 T 'btnDel' 'Ausgewählten Durchlauf ENDGÜLTIG löschen' 'Delete selected run PERMANENTLY' 'Borrar DEFINITIVAMENTE la ejecución seleccionada'
 T 'delWarn' 'Erst löschen, wenn du den Pocket getestet hast. Danach gibt es kein Zurück mehr.' 'Delete only after you have tested the Pocket. There is no way back afterwards.' 'Borra solo después de probar el Pocket. Después ya no hay vuelta atrás.'
 T 'pickRun' 'Bitte zuerst einen Durchlauf in der Liste auswählen.' 'Please select a run in the list first.' 'Primero selecciona una ejecución de la lista.'
@@ -320,9 +320,9 @@ T 'hOver' 'Mit Haken werden beim Zurückspielen vorhandene Dateien überschriebe
 T 'hBackupRun' 'Mit Haken erstellt AUSFÜHREN zuerst das Backup der angehakten Ordner. Ohne Haken wird kein Backup gemacht.' 'Ticked: EXECUTE first creates the backup of the ticked folders. Without the tick no backup is made.' 'Con marca, EJECUTAR crea antes la copia de las carpetas marcadas. Sin marca no hay copia.'
 T 'hRuns' 'Frühere Aufräum-Durchläufe. Jeder Eintrag ist ein Ordner mit den verschobenen Cores und kann zurückgeholt werden.' 'Earlier cleanup runs. Each entry is a folder with the moved cores and can be restored.' 'Ejecuciones anteriores. Cada entrada es una carpeta con los cores movidos y se puede restaurar.'
 T 'hReset' 'Mit Haken wird beim Zurückholen auch die pupdate-Sperre (skip) des Cores aufgehoben.' 'Ticked: restoring also removes the pupdate lock (skip) of the core.' 'Con marca, al restaurar tambien se quita el bloqueo (skip) de pupdate.'
-T 'hRestoreRun' 'Holt den gewählten Durchlauf zurück auf die Karte. Vorhandene Dateien werden nicht überschrieben.' 'Brings the selected run back to the card. Existing files are not overwritten.' 'Devuelve la ejecucion elegida a la tarjeta. No sobrescribe archivos existentes.'
+T 'hRestoreRun' 'Verschiebt alle Cores, Assets und Platforms des gewählten Durchlaufs aus dem Sammelordner zurück an ihren alten Platz auf der SD-Karte. Vorhandene Dateien werden nicht überschrieben. Danach ist der Durchlauf leer und wird entfernt.' 'Moves all cores, assets and platforms of the selected run from the collection folder back to their old place on the SD card. Existing files are not overwritten. Afterwards the run is empty and removed.' 'Mueve todos los cores, assets y platforms de la ejecucion elegida de la carpeta de recogida a su sitio original en la tarjeta SD. No sobrescribe archivos existentes. Despues la ejecucion queda vacia y se elimina.'
 T 'hOpenRun' 'Öffnet den Sammelordner im Explorer.' 'Opens the collection folder in Explorer.' 'Abre la carpeta de recogida en el Explorador.'
-T 'hLockBtn' 'Setzt die pupdate-Sperre sofort für alle Cores, die gerade im Sammelordner liegen.' 'Sets the pupdate lock right now for all cores currently in the collection folder.' 'Pone el bloqueo de pupdate ahora en todos los cores de la carpeta de recogida.'
+T 'hLockBtn' 'Trägt für alle Cores, die gerade in _to_delete liegen, in pupdate_settings.json skip=true ein, damit pupdate sie nicht wieder auf die Karte holt. Einzelne Cores sperrst du über die Spalte pupdate sperren.' 'Writes skip=true into pupdate_settings.json for all cores currently in _to_delete so pupdate does not bring them back. Single cores are locked via the column lock in pupdate.' 'Escribe skip=true en pupdate_settings.json para todos los cores que estan en _to_delete para que pupdate no los vuelva a poner. Los cores sueltos se bloquean en la columna bloquear en pupdate.'
 T 'hDelRun' 'Löscht den gewählten Durchlauf ENDGÜLTIG. Danach gibt es kein Zurück mehr.' 'Deletes the selected run PERMANENTLY. There is no way back.' 'Borra la ejecucion elegida DEFINITIVAMENTE. No hay vuelta atras.'
 T 'hDelDir' 'Hier landen aussortierte Cores. Liste öffnen: SD-Karte (Standard), Dokumente, Desktop, Downloads oder anderes Laufwerk. Oder Ordner wählen.' 'Removed cores end up here. Open the list: SD card (default), Documents, Desktop, Downloads or another drive. Or pick a folder.' 'Aqui van los cores quitados. Abre la lista: tarjeta SD (por defecto), Documentos, Escritorio, Descargas u otra unidad. O elige una carpeta.'
 T 'hExec' 'Setzt ALLE Änderungen aus ALLEN Reitern um. Vorher kommt eine Zusammenfassung zur Bestätigung. Ohne eigene Auswahl passiert nichts.' 'Applies ALL changes from ALL tabs. A summary asks for confirmation first. Without your own selection nothing happens.' 'Aplica TODOS los cambios de TODAS las pestanas. Antes pide confirmacion con un resumen. Sin seleccion propia no pasa nada.'
@@ -1424,7 +1424,7 @@ $lblLang.BackColor = $bannerColor
 
 $tabs = New-Object System.Windows.Forms.TabControl
 $tabs.Location = New-Object System.Drawing.Point(12, 52)
-$tabs.Size = New-Object System.Drawing.Size(1080, ($form.ClientSize.Height - 52 - 212))
+$tabs.Size = New-Object System.Drawing.Size(1080, ($form.ClientSize.Height - 52 - 164))
 $tabs.Anchor = 'Top,Left,Right,Bottom'
 $form.Controls.Add($tabs)
 
@@ -2753,13 +2753,50 @@ function Dock-Strip($tab, $ctrls, [string]$dock, [int]$h, [int]$offY) {
     }
     $tab.Controls.Add($pnl)
 }
+# Reiter 1
+$tab1.AutoScroll = $false; $tab1.Padding = New-Object System.Windows.Forms.Padding(6)
+$pnlSkip.Visible = $false
+$tab2.Controls.Remove($btnLock); $pnlB.Controls.Add($btnLock)
+$lblLockInfo.Visible = $false
+$pnlCb.Location = New-Object System.Drawing.Point(6, 2)
+$pnlA.Location = New-Object System.Drawing.Point(6, 32)
+$pnlB.Location = New-Object System.Drawing.Point(6, 66)
+$lblSel.Location = New-Object System.Drawing.Point(10, 102)
+$lblTip.Location = New-Object System.Drawing.Point(10, 122)
+$lblTip.Height = 34
+Dock-Strip $tab1 @($lblS, $txtSearch, $lblF, $cmbFilter, $cbGroup) 'Top' 38 0
+Dock-Strip $tab1 @($pnlCb, $pnlA, $pnlB, $lblSel, $lblTip) 'Bottom' 158 0
+$lv.Dock = 'Fill'
+$lv.BringToFront()
+# Reiter 2: Sperre-Knopf wandert auf Seite 1, Platz neu verteilt
+$lb.Height = 260
+$cbReset.Top += 60
+$pnlR1.Top += 60
+foreach ($c in @($btnDel, $lblDel, $lblDelDir, $txtDelDir, $btnDelDirPick, $btnDelDirReset, $lblDelDirNow)) { $c.Top -= 40 }
+# Reiter 3
 $tab3.AutoScroll = $false; $tab3.Padding = New-Object System.Windows.Forms.Padding(6)
-Dock-Strip $tab3 @($pnlS1, $lblSTotal, $lblDest, $txtDest, $btnDest, $pnlS2, $cbBackupRun, $lblDestInfo, $lblSNote) 'Bottom' 266 270
+$pnlS1.Location = New-Object System.Drawing.Point(6, 0)
+$lblSTotal.Location = New-Object System.Drawing.Point(10, 36)
+$lblDest.Location = New-Object System.Drawing.Point(10, 60)
+$txtDest.Location = New-Object System.Drawing.Point(10, 80)
+$txtDest.Width = 800
+$btnDest.Location = New-Object System.Drawing.Point(820, 78)
+$pnlS2.Location = New-Object System.Drawing.Point(6, 112)
+$cbBackupRun.Location = New-Object System.Drawing.Point(10, 148)
+$lblSNote.Location = New-Object System.Drawing.Point(10, 172)
+$lblDestInfo.Location = New-Object System.Drawing.Point(10, 218)
+Dock-Strip $tab3 @($pnlS1, $lblSTotal, $lblDest, $txtDest, $btnDest, $pnlS2, $cbBackupRun, $lblDestInfo, $lblSNote) 'Bottom' 270 0
 $lvS.Dock = 'Fill'
 $lvS.BringToFront()
+# Reiter 4
 $tab4.AutoScroll = $false; $tab4.Padding = New-Object System.Windows.Forms.Padding(6)
+$pnlU1.Location = New-Object System.Drawing.Point(6, 0)
+$cbUpdTools.Location = New-Object System.Drawing.Point(10, 34)
+$lblUpdSel.Location = New-Object System.Drawing.Point(10, 58)
+$lblUpdInfo.Location = New-Object System.Drawing.Point(10, 80)
+$lblUpdInfo.Size = New-Object System.Drawing.Size(1050, 64)
 Dock-Strip $tab4 @($btnUpdCheck, $btnUpdLib, $cmbUpdMode) 'Top' 40 0
-Dock-Strip $tab4 @($pnlU1, $cbUpdTools, $lblUpdSel, $lblUpdInfo) 'Bottom' 186 268
+Dock-Strip $tab4 @($pnlU1, $cbUpdTools, $lblUpdSel, $lblUpdInfo) 'Bottom' 150 0
 $lvU.Dock = 'Fill'
 $lvU.BringToFront()
 
