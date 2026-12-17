@@ -337,6 +337,13 @@ T 'uCol2' 'Auf der Karte' 'On the card' 'En la tarjeta'
 T 'uCol3' 'Neueste Version' 'Latest version' 'Ultima version'
 T 'uCol4' 'Datum' 'Date' 'Fecha'
 T 'uCol5' 'Status' 'Status' 'Estado'
+T 'uCol6' 'Spieledateien im Release?' 'Game files in release?' 'Juegos en el lanzamiento?'
+T 'uCGames' 'JA - enthält Spieledateien ({0} Dateien, {1})' 'YES - contains game files ({0} files, {1})' 'SI - incluye archivos de juego ({0} archivos, {1})'
+T 'uCLaunch' 'NEIN - nur Launcher, Spiele selbst beschaffen' 'NO - launchers only, get the games yourself' 'NO - solo lanzadores, consigue los juegos tu mismo'
+T 'uCNone' 'NEIN - keine Assets im Release' 'NO - no assets in the release' 'NO - sin assets en el lanzamiento'
+T 'uCUnk' 'unbekannt (Inhalt nicht lesbar)' 'unknown (content not readable)' 'desconocido (contenido no legible)'
+T 'uCSkip' 'nicht geprüft (nur die ersten 60)' 'not checked (first 60 only)' 'sin revisar (solo los primeros 60)'
+T 'uChecking' 'Prüfe Inhalt des Releases {0} von {1}: {2}' 'Checking release content {0} of {1}: {2}' 'Revisando contenido {0} de {1}: {2}'
 T 'uStUpd' 'Update verfügbar' 'Update available' 'Actualizacion disponible'
 T 'uStOk' 'aktuell' 'up to date' 'al dia'
 T 'uStNew' 'nicht auf der Karte' 'not on the card' 'no esta en la tarjeta'
@@ -1234,6 +1241,79 @@ function Install-CoreRelease([string]$id, [string]$url, [bool]$withTools, [strin
     return $res
 }
 
+function Get-HttpBytes([string]$url, [long]$from, [long]$to, [int]$suffix) {
+    $req = [System.Net.HttpWebRequest]::Create($url)
+    $req.UserAgent = 'PocketOrganizer'
+    $req.Timeout = 30000
+    $req.ReadWriteTimeout = 30000
+    if ($suffix -gt 0) { $req.AddRange(-$suffix) } else { $req.AddRange($from, $to) }
+    $resp = $req.GetResponse()
+    try {
+        $total = [long]0
+        $cr = [string]$resp.Headers['Content-Range']
+        $m = [regex]::Match($cr, '/(\d+)\s*$')
+        if ($m.Success) { $total = [long]$m.Groups[1].Value }
+        $st = $resp.GetResponseStream()
+        $ms = New-Object System.IO.MemoryStream
+        $st.CopyTo($ms)
+        $st.Dispose()
+        return @{ Bytes = $ms.ToArray(); Total = $total }
+    } finally { $resp.Close() }
+}
+
+function Get-ReleaseContent([string]$url) {
+    if (-not $global:PA.RelCache) { $global:PA.RelCache = @{} }
+    if ($global:PA.RelCache.ContainsKey($url)) { return $global:PA.RelCache[$url] }
+    $res = @{ Kind = 'unknown'; Files = 0; Bytes = [long]0 }
+    try {
+        [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12
+        $tailLen = 65536
+        $t = Get-HttpBytes $url 0 0 $tailLen
+        $b = $t.Bytes
+        $eocd = -1
+        for ($i = $b.Length - 22; $i -ge 0; $i--) {
+            if ($b[$i] -eq 0x50 -and $b[$i + 1] -eq 0x4b -and $b[$i + 2] -eq 0x05 -and $b[$i + 3] -eq 0x06) { $eocd = $i; break }
+        }
+        if ($eocd -lt 0) { throw 'no eocd' }
+        $cdSize = [System.BitConverter]::ToUInt32($b, $eocd + 12)
+        $cdOff = [System.BitConverter]::ToUInt32($b, $eocd + 16)
+        if ($cdSize -eq [uint32]::MaxValue -or $cdOff -eq [uint32]::MaxValue) { throw 'zip64' }
+        $tailStart = $t.Total - $b.Length
+        $cd = $null
+        if ([long]$cdOff -ge $tailStart) {
+            $cd = New-Object byte[] $cdSize
+            [System.Array]::Copy($b, ([long]$cdOff - $tailStart), $cd, 0, $cdSize)
+        } else {
+            $r = Get-HttpBytes $url ([long]$cdOff) ([long]$cdOff + [long]$cdSize - 1) 0
+            $cd = $r.Bytes
+        }
+        $p = 0; $files = 0; $bytes = [long]0; $hasJson = $false; $hasAssets = $false
+        $skipExt = $global:PA.AllowedExt
+        while (($p + 46) -le $cd.Length -and $cd[$p] -eq 0x50 -and $cd[$p + 1] -eq 0x4b -and $cd[$p + 2] -eq 0x01 -and $cd[$p + 3] -eq 0x02) {
+            $usz = [System.BitConverter]::ToUInt32($cd, $p + 24)
+            $nl = [System.BitConverter]::ToUInt16($cd, $p + 28)
+            $el = [System.BitConverter]::ToUInt16($cd, $p + 30)
+            $cl = [System.BitConverter]::ToUInt16($cd, $p + 32)
+            $name = [System.Text.Encoding]::UTF8.GetString($cd, $p + 46, $nl).Replace('\', '/')
+            $p += 46 + $nl + $el + $cl
+            if ($name.EndsWith('/')) { continue }
+            $m = [regex]::Match($name, '^(?:[^/]+/)??Assets/(.+)$', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+            if (-not $m.Success) { continue }
+            $hasAssets = $true
+            $ext = [System.IO.Path]::GetExtension($name).ToLowerInvariant()
+            if ($ext -eq '.json') { $hasJson = $true }
+            if ($skipExt -contains $ext) { continue }
+            $files++; $bytes += [long]$usz
+        }
+        $res.Files = $files; $res.Bytes = $bytes
+        if ($files -gt 0 -and $bytes -ge 262144) { $res.Kind = 'games' }
+        elseif ($hasAssets) { $res.Kind = 'launcher' }
+        else { $res.Kind = 'none' }
+    } catch { $res.Kind = 'unknown' }
+    $global:PA.RelCache[$url] = $res
+    return $res
+}
+
 # ---------------------------------------------------------------- Oberflaeche
 
 function New-Flow([int]$x, [int]$y, [int]$w, [int]$h) {
@@ -1672,7 +1752,8 @@ $lvU.Anchor = 'Top,Left,Right,Bottom'
 [void]$lvU.Columns.Add('c2', 150)
 [void]$lvU.Columns.Add('c3', 150)
 [void]$lvU.Columns.Add('c4', 100)
-[void]$lvU.Columns.Add('c5', 200)
+[void]$lvU.Columns.Add('c5', 150)
+[void]$lvU.Columns.Add('c6', 330)
 $tab4.Controls.Add($lvU)
 
 $pnlU1 = New-Flow 6 272 1058 32
@@ -1851,7 +1932,7 @@ function Apply-Language {
     foreach ($k in @('uMode0', 'uMode1', 'uMode2', 'uMode3')) { [void]$cmbUpdMode.Items.Add((L $k)) }
     if ($um -lt 0) { $um = 0 }
     $cmbUpdMode.SelectedIndex = $um
-    $lvU.Columns[0].Text = L 'uCol1'; $lvU.Columns[1].Text = L 'uCol2'; $lvU.Columns[2].Text = L 'uCol3'; $lvU.Columns[3].Text = L 'uCol4'; $lvU.Columns[4].Text = L 'uCol5'
+    $lvU.Columns[0].Text = L 'uCol1'; $lvU.Columns[1].Text = L 'uCol2'; $lvU.Columns[2].Text = L 'uCol3'; $lvU.Columns[3].Text = L 'uCol4'; $lvU.Columns[4].Text = L 'uCol5'; $lvU.Columns[5].Text = L 'uCol6'
     $btnUpdAll.Text = L 'uAll'; $btnUpdNone.Text = L 'uNoneBtn'; $btnUpdInstall.Text = L 'uInstall'
     $cbUpdTools.Text = L 'uTools'
     $lblUpdInfo.Text = L 'uInfo'
@@ -2415,6 +2496,14 @@ function Get-UpdStatusText([string]$st) {
     return (L 'uStOk')
 }
 
+function Get-ContentText($c) {
+    if ($null -eq $c) { return (L 'uCSkip') }
+    if ($c.Kind -eq 'games') { return ((L 'uCGames') -f $c.Files, (Format-Size $c.Bytes)) }
+    if ($c.Kind -eq 'launcher') { return (L 'uCLaunch') }
+    if ($c.Kind -eq 'none') { return (L 'uCNone') }
+    return (L 'uCUnk')
+}
+
 function Fill-Updates {
     $global:PA.Loading = $true
     $lvU.BeginUpdate()
@@ -2429,6 +2518,7 @@ function Fill-Updates {
         [void]$it.SubItems.Add([string]$r.NewVer)
         [void]$it.SubItems.Add([string]$r.NewDate)
         [void]$it.SubItems.Add((Get-UpdStatusText $r.Status))
+        [void]$it.SubItems.Add((Get-ContentText $r.Content))
         $it.Tag = $r
         $it.Checked = $false
         if ($r.Status -eq 'upd') { $it.ForeColor = [System.Drawing.Color]::FromArgb(255, 20, 110, 50) }
@@ -2471,6 +2561,15 @@ $btnUpdCheck.Add_Click({
             $iv = ''; $idt = ''
             if ($inst) { $iv = $inst.Ver; $idt = $inst.Date }
             [void]$list.Add(@{ Id = $id; Url = $x.Url; NewVer = $x.Ver; NewDate = $x.Date; InstVer = $iv; InstDate = $idt; Status = $st })
+        }
+        $ordered = @($list | Sort-Object @{ Expression = { if ($_.Status -eq 'upd') { 0 } elseif ($_.Status -eq 'new') { 1 } else { 2 } } })
+        $n = 0
+        foreach ($r in $ordered) {
+            if ($n -ge 60) { break }
+            $n++
+            Set-Status ((L 'uChecking') -f $n, [math]::Min(60, $ordered.Count), $r.Id)
+            [System.Windows.Forms.Application]::DoEvents()
+            $r.Content = Get-ReleaseContent $r.Url
         }
         $global:PA.Upd = @($list)
         Fill-Updates
