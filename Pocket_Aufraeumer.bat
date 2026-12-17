@@ -196,7 +196,7 @@ T 'sPick' 'Wählen ...' 'Browse ...' 'Elegir ...'
 T 'sBackup' 'Backup erstellen (ZIP)' 'Create backup (ZIP)' 'Crear copia (ZIP)'
 T 'sRestore' 'Backup zurückspielen ...' 'Restore backup ...' 'Restaurar copia ...'
 T 'sOver' 'Beim Zurückspielen vorhandene Dateien überschreiben' 'Overwrite existing files when restoring' 'Sobrescribir archivos existentes al restaurar'
-T 'sNote' 'Das Backup ist eine ZIP-Datei auf deinem Computer (nicht auf der Karte). Gesichert wird nur, es wird nichts verändert. Beim Zurückspielen werden vorhandene Dateien standardmäßig übersprungen.' 'The backup is a ZIP file on your computer (not on the card). Backing up only copies, nothing is changed. When restoring, existing files are skipped by default.' 'La copia es un archivo ZIP en tu ordenador (no en la tarjeta). Solo se copia, no se cambia nada. Al restaurar, los archivos existentes se omiten por defecto.'
+T 'sNote' 'Standard-Ziel ist die SD-Karte (Ordner Pocket-Backups). Wähle über "Ordner wählen" gern einen Ordner auf deinem Computer: bei einer defekten Karte wäre ein Backup auf der Karte mit verloren. Gesichert wird nur, es wird nichts verändert. Beim Zurückspielen werden vorhandene Dateien standardmäßig übersprungen.' 'Default target is the SD card (folder Pocket-Backups). Pick a folder on your computer if you like: with a broken card a backup on the card would be lost too. Backing up only copies, nothing is changed. When restoring, existing files are skipped by default.' 'El destino por defecto es la tarjeta SD (carpeta Pocket-Backups). Elige una carpeta de tu ordenador si quieres: con una tarjeta danada la copia en la tarjeta tambien se perderia. Solo se copia, no se cambia nada. Al restaurar, los archivos existentes se omiten por defecto.'
 T 'sSearching' 'Suche Saves, Save States, Settings und Presets ...' 'Looking for saves, save states, settings and presets ...' 'Buscando saves, save states, settings y presets ...'
 T 'sFound' '{0} Ordner mit Dateien gefunden.' '{0} folders with files found.' 'Se encontraron {0} carpetas con archivos.'
 T 'sDlgDesc' 'Wohin soll das Backup (ZIP-Datei) gespeichert werden?' 'Where should the backup (ZIP file) be saved?' '¿Dónde se debe guardar la copia (archivo ZIP)?'
@@ -260,8 +260,8 @@ T 'pvBackup' 'Backup (Vorschau): {0} Ordner, {1} Dateien, {2} würden gesichert 
 T 'pvLock' 'pupdate-Sperre (Vorschau): würde für alle Cores in _to_delete erneuert' 'pupdate lock (preview): would be refreshed for all cores in _to_delete' 'Bloqueo de pupdate (vista previa): se renovaría para todos los cores de _to_delete'
 T 'scanLaunch' 'Prüfe Startdateien ... {0} von {1}  ({2})' 'Checking launcher files ... {0} of {1}  ({2})' 'Revisando archivos de arranque ... {0} de {1}  ({2})'
 T 'col7' 'pupdate sperren' 'lock in pupdate' 'bloquear en pupdate'
-T 'col8' 'nur Hauptplattform' 'main platform only' 'solo plataforma principal'
-T 'sDestInfo' 'WICHTIG - Speicherort: Die Saves werden als ZIP-Datei auf deinem COMPUTER gespeichert, NICHT auf der SD-Karte. Ordner: {0} - Dateiname: Pocket_Backup_Datum.zip. Ohne Haken oben wird beim Ausführen KEIN Backup erstellt.' 'IMPORTANT - location: the saves are stored as a ZIP file on your COMPUTER, NOT on the SD card. Folder: {0} - file name: Pocket_Backup_date.zip. Without the tick above NO backup is made when executing.' 'IMPORTANTE - ubicación: los saves se guardan como ZIP en tu ORDENADOR, NO en la tarjeta SD. Carpeta: {0} - archivo: Pocket_Backup_fecha.zip. Sin la marca de arriba NO se hace copia al ejecutar.'
+T 'col8' 'Nur unter Hauptkonsole' 'Under main console only' 'Solo en consola principal'
+T 'sDestInfo' 'WICHTIG - Speicherort: Die Saves werden als ZIP-Datei in diesem Ordner gespeichert: {0} {1}. Dateiname: Pocket_Backup_Datum.zip. Ohne Haken oben wird beim Ausführen KEIN Backup erstellt.' 'IMPORTANT - location: the saves are stored as a ZIP file in this folder: {0} {1}. File name: Pocket_Backup_date.zip. Without the tick above NO backup is made when executing.' 'IMPORTANTE - ubicacion: los saves se guardan como ZIP en esta carpeta: {0} {1}. Archivo: Pocket_Backup_fecha.zip. Sin la marca de arriba NO se hace copia al ejecutar.'
 T 'lockExplain' 'Was passiert hier? Der Pocket Updater (pupdate) holt beim Aktualisieren fehlende Cores wieder auf die Karte. Mit der "Sperre" trägt dieses Tool in pupdate_settings.json bei einem Core skip=true ein, dann überspringt pupdate ihn. Die Sperre wird pro Core auf der ersten Seite gesetzt (Spalte "pupdate sperren"). Der Knopf unten setzt sie nachträglich für alle Cores, die gerade in _to_delete liegen.' 'What happens here? When updating, the Pocket Updater (pupdate) brings missing cores back to the card. With the lock this tool writes skip=true for a core into pupdate_settings.json, so pupdate skips it. The lock is set per core on the first page (column "lock in pupdate"). The button below sets it afterwards for all cores currently in _to_delete.' 'Que pasa aqui? Al actualizar, el Pocket Updater (pupdate) vuelve a poner en la tarjeta los cores que faltan. Con el bloqueo esta herramienta escribe skip=true del core en pupdate_settings.json y pupdate lo omite. El bloqueo se pone por core en la primera pagina (columna "bloquear en pupdate"). El boton de abajo lo pone despues en todos los cores que estan ahora en _to_delete.'
 T 'exLockCores' '- Für {0} Core(s) wird die pupdate-Sperre gesetzt (pupdate überspringt sie).' '- The pupdate lock is set for {0} core(s) (pupdate skips them).' '- Se pone el bloqueo de pupdate en {0} core(s) (pupdate los omite).'
 T 'exPlat' '- Bei {0} Core(s) wird die Plattform-Zuordnung auf die Hauptplattform beschränkt (die alte core.json bleibt als core.json.orig im Core-Ordner).' '- For {0} core(s) the platform assignment is limited to the main platform (the old core.json is kept as core.json.orig in the core folder).' '- En {0} core(s) la plataforma se limita a la principal (la core.json antigua queda como core.json.orig en la carpeta del core).'
@@ -281,6 +281,51 @@ T 'delDirNow' 'Aktuell: {0}' 'Currently: {0}' 'Actual: {0}'
 T 'delDirPick' 'Ordner wählen ...' 'Choose folder ...' 'Elegir carpeta ...'
 T 'delDirReset' 'Zurück auf SD-Karte' 'Back to SD card' 'Volver a la tarjeta SD'
 T 'delDirCard' '_to_delete auf der SD-Karte' '_to_delete on the SD card' '_to_delete en la tarjeta SD'
+T 'locCard' '(auf der SD-Karte)' '(on the SD card)' '(en la tarjeta SD)'
+T 'locPc' '(auf deinem Computer)' '(on your computer)' '(en tu ordenador)'
+T 'helpDefault' 'Hilfe: Fahre mit der Maus über ein Feld oder einen Knopf, hier erscheint eine kurze Erklärung.' 'Help: move the mouse over a field or button, a short explanation appears here.' 'Ayuda: pasa el raton sobre un campo o boton y aqui aparece una breve explicacion.'
+T 'hDrive' 'Laufwerk, in dem die SD-Karte des Pocket steckt.' 'Drive that holds the Pocket SD card.' 'Unidad con la tarjeta SD del Pocket.'
+T 'hFind' 'Liest die Laufwerke neu ein und sucht nach einer Pocket-Karte.' 'Re-reads the drives and looks for a Pocket card.' 'Vuelve a leer las unidades y busca una tarjeta del Pocket.'
+T 'hScan' 'Liest die Karte ein und zeigt alle Cores. Es wird nichts verändert und nichts vorausgewählt.' 'Reads the card and lists all cores. Nothing is changed and nothing is pre-selected.' 'Lee la tarjeta y muestra todos los cores. No cambia nada ni preselecciona nada.'
+T 'hImg' 'Zeigt die Core-Bilder in der Liste (ohne Internet). Beim Start sind keine Bilder geladen.' 'Shows the core images in the list (no internet needed). No images are loaded at start.' 'Muestra las imagenes de los cores (sin internet). Al iniciar no hay imagenes cargadas.'
+T 'hLang' 'Sprache der Oberfläche.' 'Interface language.' 'Idioma de la interfaz.'
+T 'hSearch' 'Filtert die Liste nach Name, Beschreibung oder Plattform.' 'Filters the list by name, description or platform.' 'Filtra la lista por nombre, descripcion o plataforma.'
+T 'hFilter' 'Zeigt nur bestimmte Cores, zum Beispiel nur markierte oder nur Konsolen mit mehreren Cores.' 'Shows only certain cores, e.g. only marked ones or only consoles with several cores.' 'Muestra solo ciertos cores, p. ej. los marcados o consolas con varios cores.'
+T 'hGroup' 'Ordnet die Liste nach Konsole, so siehst du welche Cores zur selben Konsole gehören.' 'Groups the list by console so you see which cores belong to the same console.' 'Agrupa la lista por consola para ver que cores pertenecen a la misma.'
+T 'hListMain' 'Haken = Core wird beim Ausführen entfernt (in den Sammelordner verschoben, nicht gelöscht).' 'Tick = core is removed when you execute (moved to the collection folder, not deleted).' 'Marca = el core se quita al ejecutar (se mueve a la carpeta de recogida, no se borra).'
+T 'hColLock' 'Klick schaltet um: pupdate soll diesen Core bei Updates überspringen (skip). So kommt ein entfernter Core nicht zurück.' 'Click to toggle: pupdate should skip this core when updating (skip). A removed core then does not come back.' 'Clic para cambiar: pupdate omite este core al actualizar (skip). Asi un core quitado no vuelve.'
+T 'hColPlat' 'Klick schaltet um. Manche Cores erscheinen im Pocket unter mehreren Konsolen (z. B. N64-Core auch unter Game Boy). Mit Haken bleibt nur die erste Konsole eingetragen, die anderen Menüs zeigen den Core nicht mehr. Die alte core.json wird als core.json.orig gesichert.' 'Click to toggle. Some cores appear on the Pocket under several consoles (e.g. an N64 core also under Game Boy). Ticked keeps only the first console, other menus no longer show the core. The old core.json is kept as core.json.orig.' 'Clic para cambiar. Algunos cores aparecen en el Pocket en varias consolas (p. ej. un core N64 tambien en Game Boy). Con marca solo queda la primera consola; los demas menus ya no lo muestran. La core.json antigua queda como core.json.orig.'
+T 'hColGh' 'Klick öffnet die GitHub-Seite des Cores, Strg+Klick das Profil des Entwicklers.' 'Click opens the core GitHub page, Ctrl+click the developer profile.' 'Clic abre la pagina de GitHub del core, Ctrl+clic el perfil del desarrollador.'
+T 'hColDec' 'Zeigt, ob der Core behalten oder entfernt wird. Ändern geht mit dem Haken links.' 'Shows whether the core is kept or removed. Change it with the tick on the left.' 'Muestra si el core se conserva o se quita. Se cambia con la marca de la izquierda.'
+T 'hAssets' 'Beim Entfernen auch den Assets-Ordner des Cores (Spieldateien) mit in den Sammelordner verschieben.' 'When removing, also move the core Assets folder (game files) to the collection folder.' 'Al quitar, mover tambien la carpeta Assets del core (archivos de juego).'
+T 'hPlatCb' 'Beim Entfernen auch die Plattform-Dateien mitnehmen, aber nur wenn kein anderer Core sie braucht.' 'When removing, also move the platform files, but only if no other core needs them.' 'Al quitar, mover tambien los archivos de plataforma, solo si ningun otro core los necesita.'
+T 'hData' 'Beim Entfernen auch Einstellungen (Settings) und Presets dieser Cores verschieben.' 'When removing, also move the settings and presets of these cores.' 'Al quitar, mover tambien los ajustes y presets de estos cores.'
+T 'hSavesCb' 'Beim Entfernen auch Saves und Save States dieser Cores verschieben. Vorsicht: das sind deine Spielstände.' 'When removing, also move saves and save states of these cores. Careful: this is your progress.' 'Al quitar, mover tambien saves y save states de estos cores. Ojo: es tu progreso.'
+T 'hRec' 'Markiert die empfohlenen Cores: die ohne Spieledateien. Du kannst danach einzeln ändern.' 'Marks the recommended cores: those without game files. You can still change them one by one.' 'Marca los cores recomendados: los que no tienen archivos de juego. Despues puedes cambiarlos.'
+T 'hNone' 'Setzt alle Cores auf Behalten und löscht alle Markierungen.' 'Sets all cores to keep and clears all marks.' 'Pone todos los cores en conservar y borra las marcas.'
+T 'hRem' 'Markiert die in der Liste ausgewählten Zeilen zum Entfernen.' 'Marks the selected rows for removal.' 'Marca las filas seleccionadas para quitar.'
+T 'hKeep' 'Setzt die in der Liste ausgewählten Zeilen auf Behalten.' 'Sets the selected rows to keep.' 'Pone las filas seleccionadas en conservar.'
+T 'hOnly' 'Behält nur den ausgewählten Core seiner Konsole und markiert alle anderen Cores dieser Konsole zum Entfernen.' 'Keeps only the selected core of its console and marks all other cores of that console for removal.' 'Conserva solo el core seleccionado de su consola y marca los demas para quitar.'
+T 'hPrev' 'Zeigt im Protokoll, was beim Ausführen passieren würde. Es wird nichts verändert.' 'Shows in the log what would happen on execute. Nothing is changed.' 'Muestra en el registro que pasaria al ejecutar. No se cambia nada.'
+T 'hLib' 'Lädt die aktuelle Core-Liste und Bilder aus dem Internet (Archiv openFPGA Library, 30 bis 50 MB).' 'Downloads the current core list and images from the internet (openFPGA Library archive, 30 to 50 MB).' 'Descarga la lista de cores e imagenes de internet (archivo openFPGA Library, 30 a 50 MB).'
+T 'hSList' 'Haken = dieser Ordner wird beim Ausführen in das Backup aufgenommen (ZIP). Nichts wird verändert.' 'Tick = this folder is included in the backup (ZIP) on execute. Nothing is changed.' 'Marca = esta carpeta entra en la copia (ZIP) al ejecutar. No se cambia nada.'
+T 'hSRefresh' 'Liest die Saves auf der Karte neu ein.' 'Re-reads the saves on the card.' 'Vuelve a leer los saves de la tarjeta.'
+T 'hSAll' 'Hakt alle Ordner der Liste an.' 'Ticks all folders in the list.' 'Marca todas las carpetas de la lista.'
+T 'hSNone' 'Entfernt alle Haken in der Liste.' 'Clears all ticks in the list.' 'Quita todas las marcas de la lista.'
+T 'hDest' 'Ordner, in dem die ZIP-Datei des Backups gespeichert wird. Standard: Ordner Pocket-Backups auf der SD-Karte.' 'Folder where the backup ZIP is stored. Default: folder Pocket-Backups on the SD card.' 'Carpeta donde se guarda el ZIP de la copia. Por defecto: carpeta Pocket-Backups en la tarjeta SD.'
+T 'hDestPick' 'Wähle einen anderen Speicherort, zum Beispiel einen Ordner auf deinem Computer.' 'Choose another location, for example a folder on your computer.' 'Elige otra ubicacion, por ejemplo una carpeta de tu ordenador.'
+T 'hBackup' 'Erstellt sofort ein ZIP-Backup der angehakten Ordner im Zielordner. Die Karte wird nicht verändert.' 'Creates a ZIP backup of the ticked folders in the target folder right now. The card is not changed.' 'Crea ahora un ZIP de las carpetas marcadas en la carpeta de destino. No cambia la tarjeta.'
+T 'hRestoreZip' 'Spielt ein früheres Backup (ZIP) auf die Karte zurück. Vorhandene Dateien werden nur mit dem Haken daneben überschrieben.' 'Restores an earlier backup (ZIP) to the card. Existing files are only overwritten with the tick next to it.' 'Restaura una copia anterior (ZIP) en la tarjeta. Los archivos existentes solo se sobrescriben con la marca.'
+T 'hOver' 'Mit Haken werden beim Zurückspielen vorhandene Dateien überschrieben, sonst übersprungen.' 'Ticked: existing files are overwritten when restoring, otherwise skipped.' 'Con marca se sobrescriben los archivos existentes al restaurar; si no, se omiten.'
+T 'hBackupRun' 'Mit Haken erstellt AUSFÜHREN zuerst das Backup der angehakten Ordner. Ohne Haken wird kein Backup gemacht.' 'Ticked: EXECUTE first creates the backup of the ticked folders. Without the tick no backup is made.' 'Con marca, EJECUTAR crea antes la copia de las carpetas marcadas. Sin marca no hay copia.'
+T 'hRuns' 'Frühere Aufräum-Durchläufe. Jeder Eintrag ist ein Ordner mit den verschobenen Cores und kann zurückgeholt werden.' 'Earlier cleanup runs. Each entry is a folder with the moved cores and can be restored.' 'Ejecuciones anteriores. Cada entrada es una carpeta con los cores movidos y se puede restaurar.'
+T 'hReset' 'Mit Haken wird beim Zurückholen auch die pupdate-Sperre (skip) des Cores aufgehoben.' 'Ticked: restoring also removes the pupdate lock (skip) of the core.' 'Con marca, al restaurar tambien se quita el bloqueo (skip) de pupdate.'
+T 'hRestoreRun' 'Holt den gewählten Durchlauf zurück auf die Karte. Vorhandene Dateien werden nicht überschrieben.' 'Brings the selected run back to the card. Existing files are not overwritten.' 'Devuelve la ejecucion elegida a la tarjeta. No sobrescribe archivos existentes.'
+T 'hOpenRun' 'Öffnet den Sammelordner im Explorer.' 'Opens the collection folder in Explorer.' 'Abre la carpeta de recogida en el Explorador.'
+T 'hLockBtn' 'Setzt die pupdate-Sperre sofort für alle Cores, die gerade im Sammelordner liegen.' 'Sets the pupdate lock right now for all cores currently in the collection folder.' 'Pone el bloqueo de pupdate ahora en todos los cores de la carpeta de recogida.'
+T 'hDelRun' 'Löscht den gewählten Durchlauf ENDGÜLTIG. Danach gibt es kein Zurück mehr.' 'Deletes the selected run PERMANENTLY. There is no way back.' 'Borra la ejecucion elegida DEFINITIVAMENTE. No hay vuelta atras.'
+T 'hDelDir' 'Hier landen aussortierte Cores. Leer = Ordner _to_delete auf der SD-Karte. Ein Ordner auf dem Computer geht auch.' 'Removed cores end up here. Empty = folder _to_delete on the SD card. A folder on your computer works too.' 'Aqui van los cores quitados. Vacio = carpeta _to_delete en la tarjeta SD. Tambien sirve una carpeta del ordenador.'
+T 'hExec' 'Setzt ALLE Änderungen aus ALLEN Reitern um. Vorher kommt eine Zusammenfassung zur Bestätigung. Ohne eigene Auswahl passiert nichts.' 'Applies ALL changes from ALL tabs. A summary asks for confirmation first. Without your own selection nothing happens.' 'Aplica TODOS los cambios de TODAS las pestanas. Antes pide confirmacion con un resumen. Sin seleccion propia no pasa nada.'
 
 # ---------------------------------------------------------------- Hilfsfunktionen
 function Write-Log([string]$msg) {
@@ -1150,7 +1195,7 @@ $lblLang.BackColor = $bannerColor
 
 $tabs = New-Object System.Windows.Forms.TabControl
 $tabs.Location = New-Object System.Drawing.Point(12, 52)
-$tabs.Size = New-Object System.Drawing.Size(1080, ($form.ClientSize.Height - 52 - 198))
+$tabs.Size = New-Object System.Drawing.Size(1080, ($form.ClientSize.Height - 52 - 212))
 $tabs.Anchor = 'Top,Left,Right,Bottom'
 $form.Controls.Add($tabs)
 
@@ -1250,9 +1295,9 @@ $lv.Anchor = 'Top,Left,Right,Bottom'
 [void]$lv.Columns.Add('c3', 90)
 [void]$lv.Columns.Add('c4', 60)
 [void]$lv.Columns.Add('c5', 80)
-[void]$lv.Columns.Add('c6', 220)
+[void]$lv.Columns.Add('c6', 170)
 [void]$lv.Columns.Add('c7', 100)
-[void]$lv.Columns.Add('c8', 110)
+[void]$lv.Columns.Add('c8', 160)
 [void]$lv.Columns.Add('c9', 80)
 $tab1.Controls.Add($lv)
 
@@ -1442,7 +1487,7 @@ $tab2.Controls.Add($lblDel)
 
 # --- Globaler Ausfuehren-Bereich (in jedem Reiter sichtbar)
 $pnlRun = New-Object System.Windows.Forms.Panel
-$pnlRun.Location = New-Object System.Drawing.Point(12, ($form.ClientSize.Height - 142))
+$pnlRun.Location = New-Object System.Drawing.Point(12, ($form.ClientSize.Height - 156))
 $pnlRun.Size = New-Object System.Drawing.Size(1080, 52)
 $pnlRun.Anchor = 'Bottom,Left,Right'
 $form.Controls.Add($pnlRun)
@@ -1463,13 +1508,23 @@ $lblExecHint.Anchor = 'Top,Left,Right'
 $pnlRun.Controls.Add($lblExecHint)
 
 # --- Log und Status
+$lblHelp = New-Object System.Windows.Forms.Label
+$lblHelp.Location = New-Object System.Drawing.Point(12, ($form.ClientSize.Height - 100))
+$lblHelp.Size = New-Object System.Drawing.Size(1080, 34)
+$lblHelp.Anchor = 'Bottom,Left,Right'
+$lblHelp.BorderStyle = 'FixedSingle'
+$lblHelp.BackColor = [System.Drawing.Color]::FromArgb(255, 255, 251, 230)
+$lblHelp.Padding = New-Object System.Windows.Forms.Padding(4, 2, 4, 2)
+$form.Controls.Add($lblHelp)
+$global:PA.Help = $lblHelp
+
 $txtLog = New-Object System.Windows.Forms.TextBox
 $txtLog.Multiline = $true
 $txtLog.ReadOnly = $true
 $txtLog.ScrollBars = 'Vertical'
 $txtLog.Font = New-Object System.Drawing.Font('Consolas', 9)
-$txtLog.Location = New-Object System.Drawing.Point(12, ($form.ClientSize.Height - 84))
-$txtLog.Size = New-Object System.Drawing.Size(1080, 58)
+$txtLog.Location = New-Object System.Drawing.Point(12, ($form.ClientSize.Height - 62))
+$txtLog.Size = New-Object System.Drawing.Size(1080, 38)
 $txtLog.Anchor = 'Bottom,Left,Right'
 $form.Controls.Add($txtLog)
 
@@ -1550,11 +1605,12 @@ function Apply-Language {
     $lblDest.Text = L 'sDest'; $btnDest.Text = L 'sPick'
     $btnBackup.Text = L 'sBackup'; $btnRestoreZip.Text = L 'sRestore'; $cbOver.Text = L 'sOver'
     $lblSNote.Text = L 'sNote'
-    $lblDestInfo.Text = ((L 'sDestInfo') -f $txtDest.Text)
+    $lblDestInfo.Text = Get-DestInfo
     $lblLockInfo.Text = L 'lockExplain'
     $cbReset.Text = L 'cbReset'
     $btnRestore.Text = L 'btnRestore'; $btnOpen.Text = L 'btnOpen'; $btnLock.Text = L 'btnLock'; $btnDel.Text = L 'btnDel'
     $lblDel.Text = L 'delWarn'
+    $lblHelp.Text = L 'helpDefault'
     $lblDelDir.Text = L 'delDirLbl'; $btnDelDirPick.Text = L 'delDirPick'; $btnDelDirReset.Text = L 'delDirReset'
     Update-DelInfo
     $global:PA.Busy = $prevBusy
@@ -1753,7 +1809,24 @@ function Use-Safe([scriptblock]$Action) {
     finally { Show-Busy $false; $form.Cursor = [System.Windows.Forms.Cursors]::Default; $global:PA.Busy = $false }
 }
 
-$txtDest.Add_TextChanged({ $lblDestInfo.Text = ((L 'sDestInfo') -f $txtDest.Text) })
+function Get-DestInfo {
+    $p = $txtDest.Text.Trim()
+    $loc = L 'locPc'
+    if ($global:PA.Root -and $p.StartsWith($global:PA.Root, [System.StringComparison]::OrdinalIgnoreCase)) { $loc = L 'locCard' }
+    return ((L 'sDestInfo') -f $p, $loc)
+}
+
+function Set-DefaultDest {
+    if ($global:PA.DestCustom -or (-not $global:PA.Root)) { return }
+    $global:PA.SetDest = $true
+    $txtDest.Text = (Join-Path $global:PA.Root 'Pocket-Backups')
+    $global:PA.SetDest = $false
+}
+
+$txtDest.Add_TextChanged({
+    if (-not $global:PA.SetDest) { $global:PA.DestCustom = $true }
+    $lblDestInfo.Text = Get-DestInfo
+})
 
 function Update-DelInfo {
     $c = ([string]$global:PA.DelDir).Trim()
@@ -1843,7 +1916,7 @@ $cmbLang.Add_SelectedIndexChanged({
 })
 
 $combo.Add_SelectedIndexChanged({
-    if ($combo.SelectedItem) { $global:PA.Root = [string]$combo.SelectedItem }
+    if ($combo.SelectedItem) { $global:PA.Root = [string]$combo.SelectedItem; Set-DefaultDest }
 })
 
 $btnFind.Add_Click({ Use-Safe { Fill-Roots } })
@@ -1853,6 +1926,7 @@ $btnScan.Add_Click({
         if (-not $combo.SelectedItem) { Fill-Roots }
         if (-not $combo.SelectedItem) { Show-Msg (L 'noCard') (L 'noRootTitle') 'OK' 'Warning' | Out-Null; return }
         $global:PA.Root = [string]$combo.SelectedItem
+        Set-DefaultDest
         $txtLog.Clear()
         Write-Log ((L 'scanning') -f $global:PA.Root)
         $res = Invoke-Scan
@@ -1952,7 +2026,6 @@ function Get-BackupDest {
                 Show-Msg (L 'sInside') (L 'sBackupTitle') 'OK' 'Warning' | Out-Null; return $null
             }
         }
-        if ((Show-Msg (L 'sOnCard') (L 'sOnCardTitle') 'YesNo' 'Warning') -ne 'Yes') { return $null }
     }
     return $destFull
 }
@@ -2091,6 +2164,36 @@ $btnDel.Add_Click({
     }
 })
 
+function Add-Help($ctrl, [string]$key) {
+    $k = $key
+    $ctrl.Add_MouseEnter({ $global:PA.Help.Text = L $k }.GetNewClosure())
+    $ctrl.Add_MouseLeave({ $global:PA.Help.Text = L 'helpDefault' })
+}
+Add-Help $combo 'hDrive'; Add-Help $btnFind 'hFind'; Add-Help $btnScan 'hScan'; Add-Help $btnImg 'hImg'; Add-Help $cmbLang 'hLang'
+Add-Help $txtSearch 'hSearch'; Add-Help $cmbFilter 'hFilter'; Add-Help $cbGroup 'hGroup'
+Add-Help $cbAssets 'hAssets'; Add-Help $cbPlat 'hPlatCb'; Add-Help $cbData 'hData'; Add-Help $cbSaves 'hSavesCb'
+Add-Help $btnRec 'hRec'; Add-Help $btnNone 'hNone'; Add-Help $btnMarkRem 'hRem'; Add-Help $btnMarkKeep 'hKeep'; Add-Help $btnOnly 'hOnly'
+Add-Help $btnPreview 'hPrev'; Add-Help $btnLib 'hLib'
+Add-Help $lvS 'hSList'; Add-Help $btnSRefresh 'hSRefresh'; Add-Help $btnSAll 'hSAll'; Add-Help $btnSNone 'hSNone'
+Add-Help $txtDest 'hDest'; Add-Help $btnDest 'hDestPick'; Add-Help $btnBackup 'hBackup'; Add-Help $btnRestoreZip 'hRestoreZip'; Add-Help $cbOver 'hOver'; Add-Help $cbBackupRun 'hBackupRun'
+Add-Help $lb 'hRuns'; Add-Help $cbReset 'hReset'; Add-Help $btnRestore 'hRestoreRun'; Add-Help $btnOpen 'hOpenRun'; Add-Help $btnLock 'hLockBtn'; Add-Help $btnDel 'hDelRun'
+Add-Help $txtDelDir 'hDelDir'; Add-Help $btnDelDirPick 'hDelDir'; Add-Help $btnDelDirReset 'hDelDir'
+Add-Help $btnExec 'hExec'; Add-Help $lblExecHint 'hExec'
+
+$lv.Add_MouseMove({
+    param($sender, $e)
+    $h = $lv.HitTest($e.X, $e.Y)
+    $key = 'hListMain'
+    if ($h.Item -and $h.SubItem) {
+        $idx = $h.Item.SubItems.IndexOf($h.SubItem)
+        if ($idx -eq 4) { $key = 'hColDec' } elseif ($idx -eq 6) { $key = 'hColLock' } elseif ($idx -eq 7) { $key = 'hColPlat' } elseif ($idx -eq 8) { $key = 'hColGh' }
+    }
+    $t = L $key
+    if ($global:PA.Help.Text -ne $t) { $global:PA.Help.Text = $t }
+})
+$lv.Add_MouseLeave({ $global:PA.Help.Text = L 'helpDefault' })
+
+$lblHelp.Text = L 'helpDefault'
 Apply-Language
 
 $form.Add_Shown({
