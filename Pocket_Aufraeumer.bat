@@ -370,6 +370,9 @@ T 'hUAll' 'Kreuzt alle Cores mit verfügbarem Update an.' 'Ticks all cores with 
 T 'hUNone' 'Entfernt alle Haken.' 'Clears all ticks.' 'Quita todas las marcas.'
 T 'hUInstall' 'Lädt die angekreuzten Cores herunter und kopiert Cores, Assets und Platforms auf die Karte. Vorher kommt eine Bestätigung und der alte Core-Ordner wird gesichert.' 'Downloads the ticked cores and copies Cores, Assets and Platforms to the card. A confirmation comes first and the old core folder is backed up.' 'Descarga los cores marcados y copia Cores, Assets y Platforms a la tarjeta. Antes pide confirmacion y se guarda una copia de la carpeta antigua.'
 T 'hUTools' 'Manche Releases enthalten einen Tools-Ordner (kleine Hilfsprogramme). Die Karte braucht ihn nicht. Mit Haken wird er mitkopiert.' 'Some releases contain a Tools folder (small helper programs). The card does not need it. Ticked: it is copied too.' 'Algunos lanzamientos incluyen una carpeta Tools (pequenos programas). La tarjeta no la necesita. Con marca tambien se copia.'
+T 'uRun' 'CORE-UPDATE DURCHFÜHREN' 'RUN CORE UPDATE' 'EJECUTAR ACTUALIZACION'
+T 'uRunHint' 'Lädt alle angekreuzten Cores herunter, entpackt sie und kopiert Cores, Assets und Platforms in die Hauptebene der SD-Karte. Vorher kommt eine Bestätigung. Ohne Haken passiert nichts.' 'Downloads all ticked cores, unpacks them and copies Cores, Assets and Platforms to the root of the SD card. A confirmation comes first. Without ticks nothing happens.' 'Descarga todos los cores marcados, los descomprime y copia Cores, Assets y Platforms a la raiz de la tarjeta SD. Antes pide confirmacion. Sin marcas no pasa nada.'
+T 'hURun' 'Startet nur die Core-Updates: herunterladen, entpacken, auf die SD-Karte kopieren. Betrifft nur die im Reiter Core-Updates angekreuzten Cores.' 'Starts only the core updates: download, unpack, copy to the SD card. Affects only cores ticked in the Core updates tab.' 'Inicia solo las actualizaciones: descargar, descomprimir, copiar a la tarjeta SD. Solo afecta a los cores marcados en este tab.'
 
 # ---------------------------------------------------------------- Hilfsfunktionen
 function Write-Log([string]$msg) {
@@ -1713,6 +1716,23 @@ $btnExec.ForeColor = [System.Drawing.Color]::White
 $btnExec.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
 $pnlRun.Controls.Add($btnExec)
 
+$btnUpdRun = New-Object System.Windows.Forms.Button
+$btnUpdRun.Location = New-Object System.Drawing.Point(0, 2)
+$btnUpdRun.Size = New-Object System.Drawing.Size(360, 48)
+$btnUpdRun.Font = New-Object System.Drawing.Font('Segoe UI', 11, [System.Drawing.FontStyle]::Bold)
+$btnUpdRun.BackColor = [System.Drawing.Color]::FromArgb(255, 30, 100, 170)
+$btnUpdRun.ForeColor = [System.Drawing.Color]::White
+$btnUpdRun.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
+$btnUpdRun.Visible = $false
+$pnlRun.Controls.Add($btnUpdRun)
+
+$lblUpdRunHint = New-Object System.Windows.Forms.Label
+$lblUpdRunHint.Location = New-Object System.Drawing.Point(372, 2)
+$lblUpdRunHint.Size = New-Object System.Drawing.Size(700, 48)
+$lblUpdRunHint.Anchor = 'Top,Left,Right'
+$lblUpdRunHint.Visible = $false
+$pnlRun.Controls.Add($lblUpdRunHint)
+
 $lblExecHint = New-Object System.Windows.Forms.Label
 $lblExecHint.Location = New-Object System.Drawing.Point(372, 2)
 $lblExecHint.Size = New-Object System.Drawing.Size(700, 48)
@@ -1836,6 +1856,7 @@ function Apply-Language {
     $cbUpdTools.Text = L 'uTools'
     $lblUpdInfo.Text = L 'uInfo'
     $btnBackupAll.Text = L 'sBackupAll'
+    $btnUpdRun.Text = L 'uRun'; $lblUpdRunHint.Text = L 'uRunHint'
     Update-DelInfo
     $global:PA.Busy = $prevBusy
     if ($global:PA.Rows.Count -eq 0) { $lblStatus.Text = L 'ready' }
@@ -2052,7 +2073,6 @@ function Get-LocationList([string]$leaf) {
             if ((-not $dr.IsReady) -or ($dr.DriveType -eq [System.IO.DriveType]::CDRom)) { continue }
             $rt = $dr.RootDirectory.FullName
             if ($global:PA.Root -and ($rt.TrimEnd('\') -ieq ([string]$global:PA.Root).TrimEnd('\'))) { continue }
-            if ($env:SystemDrive -and ($rt.TrimEnd('\') -ieq $env:SystemDrive.TrimEnd('\'))) { continue }
             [void]$l.Add((Join-Path $rt $leaf))
         }
     } catch { }
@@ -2591,6 +2611,13 @@ Add-Help $lb 'hRuns'; Add-Help $cbReset 'hReset'; Add-Help $btnRestore 'hRestore
 Add-Help $txtDelDir 'hDelDir'; Add-Help $btnDelDirPick 'hDelDir'; Add-Help $btnDelDirReset 'hDelDir'
 Add-Help $btnExec 'hExec'; Add-Help $lblExecHint 'hExec'
 Add-Help $btnBackupAll 'hSBackupAll'
+Add-Help $btnUpdRun 'hURun'; Add-Help $lblUpdRunHint 'hURun'
+$tabs.Add_SelectedIndexChanged({
+    $on = ($tabs.SelectedTab -eq $tab4)
+    $btnUpdRun.Visible = $on; $lblUpdRunHint.Visible = $on
+    $btnExec.Visible = (-not $on); $lblExecHint.Visible = (-not $on)
+})
+$btnUpdRun.Add_Click({ $btnUpdInstall.PerformClick() })
 Add-Help $btnUpdCheck 'hUCheck'; Add-Help $cmbUpdMode 'hUMode'; Add-Help $lvU 'hUList'; Add-Help $btnUpdAll 'hUAll'; Add-Help $btnUpdNone 'hUNone'; Add-Help $btnUpdInstall 'hUInstall'; Add-Help $cbUpdTools 'hUTools'
 
 $lv.Add_MouseMove({
