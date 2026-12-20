@@ -142,6 +142,8 @@ T 'skipName' '  Übersprungen (ungültiger Name): {0}' '  Skipped (invalid name)
 T 'skipJson' '  Übersprungen (keine core.json): {0}' '  Skipped (no core.json): {0}' '  Omitido (sin core.json): {0}'
 T 'warnUsed' '  Warnung: Plattform {0} bleibt, wird noch genutzt von {1}' '  Warning: platform {0} stays, still used by {1}' '  Aviso: la plataforma {0} se queda, aún la usa {1}'
 T 'infoStay' '  Info: Assets\{0} bleibt, dort liegen {1} Spieledateien' '  Info: Assets\{0} stays, it contains {1} game files' '  Info: Assets\{0} se queda, contiene {1} archivos de juego'
+T 'noFileList' '  Hinweis: Dateiliste von {0} nicht verfügbar (kein Internet?), zusätzliche Dateien bleiben liegen' '  Note: file list of {0} not available (no internet?), extra files stay' '  Aviso: lista de archivos de {0} no disponible, los archivos extra se quedan'
+T 'fileListDone' '  Dateien aus dem Release von {0}: {1} verschoben' '  Files from the release of {0}: {1} moved' '  Archivos del release de {0}: {1} movidos'
 T 'warnGames' '  Warnung: Plattform {0} bleibt, dort liegen jetzt {1} Spieledateien' '  Warning: platform {0} stays, it now contains {1} game files' '  Aviso: la plataforma {0} se queda, ahora contiene {1} archivos de juego'
 T 'stays' '  Bleibt    {0}  (enthält Spielstände)' '  Stays     {0}  (contains saves)' '  Se queda  {0}  (contiene partidas)'
 T 'result' 'Ergebnis: {0} Cores, {1} Assets-Ordner, {2} Platforms-Dateien, {3} Daten-Ordner {4}, {5} Warnungen.' 'Result: {0} cores, {1} Assets folders, {2} Platforms files, {3} data folders {4}, {5} warnings.' 'Resultado: {0} cores, {1} carpetas Assets, {2} archivos Platforms, {3} carpetas de datos {4}, {5} avisos.'
@@ -818,6 +820,54 @@ function Invoke-Cleanup([string[]]$Selected, [bool]$Dry, [bool]$DoAssets, [bool]
         }
     }
 
+    # 2b. Genau die Dateien, die beim Installieren des Cores auf die Karte kamen (laut Release-Liste)
+    if (($DoAssets -or $DoPlat) -and $done.Count -gt 0) {
+        $rootFull = [System.IO.Path]::GetFullPath($root).TrimEnd('\') + '\'
+        foreach ($name in $done) {
+            $files = Get-CoreFiles $name
+            if ($null -eq $files) { Write-Log ((L 'noFileList') -f $name); $cnt.Warn++; continue }
+            $r = $global:PA.ByName[$name]
+            $nf = 0
+            foreach ($rel in $files) {
+                if ($rel -match '^Cores\\') { continue }
+                $parts = $rel.Split('\')
+                if ($parts.Count -lt 2) { continue }
+                $pid2 = ''
+                if ($parts[0] -eq 'Assets') { $pid2 = $parts[1] }
+                elseif ($parts[0] -eq 'Platforms') {
+                    if (($parts[1] -eq '_images') -and ($parts.Count -ge 3)) { $pid2 = [System.IO.Path]::GetFileNameWithoutExtension($parts[2]) }
+                    else { $pid2 = [System.IO.Path]::GetFileNameWithoutExtension($parts[1]) }
+                }
+                if (($pid2 -notmatch '^[A-Za-z0-9_\-]+$') -or ($global:PA.Protected -contains $pid2)) { continue }
+                if ($parts[0] -eq 'Assets' -and (-not $DoAssets)) { continue }
+                if ($parts[0] -eq 'Platforms' -and (-not $DoPlat)) { continue }
+                $others = @($global:PA.Users[$pid2] | Where-Object { -not $sel.ContainsKey($_) })
+                if ($others.Count -gt 0) { continue }
+                $full = [System.IO.Path]::GetFullPath((Join-Path $root $rel))
+                if (-not $full.StartsWith($rootFull, [System.StringComparison]::OrdinalIgnoreCase)) { continue }
+                if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { continue }
+                if (Move-One $full (Join-Path $base $rel) $Dry) {
+                    $nf++
+                    [void]$csv.Add([pscustomobject]@{ Was = $parts[0]; Name = $rel; Status = $verb })
+                }
+            }
+            if ($nf -gt 0) {
+                $cnt.Assets += $nf
+                Write-Log ((L 'fileListDone') -f $name, $nf)
+            }
+        }
+        if (-not $Dry) {
+            foreach ($p in $plats) {
+                $pd = Join-Path (Join-Path $root 'Assets') $p
+                if (-not (Test-Path -LiteralPath $pd -PathType Container)) { continue }
+                foreach ($sd in @(Get-ChildItem -LiteralPath $pd -Directory -Recurse -Force -ErrorAction SilentlyContinue | Sort-Object { $_.FullName.Length } -Descending)) {
+                    if (-not (Get-ChildItem -LiteralPath $sd.FullName -Force -ErrorAction SilentlyContinue)) { Remove-Item -LiteralPath $sd.FullName -Force -ErrorAction SilentlyContinue }
+                }
+                if (-not (Get-ChildItem -LiteralPath $pd -Force -ErrorAction SilentlyContinue)) { Remove-Item -LiteralPath $pd -Force -ErrorAction SilentlyContinue }
+            }
+        }
+    }
+
     # 3. Einstellungen, Presets, Save States, Spielstände genau dieser Cores
     if ($DoData -or $DoSaves) {
         foreach ($name in $done) {
@@ -1277,6 +1327,7 @@ function Get-UpdStatus($inst, $inv) {
 function Install-CoreRelease([string]$id, [string]$url, [bool]$withTools, [string]$stamp) {
     $root = $global:PA.Root
     $res = @{ Ok = $false; Written = 0; Skipped = 0; Failed = 0; Err = '' }
+    $rels = New-Object System.Collections.ArrayList
     [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12
     $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ('pocket_core_' + [guid]::NewGuid().ToString('N') + '.zip')
     try {
@@ -1295,6 +1346,7 @@ function Install-CoreRelease([string]$id, [string]$url, [bool]$withTools, [strin
                 if ($cat -eq 'tools' -and (-not $withTools)) { continue }
                 $catName = (Get-Culture).TextInfo.ToTitleCase($cat)
                 $rel = $catName + '\' + $m.Groups[2].Value.Replace('/', '\')
+                if ($cat -ne 'tools') { [void]$rels.Add($rel) }
                 try {
                     $dest = [System.IO.Path]::GetFullPath((Join-Path $root $rel))
                     if (-not $dest.StartsWith($rootFull, [System.StringComparison]::OrdinalIgnoreCase)) { $res.Failed++; continue }
@@ -1309,6 +1361,11 @@ function Install-CoreRelease([string]$id, [string]$url, [bool]$withTools, [strin
             }
         } finally { $zip.Dispose() }
         $res.Ok = $true
+        try {
+            $md = Join-Path $env:LOCALAPPDATA 'PocketAufraeumer\manifests'
+            if (-not (Test-Path -LiteralPath $md)) { New-Item -ItemType Directory -Force -Path $md | Out-Null }
+            [System.IO.File]::WriteAllLines((Join-Path $md ($id + '.txt')), [string[]]@($rels), (New-Object System.Text.UTF8Encoding($false)))
+        } catch { }
     } catch {
         $res.Err = $_.Exception.Message
     } finally {
@@ -1503,6 +1560,31 @@ function Get-PlatformInventory {
         $res[$id] = @{ Id = $id; Name = [string]$p['name']; Cat = [string]$p['category'] }
     }
     return $res
+}
+
+function Get-CoreFiles([string]$id) {
+    $mf = Join-Path (Join-Path $env:LOCALAPPDATA 'PocketAufraeumer\manifests') ($id + '.txt')
+    if (Test-Path -LiteralPath $mf) {
+        $l = @([System.IO.File]::ReadAllLines($mf) | Where-Object { $_ })
+        if ($l.Count -gt 0) { return $l }
+    }
+    try {
+        if (-not $global:PA.InvCache) { $global:PA.InvCache = Get-CoreInventory }
+        if (-not $global:PA.InvCache.ContainsKey($id)) { return $null }
+        $url = [string]$global:PA.InvCache[$id].Url
+        if ($url -eq '') { return $null }
+        try { $ents = Get-ZipEntriesRange $url } catch { $ents = Get-ZipEntriesFull $url }
+    } catch { return $null }
+    $out = New-Object System.Collections.ArrayList
+    foreach ($e in $ents) {
+        $n = ([string]$e.Name).Replace('\', '/')
+        if ($n.EndsWith('/')) { continue }
+        $m = [regex]::Match($n, '^(?:[^/]+/)??(Cores|Assets|Platforms)/(.+)$', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+        if (-not $m.Success) { continue }
+        $cat = (Get-Culture).TextInfo.ToTitleCase($m.Groups[1].Value.ToLowerInvariant())
+        [void]$out.Add($cat + '\' + $m.Groups[2].Value.Replace('/', '\'))
+    }
+    return @($out)
 }
 
 # ---------------------------------------------------------------- Oberflaeche
