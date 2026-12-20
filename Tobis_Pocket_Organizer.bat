@@ -1352,7 +1352,9 @@ function Install-CoreRelease([string]$id, [string]$url, [bool]$withTools, [strin
                     $dest = [System.IO.Path]::GetFullPath((Join-Path $root $rel))
                     if (-not $dest.StartsWith($rootFull, [System.StringComparison]::OrdinalIgnoreCase)) { $res.Failed++; continue }
                     $exists = Test-Path -LiteralPath $dest
-                    if ($exists -and ($cat -ne 'cores')) { $res.Skipped++; continue }
+                    $own = $false
+                    if ($cat -eq 'assets') { $sp = $m.Groups[2].Value.Replace('/', '\').Split('\'); if (($sp.Count -ge 3) -and ($sp[1] -ine 'common')) { $own = $true } }
+                    if ($exists -and ($cat -ne 'cores') -and (-not $own)) { $res.Skipped++; continue }
                     $dd = [System.IO.Path]::GetDirectoryName($dest)
                     if (-not (Test-Path -LiteralPath $dd)) { New-Item -ItemType Directory -Force -Path $dd | Out-Null }
                     if ($exists) { try { [System.IO.File]::SetAttributes($dest, [System.IO.FileAttributes]::Normal) } catch { } }
