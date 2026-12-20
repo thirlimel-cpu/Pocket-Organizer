@@ -1307,55 +1307,84 @@ function Get-HttpBytes([string]$url, [long]$from, [long]$to, [int]$suffix) {
     } finally { $resp.Close() }
 }
 
+function Get-ZipEntriesRange([string]$url) {
+    $t = Get-HttpBytes $url 0 0 65536
+    $b = $t.Bytes
+    $total = [long]$t.Total
+    if ($total -le 0) { $total = [long]$b.Length }
+    $eocd = -1
+    for ($i = $b.Length - 22; $i -ge 0; $i--) {
+        if ($b[$i] -eq 0x50 -and $b[$i + 1] -eq 0x4b -and $b[$i + 2] -eq 0x05 -and $b[$i + 3] -eq 0x06) { $eocd = $i; break }
+    }
+    if ($eocd -lt 0) { throw 'kein ZIP-Verzeichnis gefunden' }
+    $cdSize = [System.BitConverter]::ToUInt32($b, $eocd + 12)
+    $cdOff = [System.BitConverter]::ToUInt32($b, $eocd + 16)
+    if ($cdSize -eq [uint32]::MaxValue -or $cdOff -eq [uint32]::MaxValue) { throw 'ZIP64' }
+    $tailStart = $total - $b.Length
+    if ([long]$cdOff -ge $tailStart) {
+        $cd = New-Object byte[] $cdSize
+        [System.Array]::Copy($b, ([long]$cdOff - $tailStart), $cd, 0, $cdSize)
+    } else {
+        $r = Get-HttpBytes $url ([long]$cdOff) ([long]$cdOff + [long]$cdSize - 1) 0
+        $cd = $r.Bytes
+    }
+    $list = New-Object System.Collections.ArrayList
+    $p = 0
+    while (($p + 46) -le $cd.Length -and $cd[$p] -eq 0x50 -and $cd[$p + 1] -eq 0x4b -and $cd[$p + 2] -eq 0x01 -and $cd[$p + 3] -eq 0x02) {
+        $usz = [System.BitConverter]::ToUInt32($cd, $p + 24)
+        $nl = [System.BitConverter]::ToUInt16($cd, $p + 28)
+        $el = [System.BitConverter]::ToUInt16($cd, $p + 30)
+        $cl = [System.BitConverter]::ToUInt16($cd, $p + 32)
+        $name = [System.Text.Encoding]::UTF8.GetString($cd, $p + 46, $nl)
+        $p += 46 + $nl + $el + $cl
+        [void]$list.Add(@{ Name = $name; Size = [long]$usz })
+    }
+    return $list
+}
+
+function Get-ZipEntriesFull([string]$url) {
+    $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ('pocket_peek_' + [guid]::NewGuid().ToString('N') + '.zip')
+    try {
+        $wc = New-Object System.Net.WebClient
+        $wc.Headers.Add('User-Agent', 'PocketOrganizer')
+        try { $wc.DownloadFile($url, $tmp) } finally { $wc.Dispose() }
+        $zip = [System.IO.Compression.ZipFile]::OpenRead($tmp)
+        $list = New-Object System.Collections.ArrayList
+        try { foreach ($e in $zip.Entries) { [void]$list.Add(@{ Name = $e.FullName; Size = [long]$e.Length }) } } finally { $zip.Dispose() }
+        return $list
+    } finally {
+        if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue }
+    }
+}
+
 function Get-ReleaseContent([string]$url) {
     if (-not $global:PA.RelCache) { $global:PA.RelCache = @{} }
     if ($global:PA.RelCache.ContainsKey($url)) { return $global:PA.RelCache[$url] }
-    $res = @{ Kind = 'unknown'; Files = 0; Bytes = [long]0 }
-    try {
-        [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12
-        $tailLen = 65536
-        $t = Get-HttpBytes $url 0 0 $tailLen
-        $b = $t.Bytes
-        $eocd = -1
-        for ($i = $b.Length - 22; $i -ge 0; $i--) {
-            if ($b[$i] -eq 0x50 -and $b[$i + 1] -eq 0x4b -and $b[$i + 2] -eq 0x05 -and $b[$i + 3] -eq 0x06) { $eocd = $i; break }
-        }
-        if ($eocd -lt 0) { throw 'no eocd' }
-        $cdSize = [System.BitConverter]::ToUInt32($b, $eocd + 12)
-        $cdOff = [System.BitConverter]::ToUInt32($b, $eocd + 16)
-        if ($cdSize -eq [uint32]::MaxValue -or $cdOff -eq [uint32]::MaxValue) { throw 'zip64' }
-        $tailStart = $t.Total - $b.Length
-        $cd = $null
-        if ([long]$cdOff -ge $tailStart) {
-            $cd = New-Object byte[] $cdSize
-            [System.Array]::Copy($b, ([long]$cdOff - $tailStart), $cd, 0, $cdSize)
-        } else {
-            $r = Get-HttpBytes $url ([long]$cdOff) ([long]$cdOff + [long]$cdSize - 1) 0
-            $cd = $r.Bytes
-        }
-        $p = 0; $files = 0; $bytes = [long]0; $hasJson = $false; $hasAssets = $false
+    $res = @{ Kind = 'unknown'; Files = 0; Bytes = [long]0; Err = '' }
+    [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12
+    $entries = $null
+    $err1 = ''
+    try { $entries = Get-ZipEntriesRange $url } catch { $err1 = $_.Exception.Message }
+    if ($null -eq $entries) {
+        try { $entries = Get-ZipEntriesFull $url } catch { $res.Err = ($err1 + ' / ' + $_.Exception.Message) }
+    }
+    if ($null -ne $entries) {
+        $files = 0; $bytes = [long]0; $hasAssets = $false
         $skipExt = $global:PA.AllowedExt
-        while (($p + 46) -le $cd.Length -and $cd[$p] -eq 0x50 -and $cd[$p + 1] -eq 0x4b -and $cd[$p + 2] -eq 0x01 -and $cd[$p + 3] -eq 0x02) {
-            $usz = [System.BitConverter]::ToUInt32($cd, $p + 24)
-            $nl = [System.BitConverter]::ToUInt16($cd, $p + 28)
-            $el = [System.BitConverter]::ToUInt16($cd, $p + 30)
-            $cl = [System.BitConverter]::ToUInt16($cd, $p + 32)
-            $name = [System.Text.Encoding]::UTF8.GetString($cd, $p + 46, $nl).Replace('\', '/')
-            $p += 46 + $nl + $el + $cl
+        foreach ($en in $entries) {
+            $name = ([string]$en.Name).Replace('\', '/')
             if ($name.EndsWith('/')) { continue }
-            $m = [regex]::Match($name, '^(?:[^/]+/)??Assets/(.+)$', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
-            if (-not $m.Success) { continue }
+            if (-not [regex]::IsMatch($name, '^(?:[^/]+/)??Assets/(.+)$', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)) { continue }
             $hasAssets = $true
             $ext = [System.IO.Path]::GetExtension($name).ToLowerInvariant()
-            if ($ext -eq '.json') { $hasJson = $true }
             if ($skipExt -contains $ext) { continue }
-            $files++; $bytes += [long]$usz
+            $files++; $bytes += [long]$en.Size
         }
         $res.Files = $files; $res.Bytes = $bytes
         if ($files -gt 0 -and $bytes -ge 262144) { $res.Kind = 'games' }
         elseif ($hasAssets) { $res.Kind = 'launcher' }
         else { $res.Kind = 'none' }
-    } catch { $res.Kind = 'unknown' }
+    }
     $global:PA.RelCache[$url] = $res
     return $res
 }
@@ -2651,7 +2680,9 @@ function Get-ContentText($c) {
     if ($c.Kind -eq 'games') { return ((L 'uCGames') -f $c.Files, (Format-Size $c.Bytes)) }
     if ($c.Kind -eq 'launcher') { return (L 'uCLaunch') }
     if ($c.Kind -eq 'none') { return (L 'uCNone') }
-    return (L 'uCUnk')
+    $u = L 'uCUnk'
+    if ($c.Err) { $e = [string]$c.Err; if ($e.Length -gt 60) { $e = $e.Substring(0, 58) + '..' }; $u += (' [' + $e + ']') }
+    return $u
 }
 
 function Get-ReadmeText($h) {
