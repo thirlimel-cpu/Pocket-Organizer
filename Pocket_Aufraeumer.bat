@@ -352,7 +352,17 @@ T 'planPlat' 'Platforms\{0}.json und Bild' 'Platforms\{0}.json and image' 'Platf
 T 'planData' 'Settings, Presets und Save States dieses Cores' 'Settings, presets and save states of this core' 'Settings, presets y save states de este core'
 T 'planSaves' 'Saves (Spielstände)' 'Saves' 'Saves (partidas)'
 T 'planSavesStay' 'Saves bleiben liegen' 'Saves stay in place' 'Los saves se quedan'
-T 'uCol6' 'Im Release-ZIP: Spieledateien?' 'In release ZIP: game files?' 'En el ZIP: juegos?'
+T 'uCol6' 'Spiele dabei? (GitHub-Seite und Release)' 'Games included? (GitHub page and release)' 'Juegos incluidos? (pagina GitHub y lanzamiento)'
+T 'uChecking2' 'Prüfe zusätzlich das Release-ZIP ({0}): {1}' 'Also checking the release ZIP ({0}): {1}' 'Revisando tambien el ZIP ({0}): {1}'
+T 'vZipGames' 'JA - ZIP enthält Spieledateien ({0} Dateien, {1})' 'YES - ZIP contains game files ({0} files, {1})' 'SI - el ZIP incluye juegos ({0} archivos, {1})'
+T 'vBuilder' 'WAHRSCHEINLICH NEIN - ROM-Builder/Tools dabei, Spiele selbst bauen' 'PROBABLY NO - ROM builder/tools included, build the games yourself' 'PROBABLEMENTE NO - incluye ROM builder/herramientas, crea los juegos tu mismo'
+T 'vOnlyLaunch' '(im ZIP nur Launcher)' '(only launchers in the ZIP)' '(solo lanzadores en el ZIP)'
+T 'vNo' 'NEIN - laut GitHub-Seite keine ROMs dabei' 'NO - GitHub page says no ROMs included' 'NO - segun GitHub no hay ROMs'
+T 'vZipLaunch' 'NEIN - im ZIP nur Launcher, Spiele selbst beschaffen' 'NO - only launchers in the ZIP, get the games yourself' 'NO - solo lanzadores en el ZIP, consigue los juegos'
+T 'vYes' 'wahrscheinlich JA - GitHub-Seite erwähnt mitgelieferte Spiele' 'probably YES - GitHub page mentions included games' 'probablemente SI - GitHub menciona juegos incluidos'
+T 'vMixed' 'unklar - GitHub-Seite widersprüchlich, bitte lesen (Doppelklick)' 'unclear - GitHub page ambiguous, please read (double-click)' 'poco claro - GitHub ambiguo, lee la pagina (doble clic)'
+T 'vZipNone' 'NEIN - keine Assets im Release' 'NO - no assets in the release' 'NO - sin assets en el lanzamiento'
+T 'vUnclear' 'unklar - keine Angabe gefunden (Doppelklick öffnet GitHub)' 'unclear - nothing found (double-click opens GitHub)' 'poco claro - sin datos (doble clic abre GitHub)'
 T 'uLib' 'Analogue Pocket Library öffnen' 'Open Analogue Pocket Library' 'Abrir Analogue Pocket Library'
 T 'hULib' 'Öffnet die Analogue Pocket Library im Browser. Dort siehst du alle Cores mit Beschreibung und Release-Datum.' 'Opens the Analogue Pocket Library in the browser. It lists all cores with description and release date.' 'Abre la Analogue Pocket Library en el navegador. Muestra todos los cores con descripcion y fecha.'
 T 'uCGames' 'JA - enthält Spieledateien ({0} Dateien, {1})' 'YES - contains game files ({0} files, {1})' 'SI - incluye archivos de juego ({0} archivos, {1})'
@@ -360,7 +370,7 @@ T 'uCLaunch' 'NEIN - nur Launcher, Spiele selbst beschaffen' 'NO - launchers onl
 T 'uCNone' 'NEIN - keine Assets im Release' 'NO - no assets in the release' 'NO - sin assets en el lanzamiento'
 T 'uCUnk' 'unbekannt (Inhalt nicht lesbar)' 'unknown (content not readable)' 'desconocido (contenido no legible)'
 T 'uCSkip' 'nicht geprüft (nur die ersten 60)' 'not checked (first 60 only)' 'sin revisar (solo los primeros 60)'
-T 'uChecking' 'Prüfe Inhalt des Releases {0} von {1}: {2}' 'Checking release content {0} of {1}: {2}' 'Revisando contenido {0} de {1}: {2}'
+T 'uChecking' 'Lese GitHub-Seite {0} von {1}: {2}' 'Reading GitHub page {0} of {1}: {2}' 'Leyendo pagina GitHub {0} de {1}: {2}'
 T 'uStUpd' 'Update verfügbar' 'Update available' 'Actualizacion disponible'
 T 'uStOk' 'aktuell' 'up to date' 'al dia'
 T 'uStNew' 'nicht auf der Karte' 'not on the card' 'no esta en la tarjeta'
@@ -1360,7 +1370,7 @@ function Get-ZipEntriesFull([string]$url) {
 function Get-ReleaseContent([string]$url) {
     if (-not $global:PA.RelCache) { $global:PA.RelCache = @{} }
     if ($global:PA.RelCache.ContainsKey($url)) { return $global:PA.RelCache[$url] }
-    $res = @{ Kind = 'unknown'; Files = 0; Bytes = [long]0; Err = '' }
+    $res = @{ Kind = 'unknown'; Files = 0; Bytes = [long]0; Err = ''; Builder = $false }
     [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12
     $entries = $null
     $err1 = ''
@@ -1379,6 +1389,10 @@ function Get-ReleaseContent([string]$url) {
             $ext = [System.IO.Path]::GetExtension($name).ToLowerInvariant()
             if ($skipExt -contains $ext) { continue }
             $files++; $bytes += [long]$en.Size
+        }
+        foreach ($en in $entries) {
+            $nm2 = ([string]$en.Name).Replace('\', '/')
+            if ($nm2 -match '(?i)(^|/)Tools/.*(build|conver|rom|dump|extract|make)') { $res.Builder = $true; break }
         }
         $res.Files = $files; $res.Bytes = $bytes
         if ($files -gt 0 -and $bytes -ge 262144) { $res.Kind = 'games' }
@@ -1434,12 +1448,16 @@ function Get-ReadmeHint([string]$owner, [string]$repo) {
                     break
                 }
             }
+            $bld = $false; $bsn = ''
+            $bm = [regex]::Match($txt, '(rom|game)[ _-]?builder|rombuilder|build (the |your )?(roms?|games?)|(scripts?|tools?) (to|for) (build|create|generate|convert|extract|dump)\w* (the |your )?\w*\s?(roms?|games?|assets?)|extract(ing)? (the )?(roms?|games?|assets?) from|convert(ing)? (your )?(roms?|games?|isos?|discs?|cdi|gdi)|make_?rom', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+            if ($bm.Success) { $bld = $true; $bsn = ($bm.Value -replace '\s+', ' ').Trim() }
             $snip = ($snip -replace '\s+', ' ').Trim()
             if ($snip.Length -gt 70) { $snip = $snip.Substring(0, 68) + '..' }
             if (($nc -gt 0) -and ($pc -eq 0)) { $res = @{ Kind = 'no'; Snip = $snip } }
             elseif (($pc -gt 0) -and ($nc -eq 0)) { $res = @{ Kind = 'yes'; Snip = $snip } }
             elseif (($pc -gt 0) -and ($nc -gt 0)) { $res = @{ Kind = 'mixed'; Snip = $snip } }
             else { $res = @{ Kind = 'none'; Snip = '' } }
+            $res.Builder = $bld; $res.BSnip = $bsn
         }
     }
     $global:PA.ReadmeCache[$key] = $res
@@ -1927,8 +1945,7 @@ $lvU.Anchor = 'Top,Left,Right,Bottom'
 [void]$lvU.Columns.Add('c3', 150)
 [void]$lvU.Columns.Add('c4', 100)
 [void]$lvU.Columns.Add('c5', 150)
-[void]$lvU.Columns.Add('c6', 300)
-[void]$lvU.Columns.Add('c7', 380)
+[void]$lvU.Columns.Add('c6', 640)
 $tab4.Controls.Add($lvU)
 
 $pnlU1 = New-Flow 6 272 1058 32
@@ -2107,7 +2124,7 @@ function Apply-Language {
     foreach ($k in @('uMode0', 'uMode1', 'uMode2', 'uMode3')) { [void]$cmbUpdMode.Items.Add((L $k)) }
     if ($um -lt 0) { $um = 0 }
     $cmbUpdMode.SelectedIndex = $um
-    $lvU.Columns[0].Text = L 'uCol1'; $lvU.Columns[1].Text = L 'uCol2'; $lvU.Columns[2].Text = L 'uCol3'; $lvU.Columns[3].Text = L 'uCol4'; $lvU.Columns[4].Text = L 'uCol5'; $lvU.Columns[5].Text = L 'uCol6'; $lvU.Columns[6].Text = L 'uCol7'
+    $lvU.Columns[0].Text = L 'uCol1'; $lvU.Columns[1].Text = L 'uCol2'; $lvU.Columns[2].Text = L 'uCol3'; $lvU.Columns[3].Text = L 'uCol4'; $lvU.Columns[4].Text = L 'uCol5'; $lvU.Columns[5].Text = L 'uCol6'
     $btnUpdAll.Text = L 'uAll'; $btnUpdNone.Text = L 'uNoneBtn'; $btnUpdInstall.Text = L 'uInstall'
     $cbUpdTools.Text = L 'uTools'
     $lblUpdInfo.Text = L 'uInfo'
@@ -2685,6 +2702,27 @@ function Get-ContentText($c) {
     return $u
 }
 
+function Get-VerdictText($r) {
+    $z = $r.Content; $h = $r.Readme
+    $zk = ''; if ($z) { $zk = $z.Kind }
+    $hk = ''; if ($h) { $hk = $h.Kind }
+    $bld = $false
+    if ($h -and $h.Builder) { $bld = $true }
+    if ($z -and $z.Builder) { $bld = $true }
+    $sn = ''
+    if ($h -and $h.Snip) { $sn = ' [' + $h.Snip + ']' }
+    if ($zk -eq 'games') { return ((L 'vZipGames') -f $z.Files, (Format-Size $z.Bytes)) }
+    if ($bld) { return ((L 'vBuilder') + $(if ($zk -eq 'launcher') { ' ' + (L 'vOnlyLaunch') } else { '' })) }
+    if ($hk -eq 'no') { return ((L 'vNo') + $sn) }
+    if ($zk -eq 'launcher') { return (L 'vZipLaunch') }
+    if ($hk -eq 'yes') { return ((L 'vYes') + $sn) }
+    if ($hk -eq 'mixed') { return ((L 'vMixed') + $sn) }
+    if ($zk -eq 'none') { return (L 'vZipNone') }
+    if ($null -eq $h -and $null -eq $z) { return (L 'uCSkip') }
+    if (($hk -eq 'none') -or ($hk -eq 'unknown')) { return (L 'vUnclear') }
+    return (L 'vUnclear')
+}
+
 function Get-ReadmeText($h) {
     if ($null -eq $h) { return (L 'uCSkip') }
     $t = ''
@@ -2711,8 +2749,7 @@ function Fill-Updates {
         [void]$it.SubItems.Add([string]$r.NewVer)
         [void]$it.SubItems.Add([string]$r.NewDate)
         [void]$it.SubItems.Add((Get-UpdStatusText $r.Status))
-        [void]$it.SubItems.Add((Get-ContentText $r.Content))
-        [void]$it.SubItems.Add((Get-ReadmeText $r.Readme))
+        [void]$it.SubItems.Add((Get-VerdictText $r))
         $it.Tag = $r
         $it.Checked = $false
         if ($r.Status -eq 'upd') { $it.ForeColor = [System.Drawing.Color]::FromArgb(255, 20, 110, 50) }
@@ -2767,8 +2804,17 @@ $btnUpdCheck.Add_Click({
             $n++
             Set-Status ((L 'uChecking') -f $n, [math]::Min(60, $ordered.Count), $r.Id)
             [System.Windows.Forms.Application]::DoEvents()
-            $r.Content = Get-ReleaseContent $r.Url
             $r.Readme = Get-ReadmeHint $r.Owner $r.Repo
+        }
+        $zn = 0
+        foreach ($r in $ordered) {
+            if ($zn -ge 30) { break }
+            if ($null -eq $r.Readme) { continue }
+            if (($r.Readme.Kind -eq 'no') -and (-not $r.Readme.Builder)) { continue }
+            $zn++
+            Set-Status ((L 'uChecking2') -f $zn, $r.Id)
+            [System.Windows.Forms.Application]::DoEvents()
+            $r.Content = Get-ReleaseContent $r.Url
         }
         $global:PA.Upd = @($list)
         Fill-Updates
