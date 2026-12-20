@@ -337,6 +337,7 @@ T 'uCol2' 'Auf der Karte' 'On the card' 'En la tarjeta'
 T 'uCol3' 'Neueste Version' 'Latest version' 'Ultima version'
 T 'uCol4' 'Datum' 'Date' 'Fecha'
 T 'uCol5' 'Status' 'Status' 'Estado'
+T 'uColP' 'Plattform' 'Platform' 'Plataforma'
 T 'uCol7' 'GitHub-Seite (README): ROMs?' 'GitHub page (README): ROMs?' 'Pagina GitHub (README): ROMs?'
 T 'uRNo' 'README: ROMs NICHT enthalten, selbst beschaffen' 'README: ROMs NOT included, get them yourself' 'README: ROMs NO incluidas, consiguelas tu mismo'
 T 'uRYes' 'README: erwähnt mitgelieferte Spiele/ROMs' 'README: mentions included games/ROMs' 'README: menciona juegos/ROMs incluidos'
@@ -1226,9 +1227,11 @@ function Get-CoreInventory {
         try { $ver = [string]$best['core']['metadata']['version'] } catch { }
         try { $lic = [bool]$best['requires_license'] } catch { }
         if ($url -eq '') { continue }
+        $pls = ''
+        try { $pls = (@($best['core']['metadata']['platform_ids'] | ForEach-Object { [string]$_ }) -join ',') } catch { }
         $ro = ''; $rn = ''
         try { $ro = [string]$c['repository']['owner']; $rn = [string]$c['repository']['name'] } catch { }
-        $res[$id] = @{ Id = $id; Url = $url; Ver = $ver; Date = $bestDate; Lic = $lic; Owner = $ro; Repo = $rn }
+        $res[$id] = @{ Id = $id; Url = $url; Ver = $ver; Date = $bestDate; Lic = $lic; Owner = $ro; Repo = $rn; Plats = $pls }
     }
     return $res
 }
@@ -1423,7 +1426,9 @@ function Get-ReadmeHint([string]$owner, [string]$repo) {
         if ($txt) {
             if ($txt.Length -gt 400000) { $txt = $txt.Substring(0, 400000) }
             $neg = @(
-                '(roms?|games?|game files?|game data|assets?)\W+(?:\w+\W+){0,4}?(is|are)?\s*(not|n.t)\s+(included|provided|supplied|bundled|distributed|shipped)',
+                '(roms?|games?|game files?|game data|assets?|carts?|cartridges?|images?|bios|dumps?|discs?|isos?|firmware)\W+(?:\w+\W+){0,4}?(is|are)?\s*(not|n.t)\s+(included|provided|supplied|bundled|distributed|shipped)',
+                '\b(it|they|these|those|both)\s+(is|are)?\s*(not|n.t)\s+(included|provided|supplied|bundled)',
+                '(is|are)\s+not\s+(included|provided|supplied|bundled|covered by this license)',
                 '(not|n.t|no)\s+(include|provide|supply|bundle|distribute|ship)\w*\W+(?:\w+\W+){0,4}?(roms?|games?|game files?)',
                 'bring your own|\bbyo\b|\bbyor\b',
                 '(you|users?)\s+(must|need to|have to|will need to|should)\s+(provide|supply|obtain|dump|bring|source|acquire|get)\w*\W+(?:\w+\W+){0,6}?(roms?|games?|game files?|data|bios)',
@@ -1941,11 +1946,12 @@ $lvU.Location = New-Object System.Drawing.Point(6, 42)
 $lvU.Size = New-Object System.Drawing.Size(1058, 224)
 $lvU.Anchor = 'Top,Left,Right,Bottom'
 [void]$lvU.Columns.Add('c1', 300)
-[void]$lvU.Columns.Add('c2', 150)
-[void]$lvU.Columns.Add('c3', 150)
-[void]$lvU.Columns.Add('c4', 100)
-[void]$lvU.Columns.Add('c5', 150)
-[void]$lvU.Columns.Add('c6', 640)
+[void]$lvU.Columns.Add('c2', 110)
+[void]$lvU.Columns.Add('c3', 130)
+[void]$lvU.Columns.Add('c4', 130)
+[void]$lvU.Columns.Add('c5', 90)
+[void]$lvU.Columns.Add('c6', 150)
+[void]$lvU.Columns.Add('c7', 640)
 $tab4.Controls.Add($lvU)
 
 $pnlU1 = New-Flow 6 272 1058 32
@@ -2124,7 +2130,7 @@ function Apply-Language {
     foreach ($k in @('uMode0', 'uMode1', 'uMode2', 'uMode3')) { [void]$cmbUpdMode.Items.Add((L $k)) }
     if ($um -lt 0) { $um = 0 }
     $cmbUpdMode.SelectedIndex = $um
-    $lvU.Columns[0].Text = L 'uCol1'; $lvU.Columns[1].Text = L 'uCol2'; $lvU.Columns[2].Text = L 'uCol3'; $lvU.Columns[3].Text = L 'uCol4'; $lvU.Columns[4].Text = L 'uCol5'; $lvU.Columns[5].Text = L 'uCol6'
+    $lvU.Columns[0].Text = L 'uCol1'; $lvU.Columns[1].Text = L 'uColP'; $lvU.Columns[2].Text = L 'uCol2'; $lvU.Columns[3].Text = L 'uCol3'; $lvU.Columns[4].Text = L 'uCol4'; $lvU.Columns[5].Text = L 'uCol5'; $lvU.Columns[6].Text = L 'uCol6'
     $btnUpdAll.Text = L 'uAll'; $btnUpdNone.Text = L 'uNoneBtn'; $btnUpdInstall.Text = L 'uInstall'
     $cbUpdTools.Text = L 'uTools'
     $lblUpdInfo.Text = L 'uInfo'
@@ -2745,6 +2751,8 @@ function Fill-Updates {
         $inst = $r.InstVer
         if ($r.Status -eq 'new') { $inst = L 'uNone' }
         $it = New-Object System.Windows.Forms.ListViewItem($r.Id)
+        $pn = (@(([string]$r.Plats).Split(',') | Where-Object { $_ } | ForEach-Object { Get-PlatName $_ }) -join ', ')
+        [void]$it.SubItems.Add($pn)
         [void]$it.SubItems.Add([string]$inst)
         [void]$it.SubItems.Add([string]$r.NewVer)
         [void]$it.SubItems.Add([string]$r.NewDate)
@@ -2795,7 +2803,7 @@ $btnUpdCheck.Add_Click({
             if ($st -eq 'upd') { $nUpd++ }
             $iv = ''; $idt = ''
             if ($inst) { $iv = $inst.Ver; $idt = $inst.Date }
-            [void]$list.Add(@{ Owner = $x.Owner; Repo = $x.Repo; Id = $id; Url = $x.Url; NewVer = $x.Ver; NewDate = $x.Date; InstVer = $iv; InstDate = $idt; Status = $st })
+            [void]$list.Add(@{ Plats = $x.Plats; Owner = $x.Owner; Repo = $x.Repo; Id = $id; Url = $x.Url; NewVer = $x.Ver; NewDate = $x.Date; InstVer = $iv; InstDate = $idt; Status = $st })
         }
         $ordered = @($list | Sort-Object @{ Expression = { if ($_.Status -eq 'upd') { 0 } elseif ($_.Status -eq 'new') { 1 } else { 2 } } })
         $n = 0
