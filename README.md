@@ -13,7 +13,7 @@ Werkzeug zum Aufräumen der SD-Karte des Analogue Pocket (openFPGA-Cores). Läuf
 - pupdate: entfernte Cores werden auf "skip" gesetzt (mit Sicherung der Einstellungsdatei), damit "Update All" sie nicht zurückholt. Die Sperre lässt sich jederzeit erneuern.
 - "Neue Cores aus dem Archiv abrufen": lädt die aktuelle Core-Liste samt Bildern aus der openFPGA Library (GitHub). Installiert wird weiterhin mit dem Pocket Updater.
 
-- Reiter **Core-Updates**: "Core-Updates prüfen" vergleicht die Cores auf der Karte mit dem öffentlichen Release-Verzeichnis (openfpga-cores-inventory). Angekreuzte Cores werden heruntergeladen und nur Cores, Assets und Platforms auf die Karte kopiert (Tools optional). Im Core-Ordner werden Dateien ersetzt, vorhandene Dateien in Assets/Platforms nie überschrieben.
+- Reiter **Core-Updates**: "Core-Updates prüfen" vergleicht die Cores auf der Karte mit dem öffentlichen Release-Verzeichnis (openfpga-cores-inventory). Angekreuzte Cores werden heruntergeladen und nur Cores, Assets und Platforms auf die Karte kopiert (Tools optional). Alle Dateien des Releases ersetzen gleichnamige Dateien auf der Karte (wie Entpacken auf die Root); eigene Dateien, die nicht im Release stehen, bleiben unberührt.
 - Zielordner für Saves-Backup und für aussortierte Cores per Dropdown (SD-Karte, Dokumente, Desktop, Downloads, andere Laufwerke) oder frei wählbar; "Alle Saves sofort sichern" mit einem Klick.
 
 ## Benutzung
