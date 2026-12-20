@@ -766,6 +766,16 @@ function Invoke-Cleanup([string[]]$Selected, [bool]$Dry, [bool]$DoAssets, [bool]
         if (($inf.State -eq 'games') -and (-not $onlyF)) {
             $isD = @($done | Where-Object { $global:PA.ByName[$_] -and $global:PA.ByName[$_].Cat -eq 'D' -and ($global:PA.ByName[$_].Own -contains $p) }).Count -gt 0
             if ($isD) {
+                if ($DoAssets) {
+                    foreach ($fc in $ownersDone) {
+                        $src = Join-Path (Join-Path (Join-Path $root 'Assets') $p) $fc
+                        if (Move-One $src (Join-Path (Join-Path (Join-Path $base 'Assets') $p) $fc) $Dry) {
+                            $cnt.Assets++
+                            Write-Log ('  Assets    {0}  {1}\{2}' -f $verb, $p, $fc)
+                            [void]$csv.Add([pscustomobject]@{ Was = 'Assets'; Name = ($p + '\' + $fc); Status = $verb })
+                        }
+                    }
+                }
                 Write-Log ((L 'infoStay') -f $p, $inf.Count)
             } else {
                 Write-Log ((L 'warnGames') -f $p, $inf.Count); $cnt.Warn++
