@@ -1,6 +1,6 @@
-# Pocket-Organizer
+# Tobis Pocket Organizer
 
-Werkzeug zum Aufräumen der SD-Karte des Analogue Pocket (openFPGA-Cores). Läuft unter Windows per Doppelklick auf `Pocket_Aufraeumer.bat`. Oberfläche in Deutsch, English und Español (Auswahl oben rechts).
+Werkzeug zum Aufräumen der SD-Karte des Analogue Pocket (openFPGA-Cores). Läuft unter Windows per Doppelklick auf `Tobis_Pocket_Organizer.bat`. Oberfläche in Deutsch, English und Español (Auswahl oben rechts).
 
 **Status: Entwurf, noch wenig getestet. Vor dem ersten Lauf die ganze SD-Karte sichern.**
 
@@ -18,7 +18,7 @@ Werkzeug zum Aufräumen der SD-Karte des Analogue Pocket (openFPGA-Cores). Läuf
 
 ## Benutzung
 1. Karte sichern.
-2. `Pocket_Aufraeumer.bat` auf die Karte (oder irgendwohin) legen und doppelklicken. Bei der Windows-Warnung "Weitere Informationen" und "Trotzdem ausführen".
+2. `Tobis_Pocket_Organizer.bat` auf die Karte (oder irgendwohin) legen und doppelklicken. Bei der Windows-Warnung "Weitere Informationen" und "Trotzdem ausführen".
 3. "Karte prüfen (Vorschau)", Cores auswählen, "Vorschau der Aktion", dann unten **AUSFÜHREN**. Der Knopf setzt die Änderungen aus allen Reitern um (Cores nach `_to_delete`, optional Saves-Backup und pupdate-Sperre).
 
 ## Hinweise

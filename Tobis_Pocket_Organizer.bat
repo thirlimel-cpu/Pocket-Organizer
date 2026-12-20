@@ -46,7 +46,7 @@ function L([string]$k) {
     return $v[$global:PA.LangIdx]
 }
 
-T 'form' 'Analogue Pocket - SD-Karte aufräumen' 'Analogue Pocket - Tidy up SD card' 'Analogue Pocket - Ordenar la tarjeta SD'
+T 'form' 'Tobis Pocket Organizer' 'Tobis Pocket Organizer' 'Tobis Pocket Organizer'
 T 'drive' 'Laufwerk der SD-Karte:' 'SD card drive:' 'Unidad de la tarjeta SD:'
 T 'find' 'Suchen' 'Search' 'Buscar'
 T 'scan' 'Karte prüfen (Vorschau)' 'Check card (preview)' 'Revisar tarjeta (vista previa)'
@@ -1689,7 +1689,7 @@ $pnlBanner.Size = New-Object System.Drawing.Size($form.ClientSize.Width, 46)
 $pnlBanner.Anchor = 'Top,Left,Right'
 $pnlBanner.BackColor = $bannerColor
 $lblTitle = New-Object System.Windows.Forms.Label
-$lblTitle.Text = 'Pocket Organizer'
+$lblTitle.Text = 'Tobis Pocket Organizer'
 $lblTitle.Font = New-Object System.Drawing.Font('Segoe UI', 11, [System.Drawing.FontStyle]::Bold)
 $lblTitle.ForeColor = [System.Drawing.Color]::FromArgb(255, 70, 60, 130)
 $lblTitle.AutoSize = $true
