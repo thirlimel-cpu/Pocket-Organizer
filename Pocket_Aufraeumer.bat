@@ -84,7 +84,7 @@ T 'btnOnly' 'Nur diesen behalten' 'Keep only this one' 'Conservar solo este'
 T 'btnPrev' 'Vorschau der Aktion' 'Preview action' 'Vista previa de la acción'
 T 'btnRun' 'Markierte nach _to_delete verschieben' 'Move marked to _to_delete' 'Mover marcados a _to_delete'
 T 'btnLib' 'Neue Cores aus dem Archiv abrufen' 'Fetch new cores from the archive' 'Obtener nuevos cores del archivo'
-T 'tip' 'Tipp: Mehrere Zeilen mit Strg/Umschalt markieren, dann "Auswahl: Entfernen/Behalten". Rot = wird entfernt. Mit der Maus über einen Hinweis siehst du den vollen Text.' 'Tip: select several rows with Ctrl/Shift, then "Selection: remove/keep". Red = will be removed. Hover over a note to see the full text.' 'Consejo: selecciona varias filas con Ctrl/Mayús y pulsa "Selección: quitar/conservar". Rojo = se quitará. Pasa el ratón sobre una nota para ver el texto completo.'
+T 'tip' 'Tipp: Haken = Core wird entfernt (rot). Fahre mit der Maus über eine markierte Zeile: unten in der Hilfeleiste steht dann, welche Ordner verschoben werden.' 'Tip: tick = core will be removed (red). Hover over a marked row: the help bar below shows which folders will be moved.' 'Consejo: marca = el core se quitara (rojo). Pasa el raton sobre una fila marcada: abajo se ve que carpetas se moveran.'
 T 'selLabel' '{0} Cores zum Entfernen markiert (Core-Dateien ca. {1} MB)' '{0} cores marked for removal (core files approx. {1} MB)' '{0} cores marcados para quitar (archivos del core aprox. {1} MB)'
 T 'selGames' ', davon {0} MIT Spieledateien' ', {0} of them WITH game files' ', {0} de ellos CON archivos de juego'
 T 'gA' 'Keine Spieledateien im Assets-Ordner (Empfehlung: entfernen)' 'No game files in the Assets folder (recommended: remove)' 'Sin archivos de juego en la carpeta Assets (recomendado: quitar)'
@@ -243,7 +243,7 @@ T 'hLaunch' '{0} Startdateien (JSON), aber keine davon hat ihre ROMs: die Spiele
 T 'hLaunchPart' '{0} von {1} Startdateien haben ihre ROMs' '{0} of {1} launcher files have their ROMs' '{0} de {1} archivos de arranque tienen sus ROMs'
 T 'infoCommon' '  Info: Assets\{0}\common bleibt ({1} Dateien), nur die Startdateien des Cores werden verschoben' '  Info: Assets\{0}\common stays ({1} files), only the launcher files of the core are moved' '  Info: Assets\{0}\common se queda ({1} archivos), solo se mueven los archivos de arranque del core'
 T 'btnExec' 'AUSFÜHREN - alle Änderungen umsetzen' 'EXECUTE - apply all changes' 'EJECUTAR - aplicar todos los cambios'
-T 'execHint' 'Ein Klick auf AUSFÜHREN setzt ALLE Änderungen aus ALLEN Reitern um (markierte Cores nach _to_delete verschieben, pupdate-Sperren, Plattform-Änderungen, Saves-Backup). Es sind keine Haken vorgesetzt: ohne eigene Auswahl passiert nichts. Vorher siehst du eine Zusammenfassung und bestätigst. Nichts wird endgültig gelöscht.' 'One click on EXECUTE applies ALL changes from ALL tabs (move marked cores to _to_delete, pupdate locks, platform changes, saves backup). Nothing is ticked by default: without your own selection nothing happens. You see a summary and confirm first. Nothing is deleted permanently.' 'Un clic en EJECUTAR aplica TODOS los cambios de TODAS las pestanas (mover cores marcados a _to_delete, bloqueos de pupdate, cambios de plataforma, copia de saves). No hay nada marcado por defecto: sin tu seleccion no pasa nada. Antes ves un resumen y confirmas. No se borra nada definitivamente.'
+T 'execHint' 'Ein Klick auf AUSFÜHREN setzt ALLE Änderungen aus ALLEN Reitern um (markierte Cores nach _to_delete verschieben, Plattform-Änderungen, Saves-Backup). Es sind keine Haken vorgesetzt: ohne eigene Auswahl passiert nichts. Vorher siehst du eine Zusammenfassung und bestätigst. Nichts wird endgültig gelöscht.' 'One click on EXECUTE applies ALL changes from ALL tabs (move marked cores to _to_delete, platform changes, saves backup). Nothing is ticked by default: without your own selection nothing happens. You see a summary and confirm first. Nothing is deleted permanently.' 'Un clic en EJECUTAR aplica TODOS los cambios de TODAS las pestanas (mover cores marcados a _to_delete, cambios de plataforma, copia de saves). No hay nada marcado por defecto: sin tu seleccion no pasa nada. Antes ves un resumen y confirmas. No se borra nada definitivamente.'
 T 'cbBackupRun' 'Beim Ausführen vorher die markierten Saves/Save States als ZIP auf meinem Computer sichern' 'When executing, first back up the selected saves/save states as a ZIP on my computer' 'Al ejecutar, antes copiar los saves marcados en un ZIP en mi ordenador'
 T 'cbLockRun' '' '' ''
 T 'exNothing' 'Es gibt nichts auszuführen: kein Core zum Entfernen markiert, kein Backup und keine Sperre gewählt.' 'There is nothing to execute: no core marked for removal, no backup and no lock selected.' 'No hay nada que ejecutar: ningún core marcado para quitar, ni copia ni bloqueo seleccionados.'
@@ -337,7 +337,22 @@ T 'uCol2' 'Auf der Karte' 'On the card' 'En la tarjeta'
 T 'uCol3' 'Neueste Version' 'Latest version' 'Ultima version'
 T 'uCol4' 'Datum' 'Date' 'Fecha'
 T 'uCol5' 'Status' 'Status' 'Estado'
-T 'uCol6' 'Spieledateien im Release?' 'Game files in release?' 'Juegos en el lanzamiento?'
+T 'uCol7' 'GitHub-Seite (README): ROMs?' 'GitHub page (README): ROMs?' 'Pagina GitHub (README): ROMs?'
+T 'uRNo' 'README: ROMs NICHT enthalten, selbst beschaffen' 'README: ROMs NOT included, get them yourself' 'README: ROMs NO incluidas, consiguelas tu mismo'
+T 'uRYes' 'README: erwähnt mitgelieferte Spiele/ROMs' 'README: mentions included games/ROMs' 'README: menciona juegos/ROMs incluidos'
+T 'uRMixed' 'README: gemischt, bitte Seite lesen (Doppelklick)' 'README: mixed, please read the page (double-click)' 'README: mixto, lee la pagina (doble clic)'
+T 'uRNone' 'README: keine Angabe zu ROMs' 'README: nothing about ROMs' 'README: nada sobre ROMs'
+T 'uRUnk' 'README nicht lesbar' 'README not readable' 'README no legible'
+T 'planHead' 'Wird nach _to_delete verschoben:' 'Will be moved to _to_delete:' 'Se movera a _to_delete:'
+T 'planCore' 'Cores\{0}' 'Cores\{0}' 'Cores\{0}'
+T 'planStay' 'Assets und Platforms von {0} bleiben (noch genutzt von {1})' 'Assets and platforms of {0} stay (still used by {1})' 'Assets y platforms de {0} se quedan (usados por {1})'
+T 'planAssetsCore' 'Assets\{0}\{1} (common mit Spielen bleibt)' 'Assets\{0}\{1} (common with games stays)' 'Assets\{0}\{1} (common con juegos se queda)'
+T 'planAssetsAll' 'Assets\{0} komplett inkl. common' 'Assets\{0} completely incl. common' 'Assets\{0} completo incl. common'
+T 'planPlat' 'Platforms\{0}.json und Bild' 'Platforms\{0}.json and image' 'Platforms\{0}.json e imagen'
+T 'planData' 'Settings, Presets und Save States dieses Cores' 'Settings, presets and save states of this core' 'Settings, presets y save states de este core'
+T 'planSaves' 'Saves (Spielstände)' 'Saves' 'Saves (partidas)'
+T 'planSavesStay' 'Saves bleiben liegen' 'Saves stay in place' 'Los saves se quedan'
+T 'uCol6' 'Im Release-ZIP: Spieledateien?' 'In release ZIP: game files?' 'En el ZIP: juegos?'
 T 'uLib' 'Analogue Pocket Library öffnen' 'Open Analogue Pocket Library' 'Abrir Analogue Pocket Library'
 T 'hULib' 'Öffnet die Analogue Pocket Library im Browser. Dort siehst du alle Cores mit Beschreibung und Release-Datum.' 'Opens the Analogue Pocket Library in the browser. It lists all cores with description and release date.' 'Abre la Analogue Pocket Library en el navegador. Muestra todos los cores con descripcion y fecha.'
 T 'uCGames' 'JA - enthält Spieledateien ({0} Dateien, {1})' 'YES - contains game files ({0} files, {1})' 'SI - incluye archivos de juego ({0} archivos, {1})'
@@ -461,6 +476,7 @@ function Get-PlatformInfo([string]$root, [string]$p) {
 
 function Get-LauncherStats([string]$root, $c, $pinfo) {
     $launch = 0; $ok = 0
+    $coreLow2 = $c.Name.ToLower()
     $nv = @{}
     try {
         $dj = [System.IO.File]::ReadAllText((Join-Path $c.Path 'data.json'))
@@ -498,6 +514,38 @@ function Get-LauncherStats([string]$root, $c, $pinfo) {
                 if (-not ($set.Contains('common\' + $rel) -or $set.Contains($coreLow + '\' + $rel))) { $allThere = $false; break }
             }
             if ($allThere) { $ok++ }
+        }
+    }
+    if (($launch -gt 0) -and ($ok -eq 0)) {
+        # Cores mit Dateiauswahl im Pocket: liegen ROMs mit passender Endung im Assets-Ordner, kann man sie dort direkt waehlen
+        $exts = @{}
+        try {
+            $dj2 = [System.IO.File]::ReadAllText((Join-Path $c.Path 'data.json'))
+            foreach ($em in [regex]::Matches($dj2, '"extensions"\s*:\s*\[([^\]]*)\]')) {
+                foreach ($xm in [regex]::Matches($em.Groups[1].Value, '"([^"]+)"')) {
+                    $x = $xm.Groups[1].Value.ToLower().TrimStart('.')
+                    if ($x -match '^(json|sav|cfg|srm|nv|eeprom|mcr|sta|ovr|pal|png|bmp|jpg|txt|cht|ini)$') { continue }
+                    $exts['.' + $x] = $true
+                }
+            }
+        } catch { }
+        if ($exts.Count -gt 0) {
+            $found = $false
+            foreach ($p in $c.Own) {
+                $set2 = $pinfo[$p].Set
+                foreach ($e in $set2) {
+                    $el = [string]$e
+                    if (-not ($el.StartsWith('common\') -or $el.StartsWith($coreLow2 + '\'))) { continue }
+                    $dotp = $el.LastIndexOf('.')
+                    if ($dotp -lt 0) { continue }
+                    if ($exts.ContainsKey($el.Substring($dotp))) {
+                        if ($el.EndsWith('\vectrex.bin') -or $el.EndsWith('bios.bin')) { continue }
+                        $found = $true; break
+                    }
+                }
+                if ($found) { break }
+            }
+            if ($found) { $ok = [math]::Max($ok, 1) }
         }
     }
     return @{ Launch = $launch; Ok = $ok }
@@ -1168,7 +1216,9 @@ function Get-CoreInventory {
         try { $ver = [string]$best['core']['metadata']['version'] } catch { }
         try { $lic = [bool]$best['requires_license'] } catch { }
         if ($url -eq '') { continue }
-        $res[$id] = @{ Id = $id; Url = $url; Ver = $ver; Date = $bestDate; Lic = $lic }
+        $ro = ''; $rn = ''
+        try { $ro = [string]$c['repository']['owner']; $rn = [string]$c['repository']['name'] } catch { }
+        $res[$id] = @{ Id = $id; Url = $url; Ver = $ver; Date = $bestDate; Lic = $lic; Owner = $ro; Repo = $rn }
     }
     return $res
 }
@@ -1310,6 +1360,63 @@ function Get-ReleaseContent([string]$url) {
     return $res
 }
 
+function Get-ReadmeHint([string]$owner, [string]$repo) {
+    if (-not $global:PA.ReadmeCache) { $global:PA.ReadmeCache = @{} }
+    $key = $owner + '/' + $repo
+    if ($global:PA.ReadmeCache.ContainsKey($key)) { return $global:PA.ReadmeCache[$key] }
+    $res = @{ Kind = 'unknown' }
+    if (($owner -ne '') -and ($repo -ne '')) {
+        [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12
+        $txt = $null
+        foreach ($fn in @('README.md', 'readme.md', 'Readme.md', 'README.txt', 'README')) {
+            try {
+                $wc = New-Object System.Net.WebClient
+                $wc.Encoding = [System.Text.Encoding]::UTF8
+                $wc.Headers.Add('User-Agent', 'PocketOrganizer')
+                try { $txt = $wc.DownloadString('https://raw.githubusercontent.com/' + $owner + '/' + $repo + '/HEAD/' + $fn) } finally { $wc.Dispose() }
+                if ($txt) { break }
+            } catch { $txt = $null }
+        }
+        if ($txt) {
+            if ($txt.Length -gt 400000) { $txt = $txt.Substring(0, 400000) }
+            $neg = @(
+                '(roms?|games?|game files?|game data|assets?)\W+(?:\w+\W+){0,4}?(is|are)?\s*(not|n.t)\s+(included|provided|supplied|bundled|distributed|shipped)',
+                '(not|n.t|no)\s+(include|provide|supply|bundle|distribute|ship)\w*\W+(?:\w+\W+){0,4}?(roms?|games?|game files?)',
+                'bring your own|\bbyo\b|\bbyor\b',
+                '(you|users?)\s+(must|need to|have to|will need to|should)\s+(provide|supply|obtain|dump|bring|source|acquire|get)\w*\W+(?:\w+\W+){0,6}?(roms?|games?|game files?|data|bios)',
+                '(your own|legally)\s+(obtained\s+|acquired\s+|dumped\s+)?(roms?|dumps?|copies|game files?)',
+                '\bno\s+(roms?|games?)\s+(are\s+)?(included|provided)',
+                'roms?\s+(must|need to|have to|has to)\s+be\s+(provided|supplied|obtained|added|placed|copied)'
+            )
+            $pos = @(
+                '(roms?|games?|game files?)\W+(?:\w+\W+){0,4}?(included|bundled|provided|shipped)',
+                'includes?\W+(?:\w+\W+){0,4}?(roms?|games?|game files?)',
+                'homebrew|freeware|public domain|open[- ]source game|free games?'
+            )
+            $nc = 0; $pc = 0; $snip = ''
+            foreach ($p in $neg) {
+                $m = [regex]::Match($txt, $p, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+                if ($m.Success) { $nc++; if (-not $snip) { $snip = $m.Value } }
+            }
+            foreach ($p in $pos) {
+                foreach ($m in [regex]::Matches($txt, $p, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)) {
+                    if ($m.Value -match "(?i)\bnot\b|n.t\b|\bno\b|never") { continue }
+                    $pc++; if (-not $snip) { $snip = $m.Value }
+                    break
+                }
+            }
+            $snip = ($snip -replace '\s+', ' ').Trim()
+            if ($snip.Length -gt 70) { $snip = $snip.Substring(0, 68) + '..' }
+            if (($nc -gt 0) -and ($pc -eq 0)) { $res = @{ Kind = 'no'; Snip = $snip } }
+            elseif (($pc -gt 0) -and ($nc -eq 0)) { $res = @{ Kind = 'yes'; Snip = $snip } }
+            elseif (($pc -gt 0) -and ($nc -gt 0)) { $res = @{ Kind = 'mixed'; Snip = $snip } }
+            else { $res = @{ Kind = 'none'; Snip = '' } }
+        }
+    }
+    $global:PA.ReadmeCache[$key] = $res
+    return $res
+}
+
 # ---------------------------------------------------------------- Oberflaeche
 
 function New-Flow([int]$x, [int]$y, [int]$w, [int]$h) {
@@ -1439,6 +1546,43 @@ $tabs.TabPages.Add($tab2)
 $tab1.UseVisualStyleBackColor = $false; $tab1.BackColor = [System.Drawing.Color]::FromArgb(255, 224, 238, 252)
 $tab3.UseVisualStyleBackColor = $false; $tab3.BackColor = [System.Drawing.Color]::FromArgb(255, 252, 228, 237)
 $tab2.UseVisualStyleBackColor = $false; $tab2.BackColor = [System.Drawing.Color]::FromArgb(255, 226, 246, 233)
+$global:PA.TabCols = @(
+    [System.Drawing.Color]::FromArgb(255, 140, 195, 245),
+    [System.Drawing.Color]::FromArgb(255, 245, 160, 195),
+    [System.Drawing.Color]::FromArgb(255, 140, 215, 165),
+    [System.Drawing.Color]::FromArgb(255, 250, 200, 120)
+)
+$tabs.DrawMode = [System.Windows.Forms.TabDrawMode]::OwnerDrawFixed
+$tabs.SizeMode = [System.Windows.Forms.TabSizeMode]::Fixed
+$tabs.ItemSize = New-Object System.Drawing.Size(240, 38)
+$tabs.Padding = New-Object System.Drawing.Point(16, 6)
+$tabs.Add_DrawItem({
+    param($s, $e)
+    $i = $e.Index
+    $base = $global:PA.TabCols[$i]
+    $sel = ($i -eq $s.SelectedIndex)
+    if (-not $sel) {
+        $base = [System.Drawing.Color]::FromArgb(255, [int](($base.R + 255 * 1.2) / 2.2), [int](($base.G + 255 * 1.2) / 2.2), [int](($base.B + 255 * 1.2) / 2.2))
+    }
+    $br = New-Object System.Drawing.SolidBrush($base)
+    $e.Graphics.FillRectangle($br, $e.Bounds)
+    $br.Dispose()
+    if ($sel) {
+        $dk = [System.Drawing.Color]::FromArgb(255, [int]($global:PA.TabCols[$i].R * 0.55), [int]($global:PA.TabCols[$i].G * 0.55), [int]($global:PA.TabCols[$i].B * 0.55))
+        $bb = New-Object System.Drawing.SolidBrush($dk)
+        $e.Graphics.FillRectangle($bb, $e.Bounds.X, ($e.Bounds.Bottom - 5), $e.Bounds.Width, 5)
+        $bb.Dispose()
+    }
+    $fs = [System.Drawing.FontStyle]::Regular
+    if ($sel) { $fs = [System.Drawing.FontStyle]::Bold }
+    $f = New-Object System.Drawing.Font('Segoe UI', 10.5, $fs)
+    $sf = New-Object System.Drawing.StringFormat
+    $sf.Alignment = [System.Drawing.StringAlignment]::Center
+    $sf.LineAlignment = [System.Drawing.StringAlignment]::Center
+    $rc = New-Object System.Drawing.RectangleF($e.Bounds.X, $e.Bounds.Y, $e.Bounds.Width, ($e.Bounds.Height - 4))
+    $e.Graphics.DrawString($s.TabPages[$i].Text, $f, [System.Drawing.Brushes]::Black, $rc, $sf)
+    $f.Dispose(); $sf.Dispose()
+})
 $tab4 = New-Object System.Windows.Forms.TabPage
 $tab4.AutoScroll = $true
 $tabs.TabPages.Add($tab4)
@@ -1754,7 +1898,8 @@ $lvU.Anchor = 'Top,Left,Right,Bottom'
 [void]$lvU.Columns.Add('c3', 150)
 [void]$lvU.Columns.Add('c4', 100)
 [void]$lvU.Columns.Add('c5', 150)
-[void]$lvU.Columns.Add('c6', 330)
+[void]$lvU.Columns.Add('c6', 300)
+[void]$lvU.Columns.Add('c7', 380)
 $tab4.Controls.Add($lvU)
 
 $pnlU1 = New-Flow 6 272 1058 32
@@ -1933,7 +2078,7 @@ function Apply-Language {
     foreach ($k in @('uMode0', 'uMode1', 'uMode2', 'uMode3')) { [void]$cmbUpdMode.Items.Add((L $k)) }
     if ($um -lt 0) { $um = 0 }
     $cmbUpdMode.SelectedIndex = $um
-    $lvU.Columns[0].Text = L 'uCol1'; $lvU.Columns[1].Text = L 'uCol2'; $lvU.Columns[2].Text = L 'uCol3'; $lvU.Columns[3].Text = L 'uCol4'; $lvU.Columns[4].Text = L 'uCol5'; $lvU.Columns[5].Text = L 'uCol6'
+    $lvU.Columns[0].Text = L 'uCol1'; $lvU.Columns[1].Text = L 'uCol2'; $lvU.Columns[2].Text = L 'uCol3'; $lvU.Columns[3].Text = L 'uCol4'; $lvU.Columns[4].Text = L 'uCol5'; $lvU.Columns[5].Text = L 'uCol6'; $lvU.Columns[6].Text = L 'uCol7'
     $btnUpdAll.Text = L 'uAll'; $btnUpdNone.Text = L 'uNoneBtn'; $btnUpdInstall.Text = L 'uInstall'
     $cbUpdTools.Text = L 'uTools'
     $lblUpdInfo.Text = L 'uInfo'
@@ -2245,13 +2390,16 @@ function Reset-Marks {
 }
 
 function Get-Box([bool]$on) { if ($on) { return [string][char]0x2611 } else { return [string][char]0x2610 } }
-function Get-LockNames { return @($global:PA.Rows | Where-Object { $global:PA.LockSel[$_.Name] } | ForEach-Object { $_.Name }) }
+function Get-LockNames { return @() }
 function Get-PlatNames { return @($global:PA.Rows | Where-Object { $global:PA.PlatSel[$_.Name] -and ($_.Own.Count -gt 1) } | ForEach-Object { $_.Name }) }
 
 $lv.Add_ItemChecked({
     if ($global:PA.Loading) { return }
     $it = $args[1].Item
-    if ($it -and $it.Tag) { Set-ItemState $it $it.Checked; Update-SelLabel }
+    if ($it -and $it.Tag) {
+        Set-ItemState $it $it.Checked; Update-SelLabel
+        if ($it.Checked) { $global:PA.Help.Text = Get-RemovePlan $it.Tag }
+    }
 })
 $lvS.Add_ItemChecked({ Update-SaveLabel })
 
@@ -2506,6 +2654,18 @@ function Get-ContentText($c) {
     return (L 'uCUnk')
 }
 
+function Get-ReadmeText($h) {
+    if ($null -eq $h) { return (L 'uCSkip') }
+    $t = ''
+    if ($h.Kind -eq 'no') { $t = L 'uRNo' }
+    elseif ($h.Kind -eq 'yes') { $t = L 'uRYes' }
+    elseif ($h.Kind -eq 'mixed') { $t = L 'uRMixed' }
+    elseif ($h.Kind -eq 'none') { $t = L 'uRNone' }
+    else { return (L 'uRUnk') }
+    if ($h.Snip) { $t += (' [' + $h.Snip + ']') }
+    return $t
+}
+
 function Fill-Updates {
     $global:PA.Loading = $true
     $lvU.BeginUpdate()
@@ -2521,6 +2681,7 @@ function Fill-Updates {
         [void]$it.SubItems.Add([string]$r.NewDate)
         [void]$it.SubItems.Add((Get-UpdStatusText $r.Status))
         [void]$it.SubItems.Add((Get-ContentText $r.Content))
+        [void]$it.SubItems.Add((Get-ReadmeText $r.Readme))
         $it.Tag = $r
         $it.Checked = $false
         if ($r.Status -eq 'upd') { $it.ForeColor = [System.Drawing.Color]::FromArgb(255, 20, 110, 50) }
@@ -2566,7 +2727,7 @@ $btnUpdCheck.Add_Click({
             if ($st -eq 'upd') { $nUpd++ }
             $iv = ''; $idt = ''
             if ($inst) { $iv = $inst.Ver; $idt = $inst.Date }
-            [void]$list.Add(@{ Id = $id; Url = $x.Url; NewVer = $x.Ver; NewDate = $x.Date; InstVer = $iv; InstDate = $idt; Status = $st })
+            [void]$list.Add(@{ Owner = $x.Owner; Repo = $x.Repo; Id = $id; Url = $x.Url; NewVer = $x.Ver; NewDate = $x.Date; InstVer = $iv; InstDate = $idt; Status = $st })
         }
         $ordered = @($list | Sort-Object @{ Expression = { if ($_.Status -eq 'upd') { 0 } elseif ($_.Status -eq 'new') { 1 } else { 2 } } })
         $n = 0
@@ -2576,6 +2737,7 @@ $btnUpdCheck.Add_Click({
             Set-Status ((L 'uChecking') -f $n, [math]::Min(60, $ordered.Count), $r.Id)
             [System.Windows.Forms.Application]::DoEvents()
             $r.Content = Get-ReleaseContent $r.Url
+            $r.Readme = Get-ReadmeHint $r.Owner $r.Repo
         }
         $global:PA.Upd = @($list)
         Fill-Updates
@@ -2584,6 +2746,12 @@ $btnUpdCheck.Add_Click({
     }
 })
 
+$lvU.Add_DoubleClick({
+    if ($lvU.SelectedItems.Count -gt 0) {
+        $t = $lvU.SelectedItems[0].Tag
+        if ($t.Owner -and $t.Repo) { Start-Process ('https://github.com/' + $t.Owner + '/' + $t.Repo) }
+    }
+})
 $btnUpdLib.Add_Click({ Start-Process 'https://openfpga-library.github.io/analogue-pocket/' })
 
 $btnUpdAll.Add_Click({
@@ -2727,10 +2895,30 @@ $tabs.Add_SelectedIndexChanged({
 $btnUpdRun.Add_Click({ $btnUpdInstall.PerformClick() })
 Add-Help $btnUpdLib 'hULib'; Add-Help $btnUpdCheck 'hUCheck'; Add-Help $cmbUpdMode 'hUMode'; Add-Help $lvU 'hUList'; Add-Help $btnUpdAll 'hUAll'; Add-Help $btnUpdNone 'hUNone'; Add-Help $btnUpdInstall 'hUInstall'; Add-Help $cbUpdTools 'hUTools'
 
+function Get-RemovePlan($r) {
+    $parts = New-Object System.Collections.ArrayList
+    [void]$parts.Add(((L 'planCore') -f $r.Name))
+    foreach ($p in $r.Own) {
+        $others = @($global:PA.Users[$p] | Where-Object { ($_ -ne $r.Name) -and (-not $global:PA.Remove[$_]) })
+        if ($others.Count -gt 0) { $oj = (@($others | Select-Object -First 2) -join ', '); [void]$parts.Add(((L 'planStay') -f $p, $oj)); continue }
+        if ($r.Cat -eq 'D' -or $r.Cat -eq 'F') { if ($cbAssets.Checked) { [void]$parts.Add(((L 'planAssetsCore') -f $p, $r.Name)) } }
+        else { if ($cbAssets.Checked) { [void]$parts.Add(((L 'planAssetsAll') -f $p)) } }
+        if ($cbPlat.Checked) { [void]$parts.Add(((L 'planPlat') -f $p)) }
+    }
+    if ($cbData.Checked) { [void]$parts.Add((L 'planData')) }
+    if ($cbSaves.Checked) { [void]$parts.Add((L 'planSaves')) } else { [void]$parts.Add((L 'planSavesStay')) }
+    return ((L 'planHead') + ' ' + ($parts -join ' | '))
+}
+
 $lv.Add_MouseMove({
     param($sender, $e)
     $h = $lv.HitTest($e.X, $e.Y)
     $key = 'hListMain'
+    if ($h.Item -and $h.Item.Tag -and $global:PA.Remove[$h.Item.Tag.Name]) {
+        $pt = Get-RemovePlan $h.Item.Tag
+        if ($global:PA.Help.Text -ne $pt) { $global:PA.Help.Text = $pt }
+        return
+    }
     if ($h.Item -and $h.SubItem) {
         $idx = $h.Item.SubItems.IndexOf($h.SubItem)
         if ($idx -eq 4) { $key = 'hColDec' } elseif ($idx -eq 6) { $key = 'hColLock' } elseif ($idx -eq 7) { $key = 'hColPlat' } elseif ($idx -eq 8) { $key = 'hColGh' }
@@ -2756,19 +2944,21 @@ function Dock-Strip($tab, $ctrls, [string]$dock, [int]$h, [int]$offY) {
 # Reiter 1
 $tab1.AutoScroll = $false; $tab1.Padding = New-Object System.Windows.Forms.Padding(6)
 $pnlSkip.Visible = $false
-$tab2.Controls.Remove($btnLock); $pnlB.Controls.Add($btnLock)
+$pnlA.Visible = $false
+$btnLock.Visible = $false
 $lblLockInfo.Visible = $false
+$cbReset.Visible = $false
+$lv.Columns[6].Width = 0
 $pnlCb.Location = New-Object System.Drawing.Point(6, 2)
-$pnlA.Location = New-Object System.Drawing.Point(6, 32)
-$pnlB.Location = New-Object System.Drawing.Point(6, 66)
-$lblSel.Location = New-Object System.Drawing.Point(10, 102)
-$lblTip.Location = New-Object System.Drawing.Point(10, 122)
+$pnlB.Location = New-Object System.Drawing.Point(6, 34)
+$lblSel.Location = New-Object System.Drawing.Point(10, 70)
+$lblTip.Location = New-Object System.Drawing.Point(10, 90)
 $lblTip.Height = 34
 Dock-Strip $tab1 @($lblS, $txtSearch, $lblF, $cmbFilter, $cbGroup) 'Top' 38 0
-Dock-Strip $tab1 @($pnlCb, $pnlA, $pnlB, $lblSel, $lblTip) 'Bottom' 158 0
+Dock-Strip $tab1 @($pnlCb, $pnlB, $lblSel, $lblTip) 'Bottom' 126 0
 $lv.Dock = 'Fill'
 $lv.BringToFront()
-# Reiter 2: Sperre-Knopf wandert auf Seite 1, Platz neu verteilt
+# Reiter 2: Platz neu verteilt
 $lb.Height = 260
 $cbReset.Top += 60
 $pnlR1.Top += 60
