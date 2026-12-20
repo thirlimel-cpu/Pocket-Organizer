@@ -332,6 +332,13 @@ T 'uMode0' 'Updates für meine Cores + neue Cores der letzten 14 Tage' 'Updates 
 T 'uMode1' 'Alle Releases von heute und gestern' 'All releases from today and yesterday' 'Todos los lanzamientos de hoy y ayer'
 T 'uMode2' 'Alle Releases der letzten 7 Tage' 'All releases of the last 7 days' 'Todos los lanzamientos de los ultimos 7 dias'
 T 'uMode3' 'Alle Releases der letzten 30 Tage' 'All releases of the last 30 days' 'Todos los lanzamientos de los ultimos 30 dias'
+T 'uMode4' 'Ganze Library prüfen (alle Cores, auch nicht installierte)' 'Check the whole library (all cores, also not installed)' 'Revisar toda la libreria (todos los cores, tambien no instalados)'
+T 'uCatLbl' 'Kategorie:' 'Category:' 'Categoria:'
+T 'uPlatLbl' 'Plattform:' 'Platform:' 'Plataforma:'
+T 'uAllCat' '(alle Kategorien)' '(all categories)' '(todas las categorias)'
+T 'uAllPlat' '(alle Plattformen)' '(all platforms)' '(todas las plataformas)'
+T 'hUCat' 'Nur Cores einer Kategorie der Library zeigen: Arcade, Arcade Multi, Computer, Console, Handheld, Others. Wirkt beim nächsten Klick auf Core-Updates prüfen.' 'Show only cores of one library category: Arcade, Arcade Multi, Computer, Console, Handheld, Others. Takes effect on the next click on Check core updates.' 'Muestra solo cores de una categoria de la libreria. Se aplica al pulsar de nuevo Buscar actualizaciones.'
+T 'hUPlat' 'Nur Cores einer bestimmten Plattform zeigen, zum Beispiel nur SNES. Die Liste richtet sich nach der gewählten Kategorie. Wirkt beim nächsten Klick auf Core-Updates prüfen.' 'Show only cores of one platform, for example SNES only. The list follows the chosen category. Takes effect on the next click on Check core updates.' 'Muestra solo cores de una plataforma, por ejemplo solo SNES. La lista sigue la categoria elegida. Se aplica al pulsar de nuevo Buscar actualizaciones.'
 T 'uCol1' 'Core' 'Core' 'Core'
 T 'uCol2' 'Auf der Karte' 'On the card' 'En la tarjeta'
 T 'uCol3' 'Neueste Version' 'Latest version' 'Ultima version'
@@ -1469,6 +1476,25 @@ function Get-ReadmeHint([string]$owner, [string]$repo) {
     return $res
 }
 
+function Get-PlatformInventory {
+    [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12
+    Add-Type -AssemblyName System.Web.Extensions
+    $wc = New-Object System.Net.WebClient
+    $wc.Encoding = [System.Text.Encoding]::UTF8
+    $wc.Headers.Add('User-Agent', 'PocketOrganizer')
+    try { $txt = $wc.DownloadString('https://openfpga-cores-inventory.github.io/analogue-pocket/api/v3/platforms.json') } finally { $wc.Dispose() }
+    $ser = New-Object System.Web.Script.Serialization.JavaScriptSerializer
+    $ser.MaxJsonLength = [int]::MaxValue
+    $doc = $ser.DeserializeObject($txt)
+    $res = @{}
+    foreach ($p in $doc['data']) {
+        $id = [string]$p['id']
+        if ($id -eq '') { continue }
+        $res[$id] = @{ Id = $id; Name = [string]$p['name']; Cat = [string]$p['category'] }
+    }
+    return $res
+}
+
 # ---------------------------------------------------------------- Oberflaeche
 
 function New-Flow([int]$x, [int]$y, [int]$w, [int]$h) {
@@ -1935,6 +1961,25 @@ $cmbUpdMode.Location = New-Object System.Drawing.Point(216, 9)
 $cmbUpdMode.Width = 440
 $tab4.Controls.Add($cmbUpdMode)
 
+$lblUpdCat = New-Object System.Windows.Forms.Label
+$lblUpdCat.Location = New-Object System.Drawing.Point(10, 48)
+$lblUpdCat.AutoSize = $true
+$tab4.Controls.Add($lblUpdCat)
+$cmbUpdCat = New-Object System.Windows.Forms.ComboBox
+$cmbUpdCat.DropDownStyle = 'DropDownList'
+$cmbUpdCat.Location = New-Object System.Drawing.Point(90, 44)
+$cmbUpdCat.Width = 170
+$tab4.Controls.Add($cmbUpdCat)
+$lblUpdPlat = New-Object System.Windows.Forms.Label
+$lblUpdPlat.Location = New-Object System.Drawing.Point(290, 48)
+$lblUpdPlat.AutoSize = $true
+$tab4.Controls.Add($lblUpdPlat)
+$cmbUpdPlat = New-Object System.Windows.Forms.ComboBox
+$cmbUpdPlat.DropDownStyle = 'DropDownList'
+$cmbUpdPlat.Location = New-Object System.Drawing.Point(370, 44)
+$cmbUpdPlat.Width = 300
+$tab4.Controls.Add($cmbUpdPlat)
+
 $lvU = New-Object System.Windows.Forms.ListView
 $lvU.View = 'Details'
 $lvU.CheckBoxes = $true
@@ -2127,7 +2172,7 @@ function Apply-Language {
     $btnUpdCheck.Text = L 'uCheck'
     $um = $cmbUpdMode.SelectedIndex
     $cmbUpdMode.Items.Clear()
-    foreach ($k in @('uMode0', 'uMode1', 'uMode2', 'uMode3')) { [void]$cmbUpdMode.Items.Add((L $k)) }
+    foreach ($k in @('uMode0', 'uMode1', 'uMode2', 'uMode3', 'uMode4')) { [void]$cmbUpdMode.Items.Add((L $k)) }
     if ($um -lt 0) { $um = 0 }
     $cmbUpdMode.SelectedIndex = $um
     $lvU.Columns[0].Text = L 'uCol1'; $lvU.Columns[1].Text = L 'uColP'; $lvU.Columns[2].Text = L 'uCol2'; $lvU.Columns[3].Text = L 'uCol3'; $lvU.Columns[4].Text = L 'uCol4'; $lvU.Columns[5].Text = L 'uCol5'; $lvU.Columns[6].Text = L 'uCol6'
@@ -2136,6 +2181,8 @@ function Apply-Language {
     $lblUpdInfo.Text = L 'uInfo'
     $btnBackupAll.Text = L 'sBackupAll'
     $btnUpdLib.Text = L 'uLib'
+    $lblUpdCat.Text = L 'uCatLbl'; $lblUpdPlat.Text = L 'uPlatLbl'
+    Fill-CatCombo; Fill-PlatCombo
     $btnUpdRun.Text = L 'uRun'; $lblUpdRunHint.Text = L 'uRunHint'
     Update-DelInfo
     $global:PA.Busy = $prevBusy
@@ -2708,6 +2755,54 @@ function Get-ContentText($c) {
     return $u
 }
 
+function Fill-CatCombo {
+    $prev = [string]$cmbUpdCat.SelectedItem
+    $global:PA.UpdFill = $true
+    $cmbUpdCat.Items.Clear()
+    [void]$cmbUpdCat.Items.Add((L 'uAllCat'))
+    $cats = New-Object System.Collections.ArrayList
+    foreach ($k in @('Arcade', 'Arcade Multi', 'Computer', 'Console', 'Handheld', 'Others')) { [void]$cats.Add($k) }
+    if ($global:PA.PlatInv) {
+        foreach ($k in @($global:PA.PlatInv.Values | ForEach-Object { $_.Cat } | Where-Object { $_ } | Sort-Object -Unique)) { if ($cats -notcontains $k) { [void]$cats.Add($k) } }
+    }
+    foreach ($k in $cats) { [void]$cmbUpdCat.Items.Add($k) }
+    $ix = $cmbUpdCat.Items.IndexOf($prev)
+    if ($ix -lt 0) { $ix = 0 }
+    $cmbUpdCat.SelectedIndex = $ix
+    $global:PA.UpdFill = $false
+}
+
+function Fill-PlatCombo {
+    $prev = [string]$cmbUpdPlat.SelectedItem
+    $global:PA.UpdFill = $true
+    $cmbUpdPlat.Items.Clear()
+    [void]$cmbUpdPlat.Items.Add((L 'uAllPlat'))
+    $ids = New-Object System.Collections.ArrayList
+    [void]$ids.Add('')
+    if ($global:PA.PlatInv) {
+        $cat = ''
+        if ($cmbUpdCat.SelectedIndex -gt 0) { $cat = [string]$cmbUpdCat.SelectedItem }
+        $items = @($global:PA.PlatInv.Values | Where-Object { ($cat -eq '') -or ($_.Cat -eq $cat) } | Sort-Object { $_.Name })
+        foreach ($p in $items) { [void]$cmbUpdPlat.Items.Add([string]$p.Name); [void]$ids.Add([string]$p.Id) }
+    }
+    $global:PA.UpdPlatIds = @($ids)
+    $ix = $cmbUpdPlat.Items.IndexOf($prev)
+    if ($ix -lt 0) { $ix = 0 }
+    $cmbUpdPlat.SelectedIndex = $ix
+    $global:PA.UpdFill = $false
+}
+
+$cmbUpdCat.Add_SelectedIndexChanged({ if (-not $global:PA.UpdFill) { Fill-PlatCombo } })
+
+function Load-PlatInv {
+    if ($global:PA.PlatInv) { return }
+    try {
+        $global:PA.PlatInv = Get-PlatformInventory
+        foreach ($k in $global:PA.PlatInv.Keys) { if (-not $global:PA.PlatNames.ContainsKey($k)) { $global:PA.PlatNames[$k] = $global:PA.PlatInv[$k].Name } }
+        Fill-CatCombo; Fill-PlatCombo
+    } catch { }
+}
+
 function Get-VerdictText($r) {
     $z = $r.Content; $h = $r.Readme
     $zk = ''; if ($z) { $zk = $z.Kind }
@@ -2777,7 +2872,12 @@ $btnUpdCheck.Add_Click({
         Write-Log (L 'uLoading')
         try { $inv = Get-CoreInventory }
         catch { Show-Msg ((L 'uNoNet') -f $_.Exception.Message) (L 'uTitle') 'OK' 'Warning' | Out-Null; return }
+        Load-PlatInv
         $mode = $cmbUpdMode.SelectedIndex
+        $catSel = ''
+        if ($cmbUpdCat.SelectedIndex -gt 0) { $catSel = [string]$cmbUpdCat.SelectedItem }
+        $platSel = ''
+        if (($cmbUpdPlat.SelectedIndex -gt 0) -and ($global:PA.UpdPlatIds.Count -gt $cmbUpdPlat.SelectedIndex)) { $platSel = [string]$global:PA.UpdPlatIds[$cmbUpdPlat.SelectedIndex] }
         $days = -1
         if ($mode -eq 1) { $days = 1 } elseif ($mode -eq 2) { $days = 7 } elseif ($mode -eq 3) { $days = 30 }
         $cut = ''
@@ -2795,7 +2895,15 @@ $btnUpdCheck.Add_Click({
             $inst = $null
             if ($have.ContainsKey($id)) { $inst = Get-InstalledCore $global:PA.Root $id }
             $st = Get-UpdStatus $inst $x
-            if ($days -lt 0) {
+            $pids = @(([string]$x.Plats).Split(',') | Where-Object { $_ })
+            if ($platSel -ne '') { if ($pids -notcontains $platSel) { continue } }
+            elseif ($catSel -ne '') {
+                $hit = $false
+                foreach ($q in $pids) { if ($global:PA.PlatInv -and $global:PA.PlatInv.ContainsKey($q) -and ($global:PA.PlatInv[$q].Cat -eq $catSel)) { $hit = $true; break } }
+                if (-not $hit) { continue }
+            }
+            if ($mode -eq 4) { }
+            elseif ($days -lt 0) {
                 $isNew = (($st -eq 'new') -and ([string]$x.Date -ne '') -and ([string]::CompareOrdinal([string]$x.Date, $cut14) -ge 0))
                 if (($st -ne 'upd') -and (-not $isNew)) { continue }
             }
@@ -2808,9 +2916,9 @@ $btnUpdCheck.Add_Click({
         $ordered = @($list | Sort-Object @{ Expression = { if ($_.Status -eq 'upd') { 0 } elseif ($_.Status -eq 'new') { 1 } else { 2 } } })
         $n = 0
         foreach ($r in $ordered) {
-            if ($n -ge 60) { break }
+            if ($n -ge 150) { break }
             $n++
-            Set-Status ((L 'uChecking') -f $n, [math]::Min(60, $ordered.Count), $r.Id)
+            Set-Status ((L 'uChecking') -f $n, [math]::Min(150, $ordered.Count), $r.Id)
             [System.Windows.Forms.Application]::DoEvents()
             $r.Readme = Get-ReadmeHint $r.Owner $r.Repo
         }
@@ -2976,9 +3084,10 @@ $tabs.Add_SelectedIndexChanged({
     $on = ($tabs.SelectedTab -eq $tab4)
     $btnUpdRun.Visible = $on; $lblUpdRunHint.Visible = $on
     $btnExec.Visible = (-not $on); $lblExecHint.Visible = (-not $on)
+    if ($on -and (-not $global:PA.PlatInv) -and (-not $global:PA.Busy)) { Use-Safe { Load-PlatInv } }
 })
 $btnUpdRun.Add_Click({ $btnUpdInstall.PerformClick() })
-Add-Help $btnUpdLib 'hULib'; Add-Help $btnUpdCheck 'hUCheck'; Add-Help $cmbUpdMode 'hUMode'; Add-Help $lvU 'hUList'; Add-Help $btnUpdAll 'hUAll'; Add-Help $btnUpdNone 'hUNone'; Add-Help $btnUpdInstall 'hUInstall'; Add-Help $cbUpdTools 'hUTools'
+Add-Help $cmbUpdCat 'hUCat'; Add-Help $cmbUpdPlat 'hUPlat'; Add-Help $btnUpdLib 'hULib'; Add-Help $btnUpdCheck 'hUCheck'; Add-Help $cmbUpdMode 'hUMode'; Add-Help $lvU 'hUList'; Add-Help $btnUpdAll 'hUAll'; Add-Help $btnUpdNone 'hUNone'; Add-Help $btnUpdInstall 'hUInstall'; Add-Help $cbUpdTools 'hUTools'
 
 function Get-RemovePlan($r) {
     $parts = New-Object System.Collections.ArrayList
@@ -3070,7 +3179,7 @@ $cbUpdTools.Location = New-Object System.Drawing.Point(10, 34)
 $lblUpdSel.Location = New-Object System.Drawing.Point(10, 58)
 $lblUpdInfo.Location = New-Object System.Drawing.Point(10, 80)
 $lblUpdInfo.Size = New-Object System.Drawing.Size(1050, 64)
-Dock-Strip $tab4 @($btnUpdCheck, $btnUpdLib, $cmbUpdMode) 'Top' 40 0
+Dock-Strip $tab4 @($btnUpdCheck, $btnUpdLib, $cmbUpdMode, $lblUpdCat, $cmbUpdCat, $lblUpdPlat, $cmbUpdPlat) 'Top' 78 0
 Dock-Strip $tab4 @($pnlU1, $cbUpdTools, $lblUpdSel, $lblUpdInfo) 'Bottom' 150 0
 $lvU.Dock = 'Fill'
 $lvU.BringToFront()
