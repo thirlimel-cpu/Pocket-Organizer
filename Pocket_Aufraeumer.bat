@@ -839,6 +839,7 @@ function Invoke-Cleanup([string[]]$Selected, [bool]$Dry, [bool]$DoAssets, [bool]
                     else { $pid2 = [System.IO.Path]::GetFileNameWithoutExtension($parts[1]) }
                 }
                 if (($pid2 -notmatch '^[A-Za-z0-9_\-]+$') -or ($global:PA.Protected -contains $pid2)) { continue }
+                if (($parts[0] -eq 'Assets') -and ($parts.Count -ge 3) -and ($parts[2] -ieq 'common')) { continue }
                 if ($parts[0] -eq 'Assets' -and (-not $DoAssets)) { continue }
                 if ($parts[0] -eq 'Platforms' -and (-not $DoPlat)) { continue }
                 $others = @($global:PA.Users[$pid2] | Where-Object { -not $sel.ContainsKey($_) })
