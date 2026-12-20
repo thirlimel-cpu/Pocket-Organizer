@@ -2281,7 +2281,7 @@ function Fill-List {
     $byGroup = $cbGroup.Checked
     if ($byGroup) {
         $pc = @{}
-        foreach ($r in $vis) { $pc[[string]$r.Primary] = [int]$r.PlatCount }
+        foreach ($r in $vis) { $pk = [string]$r.Primary; if ($pc.ContainsKey($pk)) { $pc[$pk] = $pc[$pk] + 1 } else { $pc[$pk] = 1 } }
         $keys = @($pc.Keys | Sort-Object @{ Expression = { -1 * $pc[$_] } }, @{ Expression = { (Get-PlatName $_) } })
         foreach ($k in $keys) {
             if ($k -eq '') { $title = L 'gNone' } else { $title = ((L 'gPlat') -f (Get-PlatName $k), $k, $pc[$k]) }
