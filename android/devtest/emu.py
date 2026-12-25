@@ -85,7 +85,8 @@ def choose():
     if not find('^SD-Karte auswählen$'): tap('Menü|Menu'); tap('Deutsch')
     tap('^SD-Karte auswählen$'); tap('(?i)^(diesen ordner verwenden|use this folder)$'); tap('(?i)^(zulassen|allow)$')
 card()
-for i in range(7):
+time.sleep(100)  # Play-Dienste starten sich nach dem ersten Hochfahren einmal neu und reissen Apps mit WebView mit
+for i in range(2):
     print('--- Runde', i); sh('logcat -c'); choose(); tap('^Karte einlesen$'); see('^Pong', 40)
     sh('pm clear ' + PKG); time.sleep(1)
 choose(); shot('start')
@@ -98,11 +99,13 @@ is_(not crash(), 'kein Absturz')
 sh('sm set-virtual-disk true'); time.sleep(4); disk = sh('sm list-disks').split()
 print('Disk', disk); sh(f'sm partition {disk[0]} public'); time.sleep(8); vol = [l for l in sh('sm list-volumes public').splitlines() if 'mounted' in l]
 print('Volume', vol); uuid = vol[0].split()[-1]
-sh('am force-stop ' + PKG); sh(f'appops set --uid {PKG} MANAGE_EXTERNAL_STORAGE allow'); ROOT = f'/storage/{uuid}/.'
+sh('pm clear ' + PKG); sh(f'mkdir -p /storage/{uuid}/Cores /storage/{uuid}/Assets'); sh(f'am start -n {PKG}/.MainActivity --es pickAt {uuid}:'); see('Pocket Organizer'); tap('^SD-Karte auswählen$|Choose SD card$'); time.sleep(4); shot('sd_dialog')
+print('Dialog', [t for t in re.findall(r'(?:text|content-desc)="([^"]+)"', dump())]); print(re.findall(r'text="(?:USE THIS|Can)[^>]*enabled="[a-z]*"', dump()))
+sh('am force-stop com.google.android.documentsui'); sh('am force-stop ' + PKG); sh(f'appops set --uid {PKG} MANAGE_EXTERNAL_STORAGE allow'); ROOT = f'/storage/{uuid}/.'
 sh(f'cp -r /sdcard/Documents/Pocket/* /storage/{uuid}/'); card2 = ROOT; print(sh(f'ls {ROOT}'))
 sh(f'rm -rf {ROOT}/Cores/GuardianSoul.NintendoDS'); write('Cores/GuardianSoul.NintendoDS/core.json', '{"core":{"metadata":{"platform_ids":["nds"],"author":"x","url":"","version":"0.0.1","date_release":"2020-01-01"}}}'); write('Assets/nds/GuardianSoul.NintendoDS/nds_boot.bin', zeros=12288)
 sh(f'rm -rf {ROOT}/_to_delete /sdcard/Documents/Pocket')
-sh(f'am start -n {PKG}/.MainActivity'); see('Virtual|SD'); flow('sd')
+sh(f'am start -n {PKG}/.MainActivity'); see('^Read card|^Karte einlesen'); (find('^Karte einlesen') or (tap('Menü|Menu'), tap('Deutsch'))); flow('sd')
 tap('^Cores$'); tap('Menü'); time.sleep(1); shot('menue'); tap('Schließen')
 sh('sm unmount ' + vol[0].split()[0]); see('Keine Pocket-Karte gefunden', 20); shot('abgezogen')
 sh('sm mount ' + vol[0].split()[0]); see('Karte einlesen', 30); print('ok   Karte wieder erkannt')
