@@ -16,7 +16,7 @@ def dump():
     sh('uiautomator dump /data/local/tmp/u.xml'); return sh('cat /data/local/tmp/u.xml')
 def die(m):
     shot('FEHLER'); open('/tmp/emu/ui.xml', 'w').write(dump()); open('/tmp/emu/logcat.txt', 'w').write(adb('logcat', '-d'))
-    print('FEHLER:', m); print('SICHTBAR', [t for t in re.findall(r'(?:text|content-desc)="([^"]+)"', dump())]); print(adb('logcat', '-d', '-s', 'AndroidRuntime:E', 'chromium:*')[-3000:]); sys.exit(1)
+    print('FEHLER:', m); print('SICHTBAR', [t for t in re.findall(r'(?:text|content-desc)="([^"]+)"', dump())]); lc = adb('logcat', '-d').splitlines(); print('\n'.join([l[:400] for l in lc if re.search('pocketorganizer|AndroidRuntime|DEBUG  :|libc  |has died|Fatal|SecurityException', l)][-90:])); sys.exit(1)
 def find(rx):
     for m in re.finditer(r'<node [^>]*>', dump()):
         s = m.group(); tx = re.search(r' text="([^"]*)"', s).group(1) or re.search(r'content-desc="([^"]*)"', s).group(1)
