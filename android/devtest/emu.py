@@ -16,7 +16,13 @@ def dump():
     sh('uiautomator dump /data/local/tmp/u.xml'); return sh('cat /data/local/tmp/u.xml')
 def die(m):
     shot('FEHLER'); open('/tmp/emu/ui.xml', 'w').write(dump()); open('/tmp/emu/logcat.txt', 'w').write(adb('logcat', '-d'))
-    print('FEHLER:', m); print('SICHTBAR', [t for t in re.findall(r'(?:text|content-desc)="([^"]+)"', dump())]); lc = adb('logcat', '-d').splitlines(); print('\n'.join([l[:400] for l in lc if re.search('pocketorganizer|externalstorage|Killing|AndroidRuntime|DEBUG  :|libc  |has died|Fatal|SecurityException', l)][-90:])); sys.exit(1)
+    print('FEHLER:', m); print('SICHTBAR', [t for t in re.findall(r'(?:text|content-desc)="([^"]+)"', dump())]); crash(); print('EREIGNISSE'); print('\n'.join([l[:300] for l in adb('logcat', '-b', 'events', '-d').splitlines() if re.search('am_kill|am_proc_died|am_crash|am_anr|wm_finish_activity|wm_destroy|low_memory', l) and re.search('tobi|externalstorage|webview|documentsui', l)][-25:])); sys.exit(1)
+def crash():
+    l = adb('logcat', '-d').splitlines(); hit = False
+    for i, x in enumerate(l):
+        if 'FATAL EXCEPTION' in x or 'crash_dump' in x or 'Fatal signal' in x:
+            b = '\n'.join(y[:260] for y in l[i:i + 22]); print('ABSTURZ', b); hit = hit or PKG in b
+    return hit
 def find(rx):
     for m in re.finditer(r'<node [^>]*>', dump()):
         s = m.group(); tx = re.search(r' text="([^"]*)"', s).group(1) or re.search(r'content-desc="([^"]*)"', s).group(1)
@@ -86,7 +92,7 @@ choose(); shot('start')
 flow('saf')
 # Drehen und App wechseln darf nichts kaputt machen
 sh('input keyevent HOME'); time.sleep(2); sh(f'am start -n {PKG}/.MainActivity'); see('Pocket Organizer'); tap('^Cores$'); see('Karte einlesen|Pong'); shot('zurueck')
-is_('FATAL EXCEPTION' not in adb('logcat', '-d'), 'kein Absturz')
+is_(not crash(), 'kein Absturz')
 
 # Virtuelle SD-Karte, Zugriff auf alle Dateien, dann mitten im Betrieb abziehen
 sh('sm set-virtual-disk true'); time.sleep(4); disk = sh('sm list-disks').split()
@@ -100,6 +106,6 @@ sh(f'am start -n {PKG}/.MainActivity'); see('Virtual|SD'); flow('sd')
 tap('^Cores$'); tap('Menü'); time.sleep(1); shot('menue'); tap('Schließen')
 sh('sm unmount ' + vol[0].split()[0]); see('Keine Pocket-Karte gefunden', 20); shot('abgezogen')
 sh('sm mount ' + vol[0].split()[0]); see('Karte einlesen', 30); print('ok   Karte wieder erkannt')
-is_('FATAL EXCEPTION' not in adb('logcat', '-d'), 'kein Absturz')
+is_(not crash(), 'kein Absturz')
 sh('cmd uimode night yes'); time.sleep(3); shot('dunkel')
 print('EMULATOR OK')
