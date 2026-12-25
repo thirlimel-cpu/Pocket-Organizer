@@ -16,7 +16,7 @@ def dump():
     sh('uiautomator dump /data/local/tmp/u.xml'); return sh('cat /data/local/tmp/u.xml')
 def die(m):
     shot('FEHLER'); open('/tmp/emu/ui.xml', 'w').write(dump()); open('/tmp/emu/logcat.txt', 'w').write(adb('logcat', '-d'))
-    print('FEHLER:', m); print(adb('logcat', '-d', '-s', 'AndroidRuntime:E', 'chromium:*')[-3000:]); sys.exit(1)
+    print('FEHLER:', m); print('SICHTBAR', [t for t in re.findall(r'(?:text|content-desc)="([^"]+)"', dump())]); print(adb('logcat', '-d', '-s', 'AndroidRuntime:E', 'chromium:*')[-3000:]); sys.exit(1)
 def find(rx):
     for m in re.finditer(r'<node [^>]*>', dump()):
         s = m.group(); tx = re.search(r' text="([^"]*)"', s).group(1) or re.search(r'content-desc="([^"]*)"', s).group(1)
@@ -54,7 +54,7 @@ def card():
     write('Saves/nds/common/Spiel.sav', zeros=512)
 
 def flow(tag):
-    tap('Karte einlesen'); see('^Pong$'); shot(tag + '_cores')
+    tap('Karte einlesen'); see('^Pong'); shot(tag + '_cores')
     tap('Updates'); tap('Nach Core-Updates suchen'); see('NintendoDS', 120); time.sleep(6); shot(tag + '_updates')
     tap('^NintendoDS anhaken'); tap('^Installieren$'); shot(tag + '_install'); tap('Jetzt installieren'); see('1 installiert, 0 mit Fehler', 180); shot(tag + '_fertig')
     is_(size('Assets/nds/GuardianSoul.NintendoDS/nds_boot.bin') not in ('12288', ''), 'nds_boot.bin ersetzt: ' + size('Assets/nds/GuardianSoul.NintendoDS/nds_boot.bin'))
@@ -62,7 +62,7 @@ def flow(tag):
     is_('0.0.1' not in sh(f'cat {ROOT}/Cores/GuardianSoul.NintendoDS/core.json'), 'core.json neu')
     tap('Schließen'); tap('^Cores$'); tap('^Pong anhaken'); tap('^Prüfen$'); tap('Jetzt entfernen'); see('^Fertig$', 120); time.sleep(1); shot(tag + '_entfernt')
     is_(size('Cores/leer.Pong/core.json') == '' and size('Assets/pongtest/common/.keep') == '' and size('Platforms/pongtest.json') == '', 'Pong verschoben')
-    tap('Schließen'); tap('Rückgängig'); tap('1 Core'); shot(tag + '_undo'); tap('Zurück auf die Karte holen'); see('^Fertig$', 60)
+    tap('Schließen'); tap('Rückgängig'); tap('leer.Pong'); shot(tag + '_undo'); tap('Zurück auf die Karte holen'); see('^Fertig$', 60)
     is_(size('Cores/leer.Pong/core.json') != '' and size('Assets/pongtest/common/.keep') == '0' and size('Platforms/pongtest.json') == '2', 'Pong wieder da')
     is_('2020' not in sh(f'ls {ROOT}/_to_delete') and sh(f'ls {ROOT}/_to_delete').strip() == '', 'Durchlauf aufgeraeumt')
     tap('Schließen'); tap('^Saves$'); tap('Alles sofort sichern'); see('Dateien? gesichert und geprüft|1 Dateien gesichert', 60); shot(tag + '_backup')

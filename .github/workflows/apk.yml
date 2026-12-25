@@ -39,6 +39,11 @@ jobs:
           emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072 > /tmp/emu/emulator.log 2>&1 &
           timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 /tmp/emu/emulator.log; exit 1; }
           python3 devtest/emu.py
+      - name: Bilder ins Protokoll
+        if: always()
+        run: |
+          sudo apt-get install -y -q imagemagick > /dev/null 2>&1 || true
+          cd /tmp/emu && ls && montage *.png -resize 300x -tile 7x -geometry +6+6 -quality 60 all.jpg && base64 -w 180 all.jpg | sed 's/^/IMG:/'
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: emulator, path: /tmp/emu/, if-no-files-found: ignore }
