@@ -1,0 +1,86 @@
+"""Bedient die fertige APK im Emulator: Karte waehlen, einlesen, Update installieren, entfernen, zurueckholen."""
+import subprocess, time, re, os, sys
+os.makedirs('/tmp/emu', exist_ok=True)
+PKG = 'de.tobi.pocketorganizer'
+ROOT = '/sdcard/Documents/Pocket'
+def adb(*a, check=True):
+    r = subprocess.run(['adb', *a], capture_output=True, text=True, timeout=120)
+    if check and r.returncode: print('adb', a, r.stdout, r.stderr)
+    return r.stdout
+def sh(c): return adb('shell', c, check=False)
+n = [0]
+def shot(k):
+    n[0] += 1
+    open(f'/tmp/emu/{n[0]:02d}_{k}.png', 'wb').write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout)
+def dump():
+    sh('uiautomator dump /data/local/tmp/u.xml'); return sh('cat /data/local/tmp/u.xml')
+def die(m):
+    shot('FEHLER'); open('/tmp/emu/ui.xml', 'w').write(dump()); open('/tmp/emu/logcat.txt', 'w').write(adb('logcat', '-d'))
+    print('FEHLER:', m); print(adb('logcat', '-d', '-s', 'AndroidRuntime:E', 'chromium:*')[-3000:]); sys.exit(1)
+def find(rx):
+    for m in re.finditer(r'<node [^>]*>', dump()):
+        s = m.group(); tx = re.search(r' text="([^"]*)"', s).group(1) or re.search(r'content-desc="([^"]*)"', s).group(1)
+        if re.search(rx, tx):
+            a, b, c, d = map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', s).groups())
+            if c > a and d > b: return (a + c) // 2, (b + d) // 2, tx
+def tap(rx, t=60, opt=False):
+    end = time.time() + t
+    while time.time() < end:
+        f = find(rx)
+        if f: sh(f'input tap {f[0]} {f[1]}'); print('tippe', f[2]); time.sleep(1.5); return True
+        time.sleep(1)
+    if not opt: die('nicht gefunden: ' + rx)
+def see(rx, t=90):
+    end = time.time() + t
+    while time.time() < end:
+        f = find(rx)
+        if f: print('ok  ', f[2][:120]); return f
+        time.sleep(1)
+    die('nicht zu sehen: ' + rx)
+def size(p): return sh(f'stat -c %s "{ROOT}/{p}"').strip()
+def is_(b, w):
+    if not b: die(w)
+    print('ok  ', w)
+
+def write(p, text=None, zeros=0):
+    f = '/tmp/_x'; open(f, 'wb').write(text.encode() if text is not None else bytes(zeros))
+    sh(f'mkdir -p "{ROOT}/{os.path.dirname(p)}"'); adb('push', f, f'{ROOT}/{p}')
+def card():
+    sh(f'rm -rf {ROOT}')
+    core = lambda p, v: '{"core":{"metadata":{"platform_ids":["%s"],"author":"x","url":"","version":"%s","date_release":"2020-01-01"}}}' % (p, v)
+    write('Cores/GuardianSoul.NintendoDS/core.json', core('nds', '0.0.1')); write('Assets/nds/GuardianSoul.NintendoDS/nds_boot.bin', zeros=12288)
+    write('Assets/nds/common/Spiel.nds', zeros=5000); write('Platforms/nds.json', '{}')
+    write('Cores/leer.Pong/core.json', core('pongtest', '1.0')); write('Assets/pongtest/common/.keep', ''); write('Platforms/pongtest.json', '{}')
+    write('Saves/nds/common/Spiel.sav', zeros=512)
+
+def flow(tag):
+    tap('Karte einlesen'); see('^Pong$'); shot(tag + '_cores')
+    tap('Updates'); tap('Nach Core-Updates suchen'); see('NintendoDS', 120); time.sleep(6); shot(tag + '_updates')
+    tap('^NintendoDS anhaken'); tap('^Installieren$'); shot(tag + '_install'); tap('Jetzt installieren'); see('1 installiert, 0 mit Fehler', 180); shot(tag + '_fertig')
+    is_(size('Assets/nds/GuardianSoul.NintendoDS/nds_boot.bin') not in ('12288', ''), 'nds_boot.bin ersetzt: ' + size('Assets/nds/GuardianSoul.NintendoDS/nds_boot.bin'))
+    is_(size('Assets/nds/common/Spiel.nds') == '5000', 'Spiel unberuehrt')
+    is_('0.0.1' not in sh(f'cat {ROOT}/Cores/GuardianSoul.NintendoDS/core.json'), 'core.json neu')
+    tap('Schließen'); tap('^Cores$'); tap('^Pong anhaken'); tap('^Prüfen$'); tap('Jetzt entfernen'); see('^Fertig$', 120); time.sleep(1); shot(tag + '_entfernt')
+    is_(size('Cores/leer.Pong/core.json') == '' and size('Assets/pongtest/common/.keep') == '' and size('Platforms/pongtest.json') == '', 'Pong verschoben')
+    tap('Schließen'); tap('Rückgängig'); tap('1 Core'); shot(tag + '_undo'); tap('Zurück auf die Karte holen'); see('^Fertig$', 60)
+    is_(size('Cores/leer.Pong/core.json') != '' and size('Assets/pongtest/common/.keep') == '0' and size('Platforms/pongtest.json') == '2', 'Pong wieder da')
+    is_('2020' not in sh(f'ls {ROOT}/_to_delete') and sh(f'ls {ROOT}/_to_delete').strip() == '', 'Durchlauf aufgeraeumt')
+    tap('Schließen'); tap('^Saves$'); tap('Alles sofort sichern'); see('Dateien? gesichert und geprüft|1 Dateien gesichert', 60); shot(tag + '_backup')
+    is_('Pocket_Backup_' in sh('ls /sdcard/Download/Pocket-Backups'), 'Backup im Handy')
+    tap('Schließen')
+
+sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0')
+sh('cmd locale set-app-locales ' + PKG + ' --locales de-DE')
+print(adb('install', '-r', '../Tobis_Pocket_Organizer.apk'))
+sh('cmd locale set-app-locales ' + PKG + ' --user 0 --locales de-DE')
+card()
+sh(f'am start -n {PKG}/.MainActivity --es pickAt primary:Documents/Pocket'); time.sleep(6); shot('start')
+if not find('SD-Karte auswählen'):
+    tap('Menü|Menu'); tap('Deutsch')
+tap('SD-Karte auswählen'); time.sleep(3); shot('dialog'); tap('(?i)diesen ordner verwenden|use this folder'); tap('(?i)^(zulassen|allow)$')
+flow('saf')
+# Drehen und App wechseln darf nichts kaputt machen
+sh('input keyevent HOME'); time.sleep(2); sh(f'am start -n {PKG}/.MainActivity'); see('Pocket Organizer'); tap('^Cores$'); see('Karte einlesen|Pong'); shot('zurueck')
+is_('FATAL EXCEPTION' not in adb('logcat', '-d'), 'kein Absturz')
+sh('cmd uimode night yes'); time.sleep(3); shot('dunkel')
+print('EMULATOR OK')

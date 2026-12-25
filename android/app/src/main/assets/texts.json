@@ -1,0 +1,352 @@
+{
+"allIn": [
+"Alles liegt in: {0}",
+"Everything is in: {0}",
+"Todo está en: {0}"
+],
+"busyM": [
+"Es läuft noch ein anderer Vorgang.",
+"Another operation is still running.",
+"Hay otra operación en curso."
+],
+"cancelled": [
+"Abgebrochen.",
+"Cancelled.",
+"Cancelado."
+],
+"cardGone": [
+"Die SD-Karte ist nicht erreichbar. Steckt der Kartenleser noch?",
+"The SD card is not reachable. Is the card reader still plugged in?",
+"No se puede acceder a la tarjeta SD. ¿Sigue conectado el lector?"
+],
+"deleted": [
+"Gelöscht: {0}",
+"Deleted: {0}",
+"Borrado: {0}"
+],
+"dryHead": [
+"=== VORSCHAU (es wird nichts verändert) ===",
+"=== PREVIEW (nothing is changed) ===",
+"=== VISTA PREVIA (no se cambia nada) ==="
+],
+"emptyZip": [
+"Im Release-ZIP liegt nichts für die Karte.",
+"The release ZIP contains nothing for the card.",
+"El ZIP no contiene nada para la tarjeta."
+],
+"execHead": [
+"=== AUSFÜHRUNG -> {0} ===",
+"=== EXECUTION -> {0} ===",
+"=== EJECUCIÓN -> {0} ==="
+],
+"fileListDone": [
+"  Dateien aus dem Release von {0}: {1} verschoben",
+"  Files from the release of {0}: {1} moved",
+"  Archivos del release de {0}: {1} movidos"
+],
+"hAlso": [
+"Auch für: {0}",
+"Also for: {0}",
+"También para: {0}"
+],
+"hBaz": [
+"Spiele müssen erst mit dem BAZSET-ROM-Builder erzeugt werden",
+"Games must first be created with the BAZSET ROM builder",
+"Los juegos hay que crearlos antes con el BAZSET ROM builder"
+],
+"hBin": [
+"Nur .bin-Dateien (BIOS oder Spiel?): {0}",
+"Only .bin files (BIOS or game?): {0}",
+"Solo archivos .bin (¿BIOS o juego?): {0}"
+],
+"hEmpty": [
+"Keine Spieledateien im Assets-Ordner",
+"No game files in the Assets folder",
+"Sin archivos de juego en la carpeta Assets"
+],
+"hGames": [
+"Hat {0} Dateien ({1}) - nur der Core-Ordner würde verschoben, die Spiele bleiben",
+"Has {0} files ({1}) - only the core folder would be moved, the games stay",
+"Tiene {0} archivos ({1}): solo se movería la carpeta del core, los juegos se quedan"
+],
+"hLaunch": [
+"{0} Startdateien (JSON), aber keine davon hat ihre ROMs: die Spiele starten nicht",
+"{0} launcher files (JSON), but none of them has its ROMs: the games do not start",
+"{0} archivos de arranque (JSON), pero ninguno tiene sus ROMs: los juegos no arrancan"
+],
+"hLaunchPart": [
+"{0} von {1} Startdateien haben ihre ROMs",
+"{0} of {1} launcher files have their ROMs",
+"{0} de {1} archivos de arranque tienen sus ROMs"
+],
+"hNoAssets": [
+"Kein Assets-Ordner (Tool oder Mini-Core, braucht evtl. keine Spiele)",
+"No Assets folder (tool or mini core, may not need games)",
+"Sin carpeta Assets (herramienta o mini core, quizá no necesita juegos)"
+],
+"hNoPlat": [
+"Keine eigene Plattform (Tool / Zusatz-Core)",
+"No platform of its own (tool / extra core)",
+"Sin plataforma propia (herramienta / core extra)"
+],
+"hNotLib": [
+"Nicht in der openFPGA Library (eigener Build?)",
+"Not in the openFPGA Library (custom build?)",
+"No está en la openFPGA Library (¿build propio?)"
+],
+"hShares": [
+"Teilt Plattform mit: {0}",
+"Shares platform with: {0}",
+"Comparte plataforma con: {0}"
+],
+"infoCommon": [
+"  Info: Assets/{0}/common bleibt ({1} Dateien), nur die Startdateien des Cores werden verschoben",
+"  Info: Assets/{0}/common stays ({1} files), only the launcher files of the core are moved",
+"  Info: Assets/{0}/common se queda ({1} archivos), solo se mueven los archivos de arranque del core"
+],
+"infoStay": [
+"  Info: Assets/{0} bleibt, dort liegen {1} Spieledateien",
+"  Info: Assets/{0} stays, it contains {1} game files",
+"  Info: Assets/{0} se queda, contiene {1} archivos de juego"
+],
+"libDl": [
+"Lade Archiv von GitHub herunter ...",
+"Downloading archive from GitHub ...",
+"Descargando el archivo de GitHub ..."
+],
+"libDone": [
+"Archiv geladen: {0} Cores in der Library, {1} davon neu seit dem letzten Stand.",
+"Archive loaded: {0} cores in the library, {1} of them new since the last state.",
+"Archivo cargado: {0} cores en la library, {1} nuevos desde el último estado."
+],
+"libRead": [
+"Lese Archiv ...",
+"Reading archive ...",
+"Leyendo el archivo ..."
+],
+"noCats": [
+"Kategorien nicht geladen: {0}",
+"Categories not loaded: {0}",
+"Categorias no cargadas: {0}"
+],
+"noFileList": [
+"  Hinweis: Dateiliste von {0} nicht verfügbar (kein Internet?), zusätzliche Dateien bleiben liegen",
+"  Note: file list of {0} not available (no internet?), extra files stay",
+"  Aviso: lista de archivos de {0} no disponible, los archivos extra se quedan"
+],
+"noNetList": [
+"Hinweis: ohne Internet keine Release-Dateilisten.",
+"Note: no release file lists without internet.",
+"Aviso: sin internet no hay listas de archivos."
+],
+"planAssetsAll": [
+"Assets/{0} komplett inkl. common",
+"Assets/{0} completely incl. common",
+"Assets/{0} completo incl. common"
+],
+"planAssetsCore": [
+"Assets/{0}/{1} (common mit Spielen bleibt)",
+"Assets/{0}/{1} (common with games stays)",
+"Assets/{0}/{1} (common con juegos se queda)"
+],
+"planCore": [
+"Cores/{0}",
+"Cores/{0}",
+"Cores/{0}"
+],
+"planData": [
+"Settings, Presets und Save States dieses Cores",
+"Settings, presets and save states of this core",
+"Settings, presets y save states de este core"
+],
+"planPlat": [
+"Platforms/{0}.json und Bild",
+"Platforms/{0}.json and image",
+"Platforms/{0}.json e imagen"
+],
+"planSaves": [
+"Saves (Spielstände)",
+"Saves",
+"Saves (partidas)"
+],
+"planSavesStay": [
+"Saves bleiben liegen",
+"Saves stay in place",
+"Los saves se quedan"
+],
+"planStay": [
+"Assets und Platforms von {0} bleiben (noch genutzt von {1})",
+"Assets and platforms of {0} stay (still used by {1})",
+"Assets y platforms de {0} se quedan (usados por {1})"
+],
+"platDone": [
+"Plattform-Zuordnung geändert: {0} von {1} auf {2} (Sicherung: core.json.orig)",
+"Platform assignment changed: {0} from {1} to {2} (backup: core.json.orig)",
+"Plataforma cambiada: {0} de {1} a {2} (copia: core.json.orig)"
+],
+"platSkip": [
+"Plattform-Zuordnung übersprungen (nicht gefunden oder nur eine Plattform): {0}",
+"Platform assignment skipped (not found or only one platform): {0}",
+"Plataforma omitida (no encontrada o solo una): {0}"
+],
+"rBack": [
+"  Zurück: {0}",
+"  Restoring: {0}",
+"  Restaurando: {0}"
+],
+"rDone": [
+"  Durchlauf vollständig zurückgeholt, leerer Ordner entfernt.",
+"  Run fully restored, empty folder removed.",
+"  Ejecución restaurada por completo, carpeta vacía eliminada."
+],
+"rLeft": [
+"  {0} Dateien blieben im Durchlauf-Ordner (lagen schon auf der Karte und wurden übersprungen).",
+"  {0} files stayed in the run folder (they already existed on the card and were skipped).",
+"  {0} archivos se quedaron en la carpeta de la ejecución (ya existían en la tarjeta y se omitieron)."
+],
+"readAssets": [
+"Prüfe Assets-Ordner ... {0} von {1}  ({2})",
+"Checking Assets folders ... {0} of {1}  ({2})",
+"Revisando carpetas Assets ... {0} de {1}  ({2})"
+],
+"readCores": [
+"Lese Cores ... {0} von {1}",
+"Reading cores ... {0} of {1}",
+"Leyendo cores ... {0} de {1}"
+],
+"restoring": [
+"Hole zurück: {0}",
+"Restoring: {0}",
+"Restaurando: {0}"
+],
+"result": [
+"Ergebnis: {0} Cores, {1} Assets-Ordner, {2} Platforms-Dateien, {3} Daten-Ordner {4}, {5} Warnungen.",
+"Result: {0} cores, {1} Assets folders, {2} Platforms files, {3} data folders {4}, {5} warnings.",
+"Resultado: {0} cores, {1} carpetas Assets, {2} archivos Platforms, {3} carpetas de datos {4}, {5} avisos."
+],
+"sCreating": [
+"Erstelle {0}",
+"Creating {0}",
+"Creando {0}"
+],
+"sDoneFolder": [
+"  gesichert: {0}",
+"  backed up: {0}",
+"  copiado: {0}"
+],
+"sDoneLog": [
+"Fertig: {0} Dateien gesichert (im ZIP gezählt: {1}), {2} Fehler, ZIP-Größe {3}.",
+"Done: {0} files backed up (counted in ZIP: {1}), {2} errors, ZIP size {3}.",
+"Listo: {0} archivos copiados (contados en el ZIP: {1}), {2} errores, tamaño del ZIP {3}."
+],
+"sFailFile": [
+"  Nicht gesichert: {0}  ({1})",
+"  Not backed up: {0}  ({1})",
+"  No copiado: {0}  ({1})"
+],
+"sRestLog": [
+"Spiele zurück: {0}",
+"Restoring: {0}",
+"Restaurando: {0}"
+],
+"sRestProg": [
+"Spiele zurück ... {0} Dateien",
+"Restoring ... {0} files",
+"Restaurando ... {0} archivos"
+],
+"sRestRes": [
+"Zurückgespielt: {0} Dateien. Übersprungen weil schon vorhanden: {1}. Übersprungen (nicht erlaubter Ordner): {2}.",
+"Restored: {0} files. Skipped because they already exist: {1}. Skipped (folder not allowed): {2}.",
+"Restaurados: {0} archivos. Omitidos por existir ya: {1}. Omitidos (carpeta no permitida): {2}."
+],
+"scanLaunch": [
+"Prüfe Startdateien ... {0} von {1}  ({2})",
+"Checking launcher files ... {0} of {1}  ({2})",
+"Revisando archivos de arranque ... {0} de {1}  ({2})"
+],
+"skipJson": [
+"  Übersprungen (keine core.json): {0}",
+"  Skipped (no core.json): {0}",
+"  Omitido (sin core.json): {0}"
+],
+"skipName": [
+"  Übersprungen (ungültiger Name): {0}",
+"  Skipped (invalid name): {0}",
+"  Omitido (nombre no válido): {0}"
+],
+"stays": [
+"  Bleibt    {0}  (enthält Spielstände)",
+"  Stays     {0}  (contains saves)",
+"  Se queda  {0}  (contiene partidas)"
+],
+"uLoading": [
+"Lade die Liste der neuesten Core-Releases ...",
+"Loading the list of latest core releases ...",
+"Cargando la lista de ultimos lanzamientos ..."
+],
+"uOneM": [
+"{0} {1}: {2} Dateien geschrieben, {3} Fehler",
+"{0} {1}: {2} files written, {3} errors",
+"{0} {1}: {2} archivos escritos, {3} errores"
+],
+"vBuilder": [
+"WAHRSCHEINLICH NEIN - ROM-Builder/Tools dabei, Spiele selbst bauen",
+"PROBABLY NO - ROM builder/tools included, build the games yourself",
+"PROBABLEMENTE NO - incluye ROM builder/herramientas, crea los juegos tu mismo"
+],
+"vMixed": [
+"unklar - GitHub-Seite widersprüchlich, bitte lesen",
+"unclear - GitHub page is contradictory, please read",
+"no está claro - la página se contradice"
+],
+"vMoved": [
+"verschoben",
+"moved",
+"movido"
+],
+"vNo": [
+"NEIN - laut GitHub-Seite keine ROMs dabei",
+"NO - GitHub page says no ROMs included",
+"NO - segun GitHub no hay ROMs"
+],
+"vUnclear": [
+"unklar - keine Angabe gefunden",
+"unclear - nothing stated",
+"no está claro - sin datos"
+],
+"vWould": [
+"würde verschieben",
+"would move",
+"se movería"
+],
+"vYes": [
+"wahrscheinlich JA - GitHub-Seite erwähnt mitgelieferte Spiele",
+"probably YES - GitHub page mentions included games",
+"probablemente SI - GitHub menciona juegos incluidos"
+],
+"vZipGames": [
+"JA - ZIP enthält Spieledateien ({0} Dateien, {1})",
+"YES - ZIP contains game files ({0} files, {1})",
+"SI - el ZIP incluye juegos ({0} archivos, {1})"
+],
+"vZipLaunch": [
+"NEIN - im ZIP nur Launcher, Spiele selbst beschaffen",
+"NO - only launchers in the ZIP, get the games yourself",
+"NO - solo lanzadores en el ZIP, consigue los juegos"
+],
+"vZipNone": [
+"NEIN - keine Assets im Release",
+"NO - no assets in the release",
+"NO - sin assets en el lanzamiento"
+],
+"warnGames": [
+"  Warnung: Plattform {0} bleibt, dort liegen jetzt {1} Spieledateien",
+"  Warning: platform {0} stays, it now contains {1} game files",
+"  Aviso: la plataforma {0} se queda, ahora contiene {1} archivos de juego"
+],
+"warnUsed": [
+"  Warnung: Plattform {0} bleibt, wird noch genutzt von {1}",
+"  Warning: platform {0} stays, still used by {1}",
+"  Aviso: la plataforma {0} se queda, aún la usa {1}"
+]
+}

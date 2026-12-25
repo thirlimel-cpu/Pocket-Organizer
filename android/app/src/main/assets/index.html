@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tobis Pocket Organizer</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#16202c;--mut:#5b6776;--line:#dde3ea;--field:#e9edf2;--red:#b3342a;--redbg:#fbe6e3;--ok:#19713a;--okbg:#dff3e5;--amb:#835200;--ambbg:#fdeccb;--acc:#1f62ad;--accbg:#dcebfb;--on:#fff}
+body[data-tab=updates]{--acc:#a84e00;--accbg:#fde7cf}
+body[data-tab=saves]{--acc:#a92e61;--accbg:#fbe0ea}
+body[data-tab=undo]{--acc:#1c7243;--accbg:#dcf3e4}
+@media (prefers-color-scheme:dark){
+:root{--bg:#10151b;--card:#1a222b;--ink:#e9eef4;--mut:#9dabba;--line:#2b3642;--field:#25303b;--red:#ff9b8f;--redbg:#43201d;--ok:#86dba2;--okbg:#17372a;--amb:#f5c46d;--ambbg:#3d2f13;--acc:#8fc0fa;--accbg:#1c344f;--on:#0c1722}
+body[data-tab=updates]{--acc:#ffb572;--accbg:#46301a}
+body[data-tab=saves]{--acc:#ff9fc4;--accbg:#46222f}
+body[data-tab=undo]{--acc:#84dba6;--accbg:#1a3a28}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 Roboto,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;text-align:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+header{display:flex;align-items:center;gap:8px;padding:10px 8px 10px 16px;background:var(--accbg)}
+header h1{font-size:18px;line-height:1.2;margin:0;font-weight:700}
+header .st{font-size:13px;color:var(--mut)}
+header>div{flex:1;min-width:0}
+.ib{width:48px;height:48px;display:grid;place-items:center;border-radius:24px;flex:none}
+.ib:active,.row:active,.btn:active,.chip:active{filter:brightness(.92)}
+.ib svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 0 24px}
+section{display:none}
+section.on{display:block}
+.tools{position:sticky;top:0;z-index:3;background:var(--bg);padding:10px 12px 8px;border-bottom:1px solid var(--line)}
+.in{width:100%;height:46px;border:0;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:0 14px;user-select:text;-webkit-user-select:text}
+select.in{padding:0 8px 0 12px;text-overflow:ellipsis}
+.two{display:flex;gap:8px;margin-top:8px}
+.two>*{flex:1;min-width:0}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:8px -12px 0;padding:0 12px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{height:38px;padding:0 14px;border-radius:19px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap;font-size:14px;flex:none}
+.chip.on{background:var(--acc);color:var(--on);box-shadow:none;font-weight:600}
+.gh{display:flex;align-items:baseline;gap:8px;padding:18px 16px 6px;font-weight:700;font-size:15px}
+.gh small{color:var(--mut);font-weight:400;font-size:13px}
+.box{background:var(--card);border-radius:14px;margin:0 10px;overflow:hidden}
+.row{display:flex;align-items:center;width:100%;min-height:64px;padding:0 0 0 12px;gap:12px;border-top:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 68px}
+.row:first-child{border-top:0}
+.row .tx{flex:1;min-width:0;padding:9px 0}
+.row b{display:block;font-weight:600;font-size:15.5px;line-height:1.25;overflow-wrap:anywhere}
+.row .s{display:block;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.rm{background:var(--redbg)}
+.row.rm b{color:var(--red)}
+.ic{width:40px;height:40px;border-radius:9px;background:#18181c;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;image-rendering:pixelated;object-fit:contain;padding:2px}
+.ck{width:56px;align-self:stretch;min-height:64px;display:grid;place-items:center;flex:none}
+.ck i{width:25px;height:25px;border-radius:7px;border:2px solid var(--mut);display:grid;place-items:center}
+.ck[aria-checked=true] i{background:var(--acc);border-color:var(--acc)}
+.rm .ck[aria-checked=true] i{background:var(--red);border-color:var(--red)}
+.ck[aria-checked=true] i:after{content:"";width:6px;height:12px;border:solid var(--on);border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.tag{display:inline-block;font-size:12px;line-height:1.35;font-weight:600;border-radius:6px;padding:2px 7px;margin:4px 5px 0 0;background:var(--field);color:var(--mut);overflow-wrap:anywhere}
+.tag.g{background:var(--okbg);color:var(--ok)}.tag.r{background:var(--redbg);color:var(--red)}.tag.a{background:var(--ambbg);color:var(--amb)}
+.btn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:50px;width:100%;border-radius:14px;padding:8px 14px;background:var(--field);font-weight:600;margin-top:10px;line-height:1.25}
+.btn.p{background:var(--acc);color:var(--on)}
+.btn.d{background:var(--red);color:var(--on)}
+.btn:disabled{opacity:.45}
+.pad{padding:14px 16px}
+.pad p{margin:0 0 10px}
+.mut{color:var(--mut);font-size:14px}
+#bar{display:none;align-items:center;gap:10px;padding:8px 12px;background:var(--card);border-top:1px solid var(--line)}
+#bar.on{display:flex}
+#bar .btn{margin:0;width:auto;flex:none;padding:8px 18px}
+#bar span{flex:1;font-size:14px;line-height:1.25}
+nav{display:flex;background:var(--card);border-top:1px solid var(--line)}
+nav button{flex:1;min-height:62px;padding:7px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mut)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav span{padding:2px 18px;border-radius:15px;display:grid}
+nav .on{color:var(--acc);font-weight:700}
+nav .on span{background:var(--accbg)}
+#shade{position:fixed;inset:0;background:rgba(5,10,16,.55);z-index:10;display:none;align-items:flex-end}
+#shade.on{display:flex}
+#sheet{background:var(--card);width:100%;max-height:90%;border-radius:22px 22px 0 0;display:flex;flex-direction:column}
+#sheet h2{font-size:19px;line-height:1.25;margin:0;padding:20px 18px 8px;overflow-wrap:anywhere}
+#body{overflow-y:auto;padding:0 18px;overscroll-behavior:contain}
+#body p{margin:0 0 10px;white-space:pre-line;overflow-wrap:anywhere}
+#body ul{margin:0 0 10px;padding-left:20px}#body li{margin:3px 0;overflow-wrap:anywhere}
+#foot{padding:4px 18px 18px}
+.sw{display:flex;align-items:center;width:100%;min-height:52px;gap:12px;border-top:1px solid var(--line);font-size:15px;line-height:1.25}
+.sw span{flex:1}
+.sw i{width:46px;height:27px;border-radius:14px;background:var(--mut);position:relative;flex:none;opacity:.75}
+.sw i:after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#fff}
+.sw[aria-checked=true] i{background:var(--acc);opacity:1}.sw[aria-checked=true] i:after{left:22px}
+.log{font:12.5px/1.45 "Roboto Mono",monospace;background:var(--field);border-radius:10px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:38vh;overflow-y:auto;margin:0 0 10px;user-select:text;-webkit-user-select:text}
+.pb{height:8px;border-radius:4px;background:var(--field);overflow:hidden;margin:6px 0 14px}
+.pb i{display:block;height:100%;width:0;background:var(--acc)}
+.pb.un i{width:35%;animation:un 1.3s linear infinite}
+@keyframes un{from{margin-left:-35%}to{margin-left:100%}}
+@media (prefers-reduced-motion:reduce){.pb.un i{animation:none;width:100%;opacity:.5}}
+h3{font-size:15px;margin:6px 0}
+</style>
+</head>
+<body data-tab="cores">
+<header><div><h1>Tobis Pocket Organizer</h1><div class="st" id="card"></div></div>
+<button class="ib" id="reload"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg></button>
+<button class="ib" id="menu"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></header>
+<main id="main">
+<section id="s-none"><div class="pad"><p id="n1"></p><p class="mut" id="n2"></p><button class="btn p" id="pick"></button><button class="btn" id="again"></button><button class="btn" id="all"></button></div></section>
+<section id="s-cores"><div class="tools"><input class="in" id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="chips" id="flt"></div></div><div id="cores"></div></section>
+<section id="s-updates"><div class="tools"><select class="in" id="umode"></select><div class="two"><select class="in" id="ucat"></select><select class="in" id="uplat"></select></div><input class="in" id="uq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:8px"></div><div id="ups"></div></section>
+<section id="s-saves"><div class="tools"><div class="chips" id="dest" style="margin-top:0"></div></div><div id="saves"></div></section>
+<section id="s-undo"><div id="runs"></div></section>
+</main>
+<div id="bar"><span></span><button class="btn"></button></div>
+<nav id="nav"></nav>
+<div id="shade"><div id="sheet" role="dialog" aria-modal="true"><h2></h2><div id="body"></div><div id="foot"></div></div></div>
+<script>
+'use strict';
+const TX={
+cores:['Cores','Cores','Cores'],updates:['Updates','Updates','Updates'],saves:['Saves','Saves','Saves'],undo:['Rückgängig','Undo','Deshacer'],
+noCard:['Keine Pocket-Karte gefunden','No Pocket card found','No se encontró la tarjeta'],
+n1:['Stecke den Kartenleser mit der SD-Karte des Pocket an. Tippe dann auf „SD-Karte auswählen“, wähle die Karte und bestätige mit „Diesen Ordner verwenden“.','Plug in the card reader with your Pocket SD card. Then tap “Choose SD card”, pick the card and confirm with “Use this folder”.','Conecta el lector con la tarjeta SD del Pocket. Luego pulsa «Elegir tarjeta SD», elige la tarjeta y confirma con «Usar esta carpeta».'],
+n2:['Wichtig: die oberste Ebene der Karte wählen, nicht einen Unterordner. Android merkt sich die Erlaubnis für diese Karte.','Important: choose the top level of the card, not a subfolder. Android remembers the permission for this card.','Importante: elige el nivel superior de la tarjeta, no una subcarpeta. Android recuerda el permiso.'],
+pick:['SD-Karte auswählen','Choose SD card','Elegir tarjeta SD'],all:['Klappt nicht? Dateizugriff erlauben','Not working? Allow file access','¿No funciona? Permitir acceso'],allI:['Lässt sich die Karte dort nicht auswählen, gib der App in den Android-Einstellungen „Zugriff auf alle Dateien“. Sie findet die Karte dann von selbst und liest sie auch schneller.','If the card cannot be chosen there, give the app “All files access” in the Android settings. It then finds the card by itself and also reads it faster.','Si no puedes elegir la tarjeta, concede a la app «Acceso a todos los archivos» en los ajustes. Así la encuentra sola y la lee más rápido.'],again:['Erneut suchen','Search again','Buscar de nuevo'],
+wrong:['In diesem Ordner fehlen „Cores“ und „Assets“. Bitte die oberste Ebene der Pocket-Karte wählen.','This folder has no “Cores” and “Assets”. Please choose the top level of the Pocket card.','Esta carpeta no contiene «Cores» y «Assets». Elige el nivel superior de la tarjeta.'],
+read:['Karte einlesen','Read card','Leer tarjeta'],readHint:['Liest alle Cores und prüft, ob Spieledateien vorhanden sind. Es wird nichts verändert. Bei vielen Cores dauert das am Handy ein paar Minuten.','Reads all cores and checks for game files. Nothing is changed. With many cores this can take a few minutes on a phone.','Lee todos los cores y busca archivos de juego. No se cambia nada. Con muchos cores puede tardar unos minutos.'],
+menu:['Menü','Menu','Menú'],search:['Core, Konsole oder Beschreibung','Core, console or description','Core, consola o descripción'],
+f0:['Alle','All','Todos'],f1:['Ohne Spiele','Without games','Sin juegos'],f2:['Mit Spielen','With games','Con juegos'],f3:['Markiert','Marked','Marcados'],f5:['Mehrere pro Konsole','Several per console','Varios por consola'],
+cA:['keine Spiele','no games','sin juegos'],cB:['kein Assets-Ordner','no Assets folder','sin carpeta Assets'],cC:['nur .bin','only .bin','solo .bin'],cD:['{0} Dateien','{0} files','{0} archivos'],cE:['ohne Plattform','no platform','sin plataforma'],cF:['Startdateien ohne ROMs','launchers without ROMs','lanzadores sin ROMs'],
+noPlat:['Ohne Plattform','No platform','Sin plataforma'],nothing:['Nichts gefunden.','Nothing found.','Nada encontrado.'],
+nCores:['{0} Cores','{0} cores','{0} cores'],one:['1 Core','1 core','1 core'],
+barRm:['{0} zum Entfernen · {1}','{0} to remove · {1}','{0} para quitar · {1}'],review:['Prüfen','Review','Revisar'],
+mark:['Zum Entfernen markieren','Mark for removal','Marcar para quitar'],unmark:['Doch behalten','Keep it','Conservar'],only:['Nur diesen behalten','Keep only this one','Conservar solo este'],onlyQ:['Markiert die {0} anderen Cores von {1} zum Entfernen.','Marks the {0} other cores of {1} for removal.','Marca los otros {0} cores de {1}.'],
+main:['Nur unter {0} anzeigen','Show only under {0}','Mostrar solo en {0}'],mainQ:['Dieser Core erscheint im Pocket unter mehreren Konsolen: {0}. Danach steht er nur noch unter {1}. Die alte core.json bleibt als core.json.orig erhalten.','This core appears under several consoles: {0}. Afterwards only under {1}. The old core.json is kept as core.json.orig.','Este core aparece en varias consolas: {0}. Después solo en {1}. El core.json antiguo se guarda como core.json.orig.'],
+gh:['GitHub-Seite öffnen','Open GitHub page','Abrir GitHub'],dev:['Entwickler-Profil öffnen','Open developer profile','Abrir perfil del autor'],planH:['Beim Entfernen wird verschoben','Removal moves','Al quitar se mueve'],
+warnGames:['Die Einschätzung zu den Spieledateien stimmt nicht immer. Prüfe im Zweifel vor dem Entfernen.','The game file assessment is not always right. If in doubt, check before removing.','La evaluación de archivos de juego no siempre es correcta. Ante la duda, comprueba antes.'],
+rmT:['{0} entfernen','Remove {0}','Quitar {0}'],rmD:['{0} davon haben Spieledateien. Die Spiele in „common“ bleiben liegen.','{0} of them have game files. Games in “common” stay.','{0} tienen archivos de juego. Los juegos en «common» se quedan.'],
+rmSafe:['Nichts wird gelöscht: alles wandert in den Ordner _to_delete auf der Karte und lässt sich unter „Rückgängig“ zurückholen.','Nothing is deleted: everything moves to _to_delete on the card and can be restored under “Undo”.','No se borra nada: todo va a _to_delete en la tarjeta y se puede recuperar en «Deshacer».'],
+oA:['Assets-Ordner mitnehmen','Include Assets folders','Incluir carpetas Assets'],oP:['Platforms-Dateien mitnehmen','Include Platforms files','Incluir archivos Platforms'],oD:['Settings und Presets','Settings and presets','Ajustes y presets'],oS:['Auch Saves und Save States (Spielstände!)','Also saves and save states!','También partidas y save states'],
+prev:['Vorschau','Preview','Vista previa'],go:['Jetzt entfernen','Remove now','Quitar ahora'],back:['Zurück','Back','Atrás'],close:['Schließen','Close','Cerrar'],cancel:['Abbrechen','Cancel','Cancelar'],done:['Fertig','Done','Listo'],err:['Fehler','Error','Error'],work:['Bitte warten','Please wait','Espera'],
+keepPlug:['Kartenleser jetzt nicht abziehen.','Do not unplug the card reader now.','No desconectes el lector ahora.'],
+uGo:['Nach Core-Updates suchen','Check for core updates','Buscar actualizaciones'],uHint:['Vergleicht deine Karte mit der Library und zeigt Updates und neue Cores. Es wird noch nichts installiert.','Compares your card with the library and shows updates and new cores. Nothing is installed yet.','Compara tu tarjeta con la librería. Aún no se instala nada.'],
+m0:['Updates + neue Cores (14 Tage)','Updates + new cores (14 days)','Actualizaciones + nuevos (14 días)'],m1:['Nur Updates für meine Cores','Only updates for my cores','Solo actualizaciones'],m2:['Releases: heute und gestern','Releases: today and yesterday','Lanzamientos: hoy y ayer'],m3:['Releases: letzte 7 Tage','Releases: last 7 days','Lanzamientos: 7 días'],m4:['Releases: letzte 30 Tage','Releases: last 30 days','Lanzamientos: 30 días'],m5:['Ganze Library','Whole library','Toda la librería'],
+allCat:['Alle Kategorien','All categories','Todas las categorías'],allPlat:['Alle Plattformen','All platforms','Todas las plataformas'],
+upd:['Update','Update','Actualización'],new:['nicht auf der Karte','not on the card','no está en la tarjeta'],ok:['aktuell','up to date','al día'],selUpd:['Alle Updates anhaken','Tick all updates','Marcar todas'],selNo:['Haken entfernen','Clear ticks','Quitar marcas'],
+chk:['Prüfe, ob Spiele dabei sind …','Checking for games …','Comprobando juegos …'],hyes:['Spiele dabei','games included','con juegos'],hno:['ohne Spiele','no games','sin juegos'],hmaybe:['Spiele unklar','games unclear','no está claro'],
+barUp:['{0} angehakt','{0} ticked','{0} marcados'],inst:['Installieren','Install','Instalar'],instT:['{0} installieren','Install {0}','Instalar {0}'],instQ:['Alle Dateien des Releases ersetzen gleichnamige Dateien auf der Karte. Deine eigenen Spiele, BIOS-Dateien und Saves bleiben unberührt.','All files of the release replace files of the same name. Your own games, BIOS files and saves stay untouched.','Todos los archivos del release reemplazan los del mismo nombre. Tus juegos, BIOS y partidas no se tocan.'],tools:['Tools-Ordner mitkopieren (meist unnötig)','Copy Tools folder (rarely needed)','Copiar carpeta Tools'],instNow:['Jetzt installieren','Install now','Instalar ahora'],
+instDone:['{0} installiert, {1} mit Fehler.','{0} installed, {1} with errors.','{0} instalados, {1} con errores.'],onCard:['Auf der Karte: {0}','On the card: {0}','En la tarjeta: {0}'],latest:['Neueste Version: {0} vom {1}','Latest version: {0}, {1}','Última versión: {0}, {1}'],
+dPhone:['Ziel: Handy','Target: phone','Destino: teléfono'],dCard:['Ziel: SD-Karte','Target: SD card','Destino: tarjeta SD'],dPhoneI:['Backups landen im Handy unter Download/Pocket-Backups.','Backups go to Download/Pocket-Backups on the phone.','Las copias van a Download/Pocket-Backups en el teléfono.'],dCardI:['Backups landen auf der Karte unter Pocket-Backups. Geht die Karte kaputt, ist das Backup mit weg.','Backups go to Pocket-Backups on the card. If the card breaks, the backup is lost too.','Las copias van a Pocket-Backups en la tarjeta. Si se rompe, se pierden también.'],
+sAll:['Alles sofort sichern','Back up everything now','Guardar todo ahora'],barS:['{0} Ordner · {1}','{0} folders · {1}','{0} carpetas · {1}'],sGo:['Sichern','Back up','Guardar'],
+gSaves:['Saves (pro Konsole)','Saves (per console)','Partidas (por consola)'],gStates:['Save States (pro Core)','Save states (per core)','Save states (por core)'],gSettings:['Settings (pro Core)','Settings (per core)','Ajustes (por core)'],gPresets:['Presets (pro Core)','Presets (per core)','Presets (por core)'],gB:['Vorhandene Backups','Existing backups','Copias existentes'],oneF:['1 Datei','1 file','1 archivo'],loadL:['Liste laden','Load list','Cargar lista'],files:['{0} Dateien','{0} files','{0} archivos'],phone:['Handy','phone','teléfono'],cardW:['SD-Karte','SD card','tarjeta SD'],
+bakOk:['{0} Dateien gesichert und geprüft.','{0} files backed up and verified.','{0} archivos guardados y comprobados.'],bakFail:['{0} Dateien ließen sich nicht sichern.','{0} files could not be backed up.','{0} archivos no se pudieron guardar.'],
+resT:['Backup zurückspielen','Restore backup','Restaurar copia'],resQ:['Spielt Saves, Save States, Settings und Presets aus diesem Backup auf die Karte zurück.','Restores saves, save states, settings and presets from this backup to the card.','Restaura partidas, save states, ajustes y presets a la tarjeta.'],over:['Vorhandene Dateien überschreiben','Overwrite existing files','Sobrescribir archivos existentes'],resGo:['Zurückspielen','Restore','Restaurar'],
+noRuns:['Es gibt nichts zurückzuholen. Entfernte Cores erscheinen hier.','Nothing to restore. Removed cores appear here.','Nada que recuperar. Los cores quitados aparecen aquí.'],runR:['Zurück auf die Karte holen','Move back to the card','Devolver a la tarjeta'],runRI:['Vorhandene Dateien werden dabei nicht überschrieben.','Existing files are not overwritten.','No se sobrescriben archivos existentes.'],runD:['Endgültig löschen','Delete permanently','Borrar definitivamente'],runDQ:['Diese {0} werden unwiderruflich gelöscht. Teste vorher am Pocket, ob alles läuft.','These {0} will be deleted for good. Test on the Pocket first.','Estos {0} se borrarán para siempre. Prueba antes en el Pocket.'],runDY:['Ja, endgültig löschen','Yes, delete permanently','Sí, borrar definitivamente'],
+lib:['Bilder und Beschreibungen aktualisieren','Update images and descriptions','Actualizar imágenes y descripciones'],libQ:['Lädt das Archiv der openFPGA Library von GitHub (etwa 30 bis 50 MB). Auf der Karte ändert sich nichts.','Downloads the openFPGA Library archive from GitHub (about 30 to 50 MB). Nothing changes on the card.','Descarga el archivo de openFPGA Library (30 a 50 MB). La tarjeta no cambia.'],libGo:['Laden','Download','Descargar'],
+web:['openFPGA Library im Browser','openFPGA Library in browser','openFPGA Library en el navegador'],eject:['Karte sicher auswerfen','Eject card safely','Expulsar tarjeta'],ejectI:['Es öffnen sich die Speicher-Einstellungen. Tippe dort neben der Karte auf das Auswerfen-Symbol.','The storage settings open. Tap the eject symbol next to the card.','Se abren los ajustes de almacenamiento. Pulsa el símbolo de expulsar.'],openS:['Einstellungen öffnen','Open settings','Abrir ajustes'],other:['Andere Karte auswählen','Choose another card','Elegir otra tarjeta'],lang:['Sprache','Language','Idioma'],
+stale:['Die Karte wurde geändert. Liste neu einlesen?','The card has changed. Read it again?','La tarjeta ha cambiado. ¿Leer de nuevo?'],offline:['Die Update-Liste ließ sich nicht laden. Bist du online?','The update list could not be loaded. Are you online?','No se pudo cargar la lista. ¿Tienes conexión?'],
+tick:['{0} anhaken','Tick {0}','Marcar {0}']};
+let L=0,card=null,tab='cores',rows=null,stale=false,filter=0,removed=new Set(),opts={assets:true,plat:true,data:true,saves:false};
+let ups=null,upSel=new Set(),pnames={},hints={},sv=null,svSel=new Set(),dest='phone',runs=null,logb=[],busy=false,sheetBack=null;
+const $=s=>document.querySelector(s);
+const t=(k,...a)=>{let s=(TX[k]||[k,k,k])[L];a.forEach((x,i)=>s=s.split('{'+i+'}').join(x));return s};
+const h=(tag,a,...c)=>{const e=document.createElement(tag);for(const k in a||{}){if(k==='on')e.onclick=a[k];else if(k==='text')e.textContent=a[k];else e.setAttribute(k,a[k])}for(const x of c.flat())if(x!=null)e.append(x);return e};
+const size=b=>{const f=(x,u)=>x.toLocaleString(['de','en','es'][L],{maximumFractionDigits:1})+' '+u;return b>=2**30?f(b/2**30,'GB'):b>=2**20?f(b/2**20,'MB'):f(b?Math.max(1,Math.round(b/1024)):0,'KB')};
+const nC=n=>n===1?t('one'):t('nCores',n);
+const nF=n=>n===1?t('oneF'):t('files',n);
+const day=d=>/^\d{4}-\d\d-\d\d/.test(d||'')?new Date(d.slice(0,10)+'T12:00').toLocaleDateString(['de','en','es'][L],{day:'numeric',month:'short',year:'numeric'}):(d||'–');
+
+/* Bruecke */
+const wait={};let seq=0;
+window.__cb=(id,j)=>{const w=wait[id];delete wait[id];if(w)w(JSON.parse(j))};
+window.__ev=(ty,j)=>{const d=JSON.parse(j);if(ty==='log'){logb.push(d)}else if(ty==='status')progress(d);else if(ty==='card')cardChanged(d)};
+async function raw(m,a){
+  if(window.Android)return new Promise(r=>{const id=String(++seq);wait[id]=r;Android.call(id,m,JSON.stringify(a||{}))});
+  const p=setInterval(async()=>{for(const e of await(await fetch('/events')).json())__ev(e.type,JSON.stringify(e.data))},120);
+  try{return await(await fetch('/api/'+m,{method:'POST',body:JSON.stringify(a||{})})).json()}finally{clearInterval(p);for(const e of await(await fetch('/events')).json())__ev(e.type,JSON.stringify(e.data))}
+}
+async function api(m,a){const r=await raw(m,a);if(!r.ok){const e=new Error(r.e);e.cancelled=r.cancelled;throw e}return r.r}
+
+/* Blatt von unten */
+function sheet(title,body,foot,back){
+  $('#sheet h2').textContent=title;$('#body').replaceChildren(...body.filter(Boolean));$('#foot').replaceChildren(...foot.filter(Boolean));
+  $('#body').scrollTop=0;sheetBack=back===undefined?closeSheet:back;$('#shade').classList.add('on');
+}
+function closeSheet(){if(busy)return;$('#shade').classList.remove('on')}
+$('#shade').onclick=e=>{if(e.target.id==='shade'&&sheetBack)sheetBack()};
+const p=(x,c)=>h('p',{text:x,class:c||''});
+const btn=(x,f,c)=>h('button',{class:'btn '+(c||''),text:x,on:f});
+const sw=(label,get,set)=>{const b=h('button',{class:'sw',role:'switch','aria-checked':get()},h('span',{text:label}),h('i'));b.onclick=()=>{set(!get());b.setAttribute('aria-checked',get())};return b};
+const logBox=()=>!logb.length?null:h('div',{class:'log',text:logb.map(x=>x.trim()).join('\n')});
+let pend=null;
+function progress(d){if(!busy)return;const s=$('#pst');if(!s)return;s.textContent=(pend||'')+d.t;const b=$('#ppb');b.classList.toggle('un',!d.of);b.firstChild.style.width=d.of?Math.min(100,100*d.n/d.of)+'%':''}
+/* Zeigt Fortschritt; Rueckgabe: Ergebnis oder undefined bei Fehler/Abbruch */
+async function work(title,fn,o={}){
+  logb=[];busy=true;pend='';
+  sheet(title,[h('p',{id:'pst',text:'…'}),h('div',{class:'pb un',id:'ppb'},h('i')),o.net?null:p(t('keepPlug'),'mut')],[o.noCancel?null:btn(t('cancel'),e=>{e.target.disabled=true;api('cancel')})],null);
+  try{const r=await fn();busy=false;if(!o.keep)closeSheet();return r===undefined?true:r}
+  catch(e){busy=false;if(e.cancelled){closeSheet();return}
+    sheet(t('err'),[p(o.err?o.err+'\n('+e.message+')':e.message),logb.length?logBox():null],[btn(t('close'),closeSheet,'p')]);return}
+}
+
+/* Karte und Navigation */
+const ICO={cores:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',updates:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',saves:'<path d="M5 3h11l4 4v14H4V4a1 1 0 0 1 1-1zM8 3v5h7V3M8 21v-7h8v7"/>',undo:'<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>'};
+function texts(){
+  document.documentElement.lang=['de','en','es'][L];
+  $('#n1').textContent=t('n1');$('#n2').textContent=t('n2');$('#pick').textContent=t('pick');$('#again').textContent=t('again');$('#all').textContent=t('all');
+  $('#q').placeholder=$('#uq').placeholder=t('search');$('#q').setAttribute('aria-label',t('search'));$('#uq').setAttribute('aria-label',t('search'));
+  $('#reload').setAttribute('aria-label',t('read'));$('#menu').setAttribute('aria-label',t('menu'));
+  $('#nav').replaceChildren(...['cores','updates','saves','undo'].map(k=>{const b=h('button',{'data-k':k,on:()=>go(k)},h('span'),t(k));b.firstChild.innerHTML='<svg viewBox="0 0 24 24">'+ICO[k]+'</svg>';return b}));
+  const m=$('#umode').value||'0';$('#umode').replaceChildren(...[0,1,2,3,4,5].map(i=>h('option',{value:i,text:t('m'+i)})));$('#umode').value=m;
+  selects();
+}
+function go(k){tab=k;document.body.dataset.tab=k;$('#main').scrollTop=0;show();if(card&&!busy){if(k==='saves'&&!sv)loadSaves();if(k==='undo'&&!runs)loadRuns()}}
+function show(){
+  $('#card').textContent=card?card+(rows?' · '+nC(rows.length):''):t('noCard');
+  document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.k===tab);b.setAttribute('aria-current',b.dataset.k===tab)});
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+(card?tab:'none')));
+  if(card)({cores:drawCores,updates:drawUps,saves:drawSaves,undo:drawRuns})[tab]();
+  bar();
+}
+function reset(){rows=ups=sv=runs=null;removed.clear();upSel.clear();svSel.clear();stale=false}
+async function refreshCard(){const s=await api('init');if(s.card!==card)reset();card=s.card;show()}
+function cardChanged(){if(!busy)refreshCard()}
+async function pick(){const r=await api('host.pick');if(r==='wrong')sheet(t('noCard'),[p(t('wrong'))],[btn(t('pick'),()=>{closeSheet();pick()},'p'),btn(t('close'),closeSheet)]);reset();card=null;await refreshCard()}
+$('#pick').onclick=pick;$('#again').onclick=refreshCard;$('#all').onclick=()=>sheet(t('all'),[p(t('allI'))],[btn(t('openS'),()=>{closeSheet();api('host.allFiles')},'p'),btn(t('close'),closeSheet)]);
+$('#reload').onclick=async()=>{if(busy)return;if(!card)return refreshCard();if(tab==='cores')scan();else if(tab==='updates')loadUps(true);else if(tab==='saves')loadSaves();else loadRuns()};
+$('#menu').onclick=()=>sheet(t('menu'),[
+  btn(t('eject'),()=>sheet(t('eject'),[p(t('ejectI'))],[btn(t('openS'),()=>{closeSheet();api('host.storage')},'p'),btn(t('close'),closeSheet)])),
+  btn(t('other'),()=>{closeSheet();pick()}),
+  btn(t('lib'),()=>sheet(t('lib'),[p(t('libQ'))],[btn(t('libGo'),async()=>{if(await work(t('lib'),()=>api('library'),{net:1,keep:1})){if(rows)rows=await api('rows');show();sheet(t('done'),[logBox()],[btn(t('close'),closeSheet,'p')])}},'p'),btn(t('close'),closeSheet)])),
+  btn(t('web'),()=>api('host.open',{url:'https://openfpga-library.github.io/analogue-pocket/'})),
+  h('h3',{text:t('lang')}),h('div',{class:'chips',style:'margin:0;padding:0 0 10px'},['Deutsch','English','Español'].map((x,i)=>h('button',{class:'chip'+(i===L?' on':''),text:x,on:async()=>{L=i;await api('lang',{i});hints={};if(rows)rows=await api('rows');texts();closeSheet();show()}})))],
+  [btn(t('close'),closeSheet)]);
+
+/* Cores */
+const SW=['#466ea0','#965050','#508c64','#8c6e3c','#6e5596','#3c828c','#965a82','#646464'];
+function icon(n,b64){if(b64)return h('img',{class:'ic',alt:'',src:'data:image/png;base64,'+b64});
+  const i=n.indexOf('.');let x=0;for(const c of n.slice(0,i<0?n.length:i))x=(x*31+c.charCodeAt(0))%997;return h('span',{class:'ic',style:'background:'+SW[x%8],'aria-hidden':'true',text:n.slice(i+1,i+3).toUpperCase()})}
+const nm=n=>{const i=n.indexOf('.');return i<0?[n,'']:[n.slice(i+1),n.slice(0,i)]};
+const catTag=r=>h('span',{class:'tag '+({D:'g',F:'a',C:'a',A:'r'}[r.cat]||''),text:r.cat==='D'?nF(r.g):t('c'+r.cat)});
+const start=(title,hint,f)=>h('div',{class:'pad'},p(hint,'mut'),btn(title,f,'p'));
+async function scan(){const r=await work(t('read'),()=>api('scan'));if(r){rows=r;stale=false;for(const n of [...removed])if(!rows.some(x=>x.n===n))removed.delete(n)}show()}
+function toggle(set,k,el,cls){set.has(k)?set.delete(k):set.add(k);const on=set.has(k);el.querySelector('.ck').setAttribute('aria-checked',on);if(cls)el.classList.toggle(cls,on);bar()}
+function row(key,set,cls,ic,name,subs,open){
+  const el=h('div',{class:'row'+(cls&&set.has(key)?' '+cls:'')},ic,h('button',{class:'tx',on:open},h('b',{text:name}),subs));
+  el.append(h('button',{class:'ck',role:'checkbox','aria-checked':set.has(key),'aria-label':t('tick',name),on:()=>toggle(set,key,el,cls)},h('i')));return el}
+const visible=()=>{const q=$('#q').value.trim().toLowerCase();return rows.filter(r=>(!q||(r.n+' '+r.d+' '+r.own.join(' ')+' '+r.pn).toLowerCase().includes(q))&&(filter===0||(filter===1&&r.cat!=='D')||(filter===2&&r.cat==='D')||(filter===3&&removed.has(r.n))||(filter===5&&r.multi)))};
+function drawCores(){
+  const box=$('#cores');$('#s-cores .tools').hidden=!rows;
+  if(!rows){box.replaceChildren(start(t('read'),t('readHint'),scan));return}
+  $('#flt').replaceChildren(...[0,1,2,3,5].map(i=>h('button',{class:'chip'+(filter===i?' on':''),text:t('f'+i)+(i===3&&removed.size?' ('+removed.size+')':''),'aria-pressed':filter===i,on:()=>{filter=i;$('#main').scrollTop=0;drawCores()}})));
+  const g=new Map();for(const r of visible()){if(!g.has(r.p))g.set(r.p,[]);g.get(r.p).push(r)}
+  const out=[];if(stale)out.push(start(t('read'),t('stale'),scan));
+  for(const [k,l] of [...g].sort((a,b)=>(!a[0]-!b[0])||(a[1][0].pn||'').localeCompare(b[1][0].pn||'')))
+    out.push(h('div',{class:'gh'},k?l[0].pn:t('noPlat'),h('small',{text:nC(l.length)})),h('div',{class:'box'},l.map(r=>{const [a,b]=nm(r.n);return row(r.n,removed,'rm',icon(r.n,r.img),a,[h('span',{class:'s',text:b+(r.d?' · '+r.d:'')}),catTag(r)],()=>coreSheet(r))})));
+  box.replaceChildren(...(out.length?out:[h('div',{class:'pad mut',text:t('nothing')})]));
+}
+$('#q').oninput=()=>{clearTimeout(drawCores.t);drawCores.t=setTimeout(drawCores,140)};
+async function coreSheet(r){
+  const plan=await api('plan',{name:r.n,removed:[...removed],opts}),on=removed.has(r.n),others=rows.filter(x=>x.p===r.p&&x.n!==r.n);
+  sheet(r.n,[r.d?p(r.d):null,p((r.pn||t('noPlat'))+' · '+size(r.b)+(r.v?' · '+r.v:''),'mut'),p(r.h),h('h3',{text:t('planH')}),h('ul',{},plan.map(x=>h('li',{text:x}))),p(t('warnGames'),'mut'),
+    r.gh?btn(t('gh'),()=>api('host.open',{url:r.gh})):null,r.gp&&r.gp!==r.gh?btn(t('dev'),()=>api('host.open',{url:r.gp})):null,
+    r.p&&others.length?btn(t('only'),()=>{others.forEach(x=>removed.add(x.n));removed.delete(r.n);closeSheet();show()}):null,r.p&&others.length?p(t('onlyQ',others.length,r.pn),'mut'):null,
+    r.own.length>1?btn(t('main',r.pn),()=>sheet(t('main',r.pn),[p(t('mainQ',r.own.join(', '),r.pn))],[btn(t('main',r.pn),async()=>{if(await work(r.n,()=>api('mainPlatform',{name:r.n}))){r.own=r.own.slice(0,1);stale=true;show()}},'p'),btn(t('back'),()=>coreSheet(r))],()=>coreSheet(r))):null],
+    [btn(on?t('unmark'):t('mark'),()=>{on?removed.delete(r.n):removed.add(r.n);closeSheet();drawCores();bar()},on?'p':'d'),btn(t('close'),closeSheet)]);
+}
+function removeSheet(){
+  const l=rows.filter(r=>removed.has(r.n)),d=l.filter(r=>r.cat==='D').length;
+  sheet(t('rmT',nC(l.length)),[h('ul',{},l.slice(0,30).map(r=>h('li',{text:r.n})),l.length>30?h('li',{text:'+ '+(l.length-30)}):null),d?p(t('rmD',d)):null,p(t('warnGames'),'mut'),
+    sw(t('oA'),()=>opts.assets,v=>opts.assets=v),sw(t('oP'),()=>opts.plat,v=>opts.plat=v),sw(t('oD'),()=>opts.data,v=>opts.data=v),sw(t('oS'),()=>opts.saves,v=>opts.saves=v),p(t('rmSafe'),'mut')],
+    [btn(t('prev'),()=>clean(true)),btn(t('go'),()=>clean(false),'d'),btn(t('close'),closeSheet)]);
+}
+async function clean(dry){
+  const r=await work(dry?t('prev'):t('rmT',nC(removed.size)),()=>api('cleanup',{names:[...removed],dry,opts}),{keep:1,noCancel:1});if(!r){if(!dry){stale=true;runs=null;show()}return}
+  if(!dry){rows=rows.filter(x=>!removed.has(x.n));removed.clear();stale=true;runs=sv=ups=null;upSel.clear();show()}
+  sheet(dry?t('prev'):t('done'),[logBox()],dry?[btn(t('go'),()=>clean(false),'d'),btn(t('back'),removeSheet)]:[btn(t('close'),closeSheet,'p')],dry?removeSheet:undefined);
+}
+
+/* Updates */
+async function loadUps(reload){const r=await work(t('uGo'),async()=>{const u=await api('updates',{reload:!!reload});pnames=await api('platNames');return u},{net:1,err:t('offline')});if(r){ups=r;for(const i of [...upSel])if(!ups.some(u=>u.id===i))upSel.delete(i);selects()}show()}
+const ORD=['Console','Handheld','Computer','Arcade','Arcade Multi','Others'];
+function selects(){
+  const c=$('#ucat').value,pl=$('#uplat').value;if(!ups)return;
+  const cats=[...new Set(ups.flatMap(u=>u.cats))].sort((a,b)=>(ORD.indexOf(a)+99)%99-(ORD.indexOf(b)+99)%99||a.localeCompare(b));
+  $('#ucat').replaceChildren(h('option',{value:'',text:t('allCat')}),...cats.map(x=>h('option',{value:x,text:x})));$('#ucat').value=cats.includes(c)?c:'';
+  const cc=$('#ucat').value,ps=[...new Set(ups.filter(u=>!cc||u.cats.includes(cc)).flatMap(u=>u.plats))].map(x=>[x,pnames[x]||x]).sort((a,b)=>a[1].localeCompare(b[1]));
+  $('#uplat').replaceChildren(h('option',{value:'',text:t('allPlat')}),...ps.map(x=>h('option',{value:x[0],text:x[1]})));$('#uplat').value=ps.some(x=>x[0]===pl)?pl:'';
+}
+$('#umode').onchange=$('#uplat').onchange=()=>{$('#main').scrollTop=0;drawUps()};$('#ucat').onchange=()=>{selects();drawUps()};
+$('#uq').oninput=()=>{clearTimeout(drawUps.t);drawUps.t=setTimeout(drawUps,140)};
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function upVisible(){
+  const m=+$('#umode').value,c=$('#ucat').value,pl=$('#uplat').value,q=$('#uq').value.trim().toLowerCase(),o={upd:0,new:1,ok:2};
+  return ups.filter(u=>(!c||u.cats.includes(c))&&(!pl||u.plats.includes(pl))&&(!q||(u.id+' '+u.desc+' '+u.plats.map(x=>x+' '+(pnames[x]||'')).join(' ')).toLowerCase().includes(q))&&
+    (m===5||(m===0&&(u.st==='upd'||(u.st==='new'&&u.date>=ago(14))))||(m===1&&u.st==='upd')||(m===2&&u.date>=ago(1))||(m===3&&u.date>=ago(7))||(m===4&&u.date>=ago(30))))
+    .sort((a,b)=>o[a.st]-o[b.st]||b.date.localeCompare(a.date)||a.id.localeCompare(b.id));
+}
+const hintTag=(e,x)=>{e.className='tag '+({yes:'g',no:'',maybe:'a'}[x.k]);e.textContent=t('h'+x.k)};
+let hq=[],hrun=0;
+async function pump(){while(hq.length&&hrun<4){const e=hq.shift();if(!e.isConnected)continue;hrun++;const id=e.dataset.id;
+  (async()=>{try{const x=hints[id]||await api('hint',{id});hints[id]=x;hintTag(e,x)}catch(_){e.remove()}finally{hrun--;pump()}})()}}
+const io=new IntersectionObserver(l=>{for(const x of l)if(x.isIntersecting){io.unobserve(x.target);const e=x.target.querySelector('[data-id]');if(e&&!hints[e.dataset.id])hq.push(e)}pump()},{root:$('#main'),rootMargin:'150px'});
+function drawUps(){
+  const box=$('#ups');$('#s-updates .tools').hidden=!ups;hq=[];io.disconnect();
+  if(!ups){box.replaceChildren(start(t('uGo'),t('uHint'),()=>loadUps(false)));return}
+  const l=upVisible(),nu=l.filter(u=>u.st==='upd');
+  const list=h('div',{class:'box'},l.map(u=>{const [a,b]=nm(u.id),ht=h('span',{class:'tag','data-id':u.id,text:t('chk')});if(hints[u.id])hintTag(ht,hints[u.id]);
+    const e=row(u.id,upSel,'',icon(u.id,u.img),a,[h('span',{class:'s',text:b+' · '+u.plats.map(x=>pnames[x]||x).join(', ')}),h('span',{class:'s',text:(u.st==='upd'?u.inst+' → ':'')+u.ver+' · '+day(u.date)}),h('span',{class:'tag '+(u.st==='upd'?'g':''),text:t(u.st)}),ht],()=>upSheet(u));io.observe(e);return e}));
+  box.replaceChildren(h('div',{class:'gh'},nC(l.length),h('small',{text:nu.length?nu.length+' × '+t('upd'):''})),
+    h('div',{class:'chips',style:'margin:0 0 10px'},nu.length?h('button',{class:'chip',text:t('selUpd'),on:()=>{nu.forEach(u=>upSel.add(u.id));drawUps();bar()}}):null,upSel.size?h('button',{class:'chip',text:t('selNo'),on:()=>{upSel.clear();drawUps();bar()}}):null),l.length?list:h('div',{class:'pad mut',text:t('nothing')}));
+}
+function upSheet(u){
+  const e=h('p',{text:hints[u.id]?hints[u.id].t:t('chk')});if(!hints[u.id])api('hint',{id:u.id}).then(x=>{hints[u.id]=x;e.textContent=x.t}).catch(()=>e.remove());
+  const on=upSel.has(u.id);
+  sheet(u.id,[u.desc?p(u.desc):null,p(u.plats.map(x=>pnames[x]||x).join(', ')+(u.cats.length?' · '+u.cats.join(', '):''),'mut'),p((u.st==='new'?t('new'):t('onCard',u.inst||'?'))+'\n'+t('latest',u.ver,day(u.date))),e,u.gh?btn(t('gh'),()=>api('host.open',{url:u.gh})):null],
+    [btn(on?t('selNo'):t('inst'),()=>{if(on)upSel.delete(u.id);else{upSel.add(u.id);drawUps();bar();return installSheet()}closeSheet();drawUps();bar()},on?'':'p'),btn(t('close'),closeSheet)]);
+}
+let withTools=false;
+function installSheet(){
+  const l=[...upSel];sheet(t('instT',nC(l.length)),[h('ul',{},l.slice(0,40).map(i=>{const u=ups.find(x=>x.id===i);return h('li',{text:i+'  '+(u.st==='upd'?u.inst+' → ':'')+u.ver})}),l.length>40?h('li',{text:'+ '+(l.length-40)}):null),p(t('instQ')),sw(t('tools'),()=>withTools,v=>withTools=v)],
+    [btn(t('instNow'),install,'p'),btn(t('close'),closeSheet)]);
+}
+async function install(){
+  const l=[...upSel];let ok=0,bad=[],stop=false;
+  await work(t('instT',nC(l.length)),async()=>{for(let i=0;i<l.length&&!stop;i++){pend=(i+1)+'/'+l.length+'  ';
+    try{const r=await api('install',{id:l[i],tools:withTools});if(r.failed.length)bad.push(l[i]);else{ok++;upSel.delete(l[i])}}catch(e){if(e.cancelled)stop=true;else{bad.push(l[i]);logb.push('! '+l[i]+': '+e.message);if(!(await api('init')).card)stop=true}}}},{keep:1});
+  pend='';const s=await api('state');if(s.card&&ok)try{ups=await api('updates')}catch(_){}
+  if(!s.card){reset();card=null}else if(ok&&rows)stale=true;
+  const lg=logBox();show();sheet(t('done'),[p(t('instDone',ok,bad.length)),lg],[btn(t('close'),closeSheet,'p')]);
+}
+
+/* Saves */
+async function loadSaves(){const r=await work(t('saves'),()=>api('saves'),{noCancel:1});if(r){sv=r;for(const x of [...svSel])if(!sv.saves.some(s=>s.rel===x))svSel.delete(x)}show()}
+function drawSaves(){
+  $('#s-saves .tools').hidden=!sv;const box=$('#saves');if(!sv){box.replaceChildren(start(t('loadL'),t('dPhoneI'),loadSaves));return}
+  $('#dest').replaceChildren(...['phone','card'].map(d=>h('button',{class:'chip'+(dest===d?' on':''),text:t(d==='phone'?'dPhone':'dCard'),'aria-pressed':dest===d,on:()=>{dest=d;drawSaves()}})));
+  const out=[h('div',{class:'pad'},p(t(dest==='phone'?'dPhoneI':'dCardI'),'mut'),sv.saves.length?btn(t('sAll'),()=>backup(sv.saves.map(s=>s.rel)),'p'):p(t('nothing')))];
+  if(sv.backups.length)out.push(h('div',{class:'gh'},t('gB')),h('div',{class:'box'},sv.backups.map(b=>h('button',{class:'row',on:()=>restoreSheet(b)},h('span',{class:'tx'},h('b',{text:b.name.replace(/^Pocket_Backup_(\d{4}-\d\d-\d\d)_(\d\d)-(\d\d).*$/,(_,d,a,c)=>day(d)+', '+a+':'+c)}),h('span',{class:'s',text:t(b.where==='phone'?'phone':'cardW')+' · '+size(b.bytes)}))))));
+  for(const g of ['Saves','States','Settings','Presets']){const l=sv.saves.filter(s=>s.group===g);if(l.length)out.push(h('div',{class:'gh'},t('g'+g)),h('div',{class:'box'},l.map(s=>{const e=row(s.rel,svSel,'',null,s.name,[h('span',{class:'s',text:nF(s.files)+' · '+size(s.bytes)})],()=>toggle(svSel,s.rel,e));return e})))}
+  box.replaceChildren(...out);
+}
+async function backup(rels){const r=await work(t('sGo'),()=>api('backup',{where:dest,rels}),{keep:1});if(!r)return;const lg=logBox();svSel.clear();try{sv=await api('saves')}catch(_){}show();
+  sheet(t('done'),[p(t('bakOk',r.count)+(r.fail?'\n'+t('bakFail',r.fail):'')),p(r.path,'mut'),r.fail?lg:null],[btn(t('close'),closeSheet,'p')])}
+function restoreSheet(b){let over=false;sheet(t('resT'),[p(b.name,'mut'),p(t('resQ')),sw(t('over'),()=>over,v=>over=v)],[btn(t('resGo'),async()=>{if(await work(t('resT'),()=>api('restoreBackup',{where:b.where,name:b.name,over}),{keep:1})){const lg=logBox();sv=null;show();sheet(t('done'),[lg],[btn(t('close'),()=>{closeSheet();loadSaves()},'p')])}},'p'),btn(t('close'),closeSheet)])}
+
+/* Rueckgaengig */
+async function loadRuns(){const r=await work(t('undo'),()=>api('runs'),{noCancel:1});if(r)runs=r;show()}
+const runName=n=>n.replace(/^(\d{4}-\d\d-\d\d)_(\d\d)-(\d\d).*$/,(_,d,a,b)=>day(d)+', '+a+':'+b);
+function drawRuns(){const box=$('#runs');if(!runs){box.replaceChildren(start(t('loadL'),t('rmSafe'),loadRuns));return}
+  box.replaceChildren(runs.length?h('div',{class:'box',style:'margin-top:12px'},runs.map(r=>h('button',{class:'row',on:()=>runSheet(r)},h('span',{class:'tx'},h('b',{text:runName(r.name)}),h('span',{class:'s',text:nC(r.cores.length)+' · '+size(r.bytes)}),h('span',{class:'s',text:r.cores.join(', ')}))))):h('div',{class:'pad mut',text:t('noRuns')}))}
+function runSheet(r){sheet(runName(r.name),[p(nC(r.cores.length)+' · '+size(r.bytes),'mut'),h('ul',{},r.cores.map(c=>h('li',{text:c}))),p(t('runRI'),'mut')],[btn(t('runR'),async()=>{const o=await work(t('runR'),()=>api('restoreRun',{name:r.name}),{keep:1,noCancel:1});const lg=logBox();runs=sv=ups=null;stale=true;show();if(o)sheet(t('done'),[lg],[btn(t('close'),()=>{closeSheet();loadRuns()},'p')])},'p'),
+  btn(t('runD'),()=>sheet(t('runD'),[p(t('runDQ',nC(r.cores.length)))],[btn(t('back'),()=>runSheet(r)),btn(t('runDY'),async()=>{await work(t('runD'),()=>api('deleteRun',{name:r.name}),{noCancel:1});loadRuns()},'d')],()=>runSheet(r))),btn(t('close'),closeSheet)])}
+
+/* Leiste ueber der Navigation */
+function bar(){
+  let x=null;
+  if(card&&tab==='cores'&&rows&&removed.size)x=[t('barRm',nC(removed.size),size(rows.filter(r=>removed.has(r.n)).reduce((a,r)=>a+r.b,0))),t('review'),removeSheet,'d'];
+  if(card&&tab==='updates'&&ups&&upSel.size)x=[t('barUp',nC(upSel.size)),t('inst'),installSheet,'p'];
+  if(card&&tab==='saves'&&sv&&svSel.size)x=[t('barS',svSel.size,size(sv.saves.filter(s=>svSel.has(s.rel)).reduce((a,s)=>a+s.bytes,0))),t('sGo'),()=>backup([...svSel]),'p'];
+  $('#bar').classList.toggle('on',!!x);if(x){$('#bar span').textContent=x[0];const b=$('#bar .btn');b.textContent=x[1];b.onclick=x[2];b.className='btn '+x[3]}
+  if(tab==='cores'&&rows){const c=$('#flt').children[3];if(c)c.textContent=t('f3')+(removed.size?' ('+removed.size+')':'')}
+}
+/* Zurueck-Taste: true = hier erledigt */
+window.__back=()=>{if($('#shade').classList.contains('on')){if(sheetBack)sheetBack();return true}if(tab!=='cores'){go('cores');return true}return false};
+(async()=>{const s=await api('init');L=s.lang;card=s.card;texts();show()})();
+</script>
+</body>
+</html>
