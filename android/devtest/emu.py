@@ -99,13 +99,17 @@ is_(not crash(), 'kein Absturz')
 sh('sm set-virtual-disk true'); time.sleep(4); disk = sh('sm list-disks').split()
 print('Disk', disk); sh(f'sm partition {disk[0]} public'); time.sleep(8); vol = [l for l in sh('sm list-volumes public').splitlines() if 'mounted' in l]
 print('Volume', vol); uuid = vol[0].split()[-1]
-sh('pm clear ' + PKG); sh(f'mkdir -p /storage/{uuid}/Cores /storage/{uuid}/Assets'); sh(f'am start -n {PKG}/.MainActivity --es pickAt {uuid}:'); see('Pocket Organizer'); tap('^SD-Karte auswählen$|Choose SD card$'); time.sleep(4); shot('sd_dialog')
-print('Dialog', [t for t in re.findall(r'(?:text|content-desc)="([^"]+)"', dump())]); print(re.findall(r'text="(?:USE THIS|Can)[^>]*enabled="[a-z]*"', dump()))
-sh('am force-stop com.google.android.documentsui'); sh('am force-stop ' + PKG); sh(f'appops set --uid {PKG} MANAGE_EXTERNAL_STORAGE allow'); ROOT = f'/storage/{uuid}/.'
+sh('pm clear ' + PKG); time.sleep(3); ROOT = f'/storage/{uuid}/.'
 sh(f'cp -r /sdcard/Documents/Pocket/* /storage/{uuid}/'); card2 = ROOT; print(sh(f'ls {ROOT}'))
 sh(f'rm -rf {ROOT}/Cores/GuardianSoul.NintendoDS'); write('Cores/GuardianSoul.NintendoDS/core.json', '{"core":{"metadata":{"platform_ids":["nds"],"author":"x","url":"","version":"0.0.1","date_release":"2020-01-01"}}}'); write('Assets/nds/GuardianSoul.NintendoDS/nds_boot.bin', zeros=12288)
 sh(f'rm -rf {ROOT}/_to_delete /sdcard/Documents/Pocket')
-sh(f'am start -n {PKG}/.MainActivity'); see('^Read card|^Karte einlesen'); (find('^Karte einlesen') or (tap('Menü|Menu'), tap('Deutsch'))); flow('sd')
+sh(f'am start -n {PKG}/.MainActivity'); see('Pocket Organizer'); time.sleep(2); shot('sd_start')
+# der Weg, den man am Handy geht: Knopf, Schalter in den Einstellungen, zurueck
+tap('^Dateizugriff erlauben$|^Allow file access$'); shot('erlaubnis'); tap('(?i)^allow access to manage all files$|^zugriff auf .*alle dateien.*'); sh('input keyevent BACK'); time.sleep(2)
+if not find('Pocket Organizer'): sh(f'am start -n {PKG}/.MainActivity'); time.sleep(3)
+see('^Read card|^Karte einlesen'); shot('sd_gefunden')
+if not find('^Karte einlesen'): tap('Menü|Menu'); tap('Deutsch')
+flow('sd')
 tap('^Cores$'); tap('Menü'); time.sleep(1); shot('menue'); tap('Schließen')
 sh('sm unmount ' + vol[0].split()[0]); see('Keine Pocket-Karte gefunden', 20); shot('abgezogen')
 sh('sm mount ' + vol[0].split()[0]); see('Karte einlesen', 30); print('ok   Karte wieder erkannt')
