@@ -17,6 +17,8 @@ final class Api {
         /** Ziel fuer Backups auf dem Handy. */
         Fs phone();
         String phoneDir();
+        /** Zugriff auf alle Dateien schon erlaubt? */
+        boolean allFiles();
         void working(boolean on, String title);
         Object special(String method, Map<String, Object> args) throws Exception;
     }
@@ -140,6 +142,7 @@ final class Api {
         m.put("card", core.fs == null ? null : core.fs.label());
         m.put("lang", core.lang);
         m.put("busy", busy.get());
+        m.put("all", host.allFiles());
         return m;
     }
 

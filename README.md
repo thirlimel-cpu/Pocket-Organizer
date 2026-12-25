@@ -29,3 +29,14 @@ Werkzeug zum Aufräumen der SD-Karte des Analogue Pocket (openFPGA-Cores). Läuf
 
 ## Haftung
 Nutzung auf eigene Gefahr. Keine Gewähr. Lizenz folgt.
+
+## Android-App
+
+Dieselben Funktionen gibt es als App für Android 11 und neuer, gedacht für ein Handy mit USB-C-Kartenleser. Die APK liegt unter [Releases](../../releases) (`Tobis_Pocket_Organizer.apk`).
+
+1. APK herunterladen, öffnen und die Installation aus dieser Quelle erlauben.
+2. Kartenleser anstecken, App öffnen, "Dateizugriff erlauben" antippen und für die App einschalten.
+3. Bereiche unten: Cores, Updates, Saves, Rückgängig.
+4. Vor dem Abziehen: Menü, "Karte sicher auswerfen".
+
+Unterschiede zur Windows-Version: Entfernte Cores landen immer in `_to_delete` auf der Karte. Saves-Backups gehen ins Handy (`Download/Pocket-Backups`) oder auf die Karte. Der Quellcode liegt in `android/`, GitHub Actions testet und baut bei jeder Änderung. Der Signaturschlüssel `sideload.keystore` ist absichtlich offen: APKs deshalb nur aus diesem Repo installieren.

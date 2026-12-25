@@ -4,7 +4,7 @@ os.makedirs('/tmp/emu', exist_ok=True)
 PKG = 'de.tobi.pocketorganizer'
 ROOT = '/sdcard/Documents/Pocket'
 def adb(*a, check=True):
-    r = subprocess.run(['adb', *a], capture_output=True, text=True, timeout=120)
+    r = subprocess.run(['adb', *a], capture_output=True, text=True, errors='replace', timeout=120)
     if check and r.returncode: print('adb', a, r.stdout, r.stderr)
     return r.stdout
 def sh(c): return adb('shell', c, check=False)
@@ -71,7 +71,7 @@ def flow(tag):
     tap('Schließen'); tap('Rückgängig'); tap('leer.Pong'); shot(tag + '_undo'); tap('Zurück auf die Karte holen'); see('^Fertig$', 60)
     is_(size('Cores/leer.Pong/core.json') != '' and size('Assets/pongtest/common/.keep') == '0' and size('Platforms/pongtest.json') == '2', 'Pong wieder da')
     is_('2020' not in sh(f'ls {ROOT}/_to_delete') and sh(f'ls {ROOT}/_to_delete').strip() == '', 'Durchlauf aufgeraeumt')
-    tap('Schließen'); tap('^Saves$'); tap('Alles sofort sichern'); see('Dateien? gesichert und geprüft|1 Dateien gesichert', 60); shot(tag + '_backup')
+    tap('Schließen'); tap('^Saves$'); tap('Alles sofort sichern'); see('1 Datei gesichert und geprüft', 60); shot(tag + '_backup')
     is_('Pocket_Backup_' in sh('ls /sdcard/Download/Pocket-Backups'), 'Backup im Handy')
     tap('Schließen')
 

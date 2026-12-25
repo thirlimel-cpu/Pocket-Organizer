@@ -130,6 +130,7 @@ public class Dev {
             public void findCard() { Fs f = new FileFs(card.toFile(), "POCKET"); core.fs = Core.isCard(f) ? f : null; }
             public Fs phone() { return ph; }
             public String phoneDir() { return "Download/Pocket-Backups"; }
+            public boolean allFiles() { return false; }
             public void working(boolean on, String t) { }
             public Object special(String m, Map<String, Object> a) { return true; }
         });

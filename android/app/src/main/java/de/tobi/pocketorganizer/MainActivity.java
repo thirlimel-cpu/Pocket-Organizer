@@ -93,6 +93,7 @@ public class MainActivity extends Activity implements Api.Host {
         @Override public void findCard() { a().findCard(); }
         @Override public Fs phone() { return new FileFs(Environment.getExternalStorageDirectory(), "Handy"); }
         @Override public String phoneDir() { return Environment.DIRECTORY_DOWNLOADS + "/" + Core.BACKUPS; }
+        @Override public boolean allFiles() { return Environment.isExternalStorageManager(); }
         @Override public void working(boolean on, String t) { MainActivity a = current; if (a != null) a.working(on, t); else if (!on) wake.release(); }
         @Override public Object special(String m, Map<String, Object> x) throws Exception { return a().special(m, x); }
     }
@@ -116,6 +117,7 @@ public class MainActivity extends Activity implements Api.Host {
 
     @Override public Fs phone() { return null; }
     @Override public String phoneDir() { return ""; }
+    @Override public boolean allFiles() { return Environment.isExternalStorageManager(); }
 
     @SuppressLint("WakelockTimeout")
     @Override public void working(boolean on, String title) {

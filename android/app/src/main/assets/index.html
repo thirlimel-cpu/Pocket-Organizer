@@ -103,7 +103,7 @@ h3{font-size:15px;margin:6px 0}
 <button class="ib" id="reload"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg></button>
 <button class="ib" id="menu"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></header>
 <main id="main">
-<section id="s-none"><div class="pad"><p id="n1"></p><p class="mut" id="n2"></p><button class="btn p" id="pick"></button><button class="btn" id="again"></button><button class="btn" id="all"></button></div></section>
+<section id="s-none"><div class="pad"><p id="n1"></p><p class="mut" id="n2"></p><button class="btn p" id="all"></button><button class="btn" id="again"></button><button class="btn" id="pick"></button></div></section>
 <section id="s-cores"><div class="tools"><input class="in" id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="chips" id="flt"></div></div><div id="cores"></div></section>
 <section id="s-updates"><div class="tools"><select class="in" id="umode"></select><div class="two"><select class="in" id="ucat"></select><select class="in" id="uplat"></select></div><input class="in" id="uq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:8px"></div><div id="ups"></div></section>
 <section id="s-saves"><div class="tools"><div class="chips" id="dest" style="margin-top:0"></div></div><div id="saves"></div></section>
@@ -117,9 +117,9 @@ h3{font-size:15px;margin:6px 0}
 const TX={
 cores:['Cores','Cores','Cores'],updates:['Updates','Updates','Updates'],saves:['Saves','Saves','Saves'],undo:['Rückgängig','Undo','Deshacer'],
 noCard:['Keine Pocket-Karte gefunden','No Pocket card found','No se encontró la tarjeta'],
-n1:['Stecke den Kartenleser mit der SD-Karte des Pocket an. Tippe dann auf „SD-Karte auswählen“, wähle die Karte und bestätige mit „Diesen Ordner verwenden“.','Plug in the card reader with your Pocket SD card. Then tap “Choose SD card”, pick the card and confirm with “Use this folder”.','Conecta el lector con la tarjeta SD del Pocket. Luego pulsa «Elegir tarjeta SD», elige la tarjeta y confirma con «Usar esta carpeta».'],
-n2:['Wichtig: die oberste Ebene der Karte wählen, nicht einen Unterordner. Android merkt sich die Erlaubnis für diese Karte.','Important: choose the top level of the card, not a subfolder. Android remembers the permission for this card.','Importante: elige el nivel superior de la tarjeta, no una subcarpeta. Android recuerda el permiso.'],
-pick:['SD-Karte auswählen','Choose SD card','Elegir tarjeta SD'],all:['Klappt nicht? Dateizugriff erlauben','Not working? Allow file access','¿No funciona? Permitir acceso'],allI:['Lässt sich die Karte dort nicht auswählen, gib der App in den Android-Einstellungen „Zugriff auf alle Dateien“. Sie findet die Karte dann von selbst und liest sie auch schneller.','If the card cannot be chosen there, give the app “All files access” in the Android settings. It then finds the card by itself and also reads it faster.','Si no puedes elegir la tarjeta, concede a la app «Acceso a todos los archivos» en los ajustes. Así la encuentra sola y la lee más rápido.'],again:['Erneut suchen','Search again','Buscar de nuevo'],
+n1:['Stecke den Kartenleser mit der SD-Karte des Pocket an. Beim ersten Mal braucht die App eine Erlaubnis: Tippe auf „Dateizugriff erlauben“, schalte ihn für Tobis Pocket Organizer ein und komm hierher zurück. Die Karte wird dann von selbst gefunden.','Plug in the card reader with your Pocket SD card. The first time, the app needs permission: tap “Allow file access”, switch it on for Tobis Pocket Organizer and come back here. The card is then found by itself.','Conecta el lector con la tarjeta SD del Pocket. La primera vez la app necesita permiso: pulsa «Permitir acceso a archivos», actívalo para Tobis Pocket Organizer y vuelve aquí. La tarjeta se encuentra sola.'],
+n2:['Findet die App die Karte trotzdem nicht, wähle sie von Hand aus: die oberste Ebene der Karte öffnen und „Diesen Ordner verwenden“ antippen.','If the app still does not find the card, choose it by hand: open the top level of the card and tap “Use this folder”.','Si la app no encuentra la tarjeta, elígela a mano: abre el nivel superior y pulsa «Usar esta carpeta».'],
+pick:['SD-Karte auswählen','Choose SD card','Elegir tarjeta SD'],all:['Dateizugriff erlauben','Allow file access','Permitir acceso a archivos'],again:['Erneut suchen','Search again','Buscar de nuevo'],
 wrong:['In diesem Ordner fehlen „Cores“ und „Assets“. Bitte die oberste Ebene der Pocket-Karte wählen.','This folder has no “Cores” and “Assets”. Please choose the top level of the Pocket card.','Esta carpeta no contiene «Cores» y «Assets». Elige el nivel superior de la tarjeta.'],
 read:['Karte einlesen','Read card','Leer tarjeta'],readHint:['Liest alle Cores und prüft, ob Spieledateien vorhanden sind. Es wird nichts verändert. Bei vielen Cores dauert das am Handy ein paar Minuten.','Reads all cores and checks for game files. Nothing is changed. With many cores this can take a few minutes on a phone.','Lee todos los cores y busca archivos de juego. No se cambia nada. Con muchos cores puede tardar unos minutos.'],
 menu:['Menü','Menu','Menú'],search:['Core, Konsole oder Beschreibung','Core, console or description','Core, consola o descripción'],
@@ -147,7 +147,7 @@ instDone:['{0} installiert, {1} mit Fehler.','{0} installed, {1} with errors.','
 dPhone:['Ziel: Handy','Target: phone','Destino: teléfono'],dCard:['Ziel: SD-Karte','Target: SD card','Destino: tarjeta SD'],dPhoneI:['Backups landen im Handy unter Download/Pocket-Backups.','Backups go to Download/Pocket-Backups on the phone.','Las copias van a Download/Pocket-Backups en el teléfono.'],dCardI:['Backups landen auf der Karte unter Pocket-Backups. Geht die Karte kaputt, ist das Backup mit weg.','Backups go to Pocket-Backups on the card. If the card breaks, the backup is lost too.','Las copias van a Pocket-Backups en la tarjeta. Si se rompe, se pierden también.'],
 sAll:['Alles sofort sichern','Back up everything now','Guardar todo ahora'],barS:['{0} Ordner · {1}','{0} folders · {1}','{0} carpetas · {1}'],sGo:['Sichern','Back up','Guardar'],
 gSaves:['Saves (pro Konsole)','Saves (per console)','Partidas (por consola)'],gStates:['Save States (pro Core)','Save states (per core)','Save states (por core)'],gSettings:['Settings (pro Core)','Settings (per core)','Ajustes (por core)'],gPresets:['Presets (pro Core)','Presets (per core)','Presets (por core)'],gB:['Vorhandene Backups','Existing backups','Copias existentes'],oneF:['1 Datei','1 file','1 archivo'],loadL:['Liste laden','Load list','Cargar lista'],files:['{0} Dateien','{0} files','{0} archivos'],phone:['Handy','phone','teléfono'],cardW:['SD-Karte','SD card','tarjeta SD'],
-bakOk:['{0} Dateien gesichert und geprüft.','{0} files backed up and verified.','{0} archivos guardados y comprobados.'],bakFail:['{0} Dateien ließen sich nicht sichern.','{0} files could not be backed up.','{0} archivos no se pudieron guardar.'],
+bakOk:['{0} gesichert und geprüft.','{0} backed up and verified.','{0} guardados y comprobados.'],bakFail:['{0} Dateien ließen sich nicht sichern.','{0} files could not be backed up.','{0} archivos no se pudieron guardar.'],
 resT:['Backup zurückspielen','Restore backup','Restaurar copia'],resQ:['Spielt Saves, Save States, Settings und Presets aus diesem Backup auf die Karte zurück.','Restores saves, save states, settings and presets from this backup to the card.','Restaura partidas, save states, ajustes y presets a la tarjeta.'],over:['Vorhandene Dateien überschreiben','Overwrite existing files','Sobrescribir archivos existentes'],resGo:['Zurückspielen','Restore','Restaurar'],
 noRuns:['Es gibt nichts zurückzuholen. Entfernte Cores erscheinen hier.','Nothing to restore. Removed cores appear here.','Nada que recuperar. Los cores quitados aparecen aquí.'],runR:['Zurück auf die Karte holen','Move back to the card','Devolver a la tarjeta'],runRI:['Vorhandene Dateien werden dabei nicht überschrieben.','Existing files are not overwritten.','No se sobrescriben archivos existentes.'],runD:['Endgültig löschen','Delete permanently','Borrar definitivamente'],runDQ:['Diese {0} werden unwiderruflich gelöscht. Teste vorher am Pocket, ob alles läuft.','These {0} will be deleted for good. Test on the Pocket first.','Estos {0} se borrarán para siempre. Prueba antes en el Pocket.'],runDY:['Ja, endgültig löschen','Yes, delete permanently','Sí, borrar definitivamente'],
 lib:['Bilder und Beschreibungen aktualisieren','Update images and descriptions','Actualizar imágenes y descripciones'],libQ:['Lädt das Archiv der openFPGA Library von GitHub (etwa 30 bis 50 MB). Auf der Karte ändert sich nichts.','Downloads the openFPGA Library archive from GitHub (about 30 to 50 MB). Nothing changes on the card.','Descarga el archivo de openFPGA Library (30 a 50 MB). La tarjeta no cambia.'],libGo:['Laden','Download','Descargar'],
@@ -217,10 +217,10 @@ function show(){
   bar();
 }
 function reset(){rows=ups=sv=runs=null;removed.clear();upSel.clear();svSel.clear();stale=false}
-async function refreshCard(){const s=await api('init');if(s.card!==card)reset();card=s.card;show()}
+async function refreshCard(){const s=await api('init');allow(s);if(s.card!==card)reset();card=s.card;show()}
 function cardChanged(){if(!busy)refreshCard()}
 async function pick(){const r=await api('host.pick');if(r==='wrong')sheet(t('noCard'),[p(t('wrong'))],[btn(t('pick'),()=>{closeSheet();pick()},'p'),btn(t('close'),closeSheet)]);reset();card=null;await refreshCard()}
-$('#pick').onclick=pick;$('#again').onclick=refreshCard;$('#all').onclick=()=>sheet(t('all'),[p(t('allI'))],[btn(t('openS'),()=>{closeSheet();api('host.allFiles')},'p'),btn(t('close'),closeSheet)]);
+$('#pick').onclick=pick;$('#again').onclick=refreshCard;$('#all').onclick=()=>api('host.allFiles');
 $('#reload').onclick=async()=>{if(busy)return;if(!card)return refreshCard();if(tab==='cores')scan();else if(tab==='updates')loadUps(true);else if(tab==='saves')loadSaves();else loadRuns()};
 $('#menu').onclick=()=>sheet(t('menu'),[
   btn(t('eject'),()=>sheet(t('eject'),[p(t('ejectI'))],[btn(t('openS'),()=>{closeSheet();api('host.storage')},'p'),btn(t('close'),closeSheet)])),
@@ -338,7 +338,7 @@ function drawSaves(){
   box.replaceChildren(...out);
 }
 async function backup(rels){const r=await work(t('sGo'),()=>api('backup',{where:dest,rels}),{keep:1});if(!r)return;const lg=logBox();svSel.clear();try{sv=await api('saves')}catch(_){}show();
-  sheet(t('done'),[p(t('bakOk',r.count)+(r.fail?'\n'+t('bakFail',r.fail):'')),p(r.path,'mut'),r.fail?lg:null],[btn(t('close'),closeSheet,'p')])}
+  sheet(t('done'),[p(t('bakOk',nF(r.count))+(r.fail?'\n'+t('bakFail',r.fail):'')),p(r.path,'mut'),r.fail?lg:null],[btn(t('close'),closeSheet,'p')])}
 function restoreSheet(b){let over=false;sheet(t('resT'),[p(b.name,'mut'),p(t('resQ')),sw(t('over'),()=>over,v=>over=v)],[btn(t('resGo'),async()=>{if(await work(t('resT'),()=>api('restoreBackup',{where:b.where,name:b.name,over}),{keep:1})){const lg=logBox();sv=null;show();sheet(t('done'),[lg],[btn(t('close'),()=>{closeSheet();loadSaves()},'p')])}},'p'),btn(t('close'),closeSheet)])}
 
 /* Rueckgaengig */
@@ -360,7 +360,8 @@ function bar(){
 }
 /* Zurueck-Taste: true = hier erledigt */
 window.__back=()=>{if($('#shade').classList.contains('on')){if(sheetBack)sheetBack();return true}if(tab!=='cores'){go('cores');return true}return false};
-(async()=>{const s=await api('init');L=s.lang;card=s.card;texts();show()})();
+const allow=s=>{$('#all').hidden=!!s.all;$('#pick').className='btn'+(s.all?' p':'')};
+(async()=>{const s=await api('init');allow(s);L=s.lang;card=s.card;texts();show()})();
 </script>
 </body>
 </html>
