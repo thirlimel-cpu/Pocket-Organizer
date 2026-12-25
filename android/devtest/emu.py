@@ -75,9 +75,9 @@ print(adb('install', '-r', '../Tobis_Pocket_Organizer.apk'))
 sh('cmd locale set-app-locales ' + PKG + ' --user 0 --locales de-DE')
 card()
 sh(f'am start -n {PKG}/.MainActivity --es pickAt primary:Documents/Pocket'); time.sleep(6); shot('start')
-if not find('SD-Karte auswählen'):
+if not find('^SD-Karte auswählen$'):
     tap('Menü|Menu'); tap('Deutsch')
-tap('SD-Karte auswählen'); time.sleep(3); shot('dialog'); tap('(?i)diesen ordner verwenden|use this folder'); tap('(?i)^(zulassen|allow)$')
+tap('^SD-Karte auswählen$'); time.sleep(3); shot('dialog'); tap('(?i)^(diesen ordner verwenden|use this folder)$'); tap('(?i)^(zulassen|allow)$')
 flow('saf')
 # Drehen und App wechseln darf nichts kaputt machen
 sh('input keyevent HOME'); time.sleep(2); sh(f'am start -n {PKG}/.MainActivity'); see('Pocket Organizer'); tap('^Cores$'); see('Karte einlesen|Pong'); shot('zurueck')
