@@ -1127,9 +1127,9 @@ final class Core {
         else if (bld) put(m, "no", t("vBuilder"));
         else if (hk.equals("no")) put(m, "no", t("vNo") + sn);
         else if (zk.equals("launcher")) put(m, "no", t("vZipLaunch"));
+        else if (zk.equals("none")) put(m, "no", t("vZipNone"));
         else if (hk.equals("yes")) put(m, "yes", t("vYes") + sn);
         else if (hk.equals("mixed")) put(m, "maybe", t("vMixed") + sn);
-        else if (zk.equals("none")) put(m, "no", t("vZipNone"));
         else put(m, "maybe", t("vUnclear"));
         if (!net) hintCache.put(id, m);
         return m;
