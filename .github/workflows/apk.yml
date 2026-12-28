@@ -9,7 +9,7 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     defaults: { run: { working-directory: android } }
     steps:
       - uses: actions/checkout@v4
@@ -43,7 +43,16 @@ jobs:
           truncate -s 512M /tmp/card.img; echo '2048,,7' | sfdisk -q /tmp/card.img
           L=$(sudo losetup -Pf --show /tmp/card.img); sudo mkfs.exfat -c 128K -L POCKET ${L}p1 > /dev/null; mkdir -p /tmp/k; sudo mount -t exfat -o uid=$(id -u),gid=$(id -g) ${L}p1 /tmp/k
           python3 devtest/card.py /tmp/k; sudo umount /tmp/k; sudo losetup -d $L; cp /tmp/card.img /tmp/card0.img
-          emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072 -qemu -drive if=none,id=pk,file=/tmp/card.img,format=raw,cache=writethrough -device qemu-xhci,id=xh -device usb-storage,bus=xh.0,drive=pk,removable=on > /tmp/emu/emulator.log 2>&1 &
+          ok=
+          for D in 'if=none,id=pk,file=/tmp/card.img' 'if=none,id=pk,cache=writethrough,file=/tmp/card.img' 'if=none,id=pk,driver=raw,file.driver=file,file.filename=/tmp/card.img' 'if=none,id=pk,file=/tmp/card.img,format=raw'; do
+            for X in 'qemu-xhci' 'nec-usb-xhci' 'usb-ehci'; do
+              emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072 -qemu -drive "$D" -device $X,id=xh -device usb-storage,bus=xh.0,drive=pk,removable=on > /tmp/emu/emulator.log 2>&1 &
+              P=$!; sleep 25
+              if kill -0 $P 2>/dev/null && ! grep -q 'exits abnormally' /tmp/emu/emulator.log; then ok=1; echo "EMULATOR MIT $D / $X"; break 2; fi
+              echo "GEHT NICHT $D / $X"; grep 'qemu-system' /tmp/emu/emulator.log || true; kill $P 2>/dev/null || true; sleep 22
+            done
+          done
+          [ -n "$ok" ]
           timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 /tmp/emu/emulator.log; exit 1; }
           python3 devtest/emu.py
       - name: Bilder ins Protokoll
