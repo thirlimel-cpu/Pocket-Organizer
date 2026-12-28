@@ -100,26 +100,6 @@ time.sleep(100)  # Play-Dienste starten sich nach dem ersten Hochfahren einmal n
 for i in range(2):
     print('--- Runde', i); sh('logcat -c'); choose(); tap('^Karte einlesen$'); see('^Pong', 40)
     sh('pm clear ' + PKG); time.sleep(1)
-# exFAT-Karte im USB-Leser, so wie am echten Handy
-print('USB', sh('ls /sys/bus/usb/devices; cat /sys/bus/usb/devices/*/product; pm list features | grep usb')); print(sh('sm list-disks; sm list-volumes; dumpsys usb | grep -iE "class|product|host" | head -30'))
-SKIP = True
-sh(f'am start -n {PKG}/.MainActivity'); see('Pocket Organizer'); time.sleep(2)
-if not find('^Kartenleser öffnen$'): tap('Menü|Menu'); tap('Deutsch')
-shot('usb_start')
-for v in sh('sm list-volumes public').splitlines():
-    print('Volume vorher', v)
-    if ' mounted' in v: sh('sm unmount ' + v.split()[0])
-tap('^Kartenleser öffnen$'); time.sleep(2); shot('usb_frage'); tap('(?i)^ok$'); see('Liest alle Cores', 40); shot('usb_offen')
-flow('usb')
-tap('^Cores$'); tap('Menü'); tap('Karte sicher auswerfen'); see('jetzt abziehen', 20); shot('usb_auswurf'); tap('Schließen')
-SKIP = False
-def host(c): return subprocess.run(c, shell=True, capture_output=True, text=True)
-r = host('''L=$(sudo losetup -Pf --show /tmp/card.img); M=$(sudo losetup -Prf --show /tmp/card0.img); sudo fsck.exfat -n ${L}p1; mkdir -p /tmp/k /tmp/k0; sudo mount -t exfat -o ro ${L}p1 /tmp/k; sudo mount -t exfat -o ro ${M}p1 /tmp/k0
-diff -rq /tmp/k0 /tmp/k; cat /tmp/k/Cores/GuardianSoul.NintendoDS/core.json; stat -c 'BOOT %s' /tmp/k/Assets/nds/GuardianSoul.NintendoDS/nds_boot.bin; ls /tmp/k/_to_delete; sudo umount /tmp/k /tmp/k0; sudo losetup -d $L $M''')
-print(r.stdout[:3500], r.stderr[:800])
-is_(re.search(r'clean', r.stdout), 'exFAT-Karte danach laut fsck sauber')
-is_('0.0.1' not in r.stdout.split('BOOT')[0].split('diff')[-1] and 'BOOT 12288' not in r.stdout and 'BOOT ' in r.stdout, 'Update ueber USB auf der Karte angekommen')
-is_(not re.search(r'differ', '\n'.join(l for l in r.stdout.splitlines() if 'NintendoDS' not in l and 'nds' not in l)) and 'Only in /tmp/k0' not in r.stdout, 'alles andere auf der Karte unveraendert')
 sh('pm clear ' + PKG); time.sleep(1)
 choose(); shot('start')
 flow('saf')
@@ -147,4 +127,29 @@ sh('sm unmount ' + vol[0].split()[0]); see('Keine Pocket-Karte gefunden', 20); s
 sh('sm mount ' + vol[0].split()[0]); see('Karte einlesen', 30); print('ok   Karte wieder erkannt')
 is_(not crash(), 'kein Absturz')
 sh('cmd uimode night yes'); time.sleep(3); shot('dunkel')
+# exFAT-Karte im USB-Leser, so wie am echten Handy
+print('USB', sh('ls /sys/bus/usb/devices; cat /sys/bus/usb/devices/*/product; pm list features | grep usb')); print(sh('sm list-disks; sm list-volumes; dumpsys usb | grep -iE "class|product|host" | head -30'))
+SKIP = True
+sh('sm set-virtual-disk false'); time.sleep(4); sh('pm clear ' + PKG); time.sleep(2)
+sh(f'am start -n {PKG}/.MainActivity'); see('Pocket Organizer'); time.sleep(2)
+if not find('^Kartenleser öffnen$'): tap('Menü|Menu'); tap('Deutsch')
+shot('usb_start')
+for v in sh('sm list-volumes public').splitlines():
+    print('Volume vorher', v)
+    if ' mounted' in v: sh('sm unmount ' + v.split()[0])
+tap('^Kartenleser öffnen$'); time.sleep(2); shot('usb_frage'); tap('(?i)^ok$'); see('Liest alle Cores', 40); shot('usb_offen')
+flow('usb')
+tap('^Cores$'); tap('Menü'); tap('Karte sicher auswerfen'); see('jetzt abziehen', 20); shot('usb_auswurf'); tap('Schließen')
+SKIP = False
+def host(c): return subprocess.run(c, shell=True, capture_output=True, text=True)
+r = host('''L=$(sudo losetup -Pf --show /tmp/card.img); M=$(sudo losetup -Prf --show /tmp/card0.img); sudo fsck.exfat -n ${L}p1; mkdir -p /tmp/k /tmp/k0; sudo mount -t exfat -o ro ${L}p1 /tmp/k; sudo mount -t exfat -o ro ${M}p1 /tmp/k0
+diff -rq /tmp/k0 /tmp/k; cat /tmp/k/Cores/GuardianSoul.NintendoDS/core.json; stat -c 'BOOT %s' /tmp/k/Assets/nds/GuardianSoul.NintendoDS/nds_boot.bin; ls /tmp/k/_to_delete; sudo umount /tmp/k /tmp/k0; sudo losetup -d $L $M''')
+print(r.stdout[:3500], r.stderr[:800])
+is_(re.search(r'clean', r.stdout), 'exFAT-Karte danach laut fsck sauber')
+is_('0.0.1' not in r.stdout.split('BOOT')[0].split('diff')[-1] and 'BOOT 12288' not in r.stdout and 'BOOT ' in r.stdout, 'Update ueber USB auf der Karte angekommen')
+is_(not re.search(r'differ', '\n'.join(l for l in r.stdout.splitlines() if 'NintendoDS' not in l and 'nds' not in l)) and 'Only in /tmp/k0' not in r.stdout, 'alles andere auf der Karte unveraendert')
+# wieder anstecken geht ohne neue Frage, dann im Betrieb herausziehen
+sh(f'am force-stop {PKG}'); sh(f'am start -n {PKG}/.MainActivity'); see('POCKET .exFAT.', 40); print('ok   Karte ohne neue Erlaubnis wieder da')
+adb('root'); time.sleep(4); adb('wait-for-device'); sh('echo 1 > /sys/bus/usb/devices/2-1/remove'); see('Keine Pocket-Karte gefunden', 30); shot('usb_abgezogen')
+is_(not crash(), 'kein Absturz')
 print('EMULATOR OK')
