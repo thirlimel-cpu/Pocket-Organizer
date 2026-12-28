@@ -109,7 +109,7 @@ shot('usb_start')
 for v in sh('sm list-volumes public').splitlines():
     print('Volume vorher', v)
     if ' mounted' in v: sh('sm unmount ' + v.split()[0])
-tap('^Kartenleser öffnen$'); time.sleep(2); shot('usb_frage'); tap('(?i)^ok$'); see('^Karte einlesen$', 40); shot('usb_offen')
+tap('^Kartenleser öffnen$'); time.sleep(2); shot('usb_frage'); tap('(?i)^ok$'); see('Liest alle Cores', 40); shot('usb_offen')
 flow('usb')
 tap('^Cores$'); tap('Menü'); tap('Karte sicher auswerfen'); see('jetzt abziehen', 20); shot('usb_auswurf'); tap('Schließen')
 SKIP = False
