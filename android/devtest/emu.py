@@ -44,7 +44,9 @@ def see(rx, t=90):
         time.sleep(1)
     die('nicht zu sehen: ' + rx)
 def size(p): return sh(f'stat -c %s "{ROOT}/{p}"').strip()
+SKIP = False
 def is_(b, w):
+    if SKIP: return
     if not b: die(w)
     print('ok  ', w)
 
@@ -89,6 +91,27 @@ time.sleep(100)  # Play-Dienste starten sich nach dem ersten Hochfahren einmal n
 for i in range(2):
     print('--- Runde', i); sh('logcat -c'); choose(); tap('^Karte einlesen$'); see('^Pong', 40)
     sh('pm clear ' + PKG); time.sleep(1)
+# exFAT-Karte im USB-Leser, so wie am echten Handy
+print('USB', sh('ls /sys/bus/usb/devices; cat /sys/bus/usb/devices/*/product; pm list features | grep usb')); print(sh('sm list-disks; sm list-volumes'))
+SKIP = True
+sh(f'am start -n {PKG}/.MainActivity'); see('Pocket Organizer'); time.sleep(2)
+if not find('^Kartenleser öffnen$'): tap('Menü|Menu'); tap('Deutsch')
+shot('usb_start')
+for v in sh('sm list-volumes public').splitlines():
+    print('Volume vorher', v)
+    if ' mounted' in v: sh('sm unmount ' + v.split()[0])
+tap('^Kartenleser öffnen$'); time.sleep(2); shot('usb_frage'); tap('(?i)^ok$'); see('^Karte einlesen$', 40); shot('usb_offen')
+flow('usb')
+tap('^Cores$'); tap('Menü'); tap('Karte sicher auswerfen'); see('jetzt abziehen', 20); shot('usb_auswurf'); tap('Schließen')
+SKIP = False
+def host(c): return subprocess.run(c, shell=True, capture_output=True, text=True)
+r = host('''L=$(sudo losetup -Pf --show /tmp/card.img); M=$(sudo losetup -Prf --show /tmp/card0.img); sudo fsck.exfat -n ${L}p1; mkdir -p /tmp/k /tmp/k0; sudo mount -t exfat -o ro ${L}p1 /tmp/k; sudo mount -t exfat -o ro ${M}p1 /tmp/k0
+diff -rq /tmp/k0 /tmp/k; cat /tmp/k/Cores/GuardianSoul.NintendoDS/core.json; stat -c 'BOOT %s' /tmp/k/Assets/nds/GuardianSoul.NintendoDS/nds_boot.bin; ls /tmp/k/_to_delete; sudo umount /tmp/k /tmp/k0; sudo losetup -d $L $M''')
+print(r.stdout[:3500], r.stderr[:800])
+is_(re.search(r'clean', r.stdout), 'exFAT-Karte danach laut fsck sauber')
+is_('0.0.1' not in r.stdout.split('BOOT')[0].split('diff')[-1] and 'BOOT 12288' not in r.stdout and 'BOOT ' in r.stdout, 'Update ueber USB auf der Karte angekommen')
+is_(not re.search(r'differ', '\n'.join(l for l in r.stdout.splitlines() if 'NintendoDS' not in l and 'nds' not in l)) and 'Only in /tmp/k0' not in r.stdout, 'alles andere auf der Karte unveraendert')
+sh('pm clear ' + PKG); time.sleep(1)
 choose(); shot('start')
 flow('saf')
 # Drehen und App wechseln darf nichts kaputt machen

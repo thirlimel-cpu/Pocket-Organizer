@@ -19,6 +19,8 @@ final class Api {
         String phoneDir();
         /** Zugriff auf alle Dateien schon erlaubt? */
         boolean allFiles();
+        /** Direkter Kartenleser: none, there, open, dirty. */
+        String usb();
         void working(boolean on, String title);
         Object special(String method, Map<String, Object> args) throws Exception;
     }
@@ -81,7 +83,15 @@ final class Api {
         if (!busy.compareAndSet(false, true)) throw new IOException(core.t("busyM"));
         cancel = false;
         host.working(true, m);
-        try { return locked(m, a, new Prog()); } finally { busy.set(false); host.working(false, m); }
+        try {
+            Object r;
+            try { r = locked(m, a, new Prog()); } catch (Exception e) {
+                try { if (core.fs != null) core.fs.sync(); } catch (IOException ignored) { }
+                throw e;
+            }
+            if (core.fs != null) core.fs.sync();
+            return r;
+        } finally { busy.set(false); host.working(false, m); }
     }
 
     private Object locked(String m, Map<String, Object> a, Core.Ui ui) throws Exception {
@@ -143,6 +153,7 @@ final class Api {
         m.put("lang", core.lang);
         m.put("busy", busy.get());
         m.put("all", host.allFiles());
+        m.put("usb", host.usb());
         return m;
     }
 

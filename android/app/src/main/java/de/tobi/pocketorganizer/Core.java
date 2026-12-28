@@ -799,6 +799,12 @@ final class Core {
         try (InputStream in = z.getInputStream(e); OutputStream os = fs.out(rel)) { n = copy(in, os); }
         Fs.E st = fs.stat(rel);
         if (st == null || st.size != n) throw new IOException("unvollstaendig: " + rel);
+        if (fs.verify() && e.getCrc() != -1) {
+            java.util.zip.CRC32 c = new java.util.zip.CRC32();
+            byte[] b = new byte[65536];
+            try (InputStream in = fs.in(rel)) { int k; while ((k = in.read(b)) > 0) c.update(b, 0, k); }
+            if (c.getValue() != e.getCrc()) throw new IOException("Kontrolle fehlgeschlagen: " + rel);
+        }
     }
 
     // ------------------------------------------------------------ Core-Updates

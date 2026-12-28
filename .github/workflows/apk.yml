@@ -20,9 +20,13 @@ jobs:
       - name: Logik testen (auch gegen das echte Verzeichnis)
         run: |
           J=app/src/main/java/de/tobi/pocketorganizer
-          javac -nowarn -d /tmp/cls $J/Json.java $J/Fs.java $J/FileFs.java $J/Core.java $J/Api.java devtest/de/tobi/pocketorganizer/*.java
+          javac -nowarn -d /tmp/cls $J/Json.java $J/Fs.java $J/FileFs.java $J/Core.java $J/Api.java $J/BlockDev.java $J/ExFatFs.java devtest/de/tobi/pocketorganizer/*.java
           java -cp /tmp/cls de.tobi.pocketorganizer.Dev test
           java -cp /tmp/cls de.tobi.pocketorganizer.Dev live
+      - name: exFAT gegen Linux pruefen
+        run: |
+          sudo apt-get update -q > /dev/null; sudo apt-get install -y -q exfatprogs linux-modules-extra-$(uname -r) > /dev/null || sudo apt-get install -y -q exfatprogs
+          bash devtest/exfat.sh /tmp/cls
       - name: APK bauen
         run: |
           gradle --no-daemon assembleRelease
@@ -36,7 +40,10 @@ jobs:
           export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME" /tmp/emu
           yes 2>/dev/null | sdkmanager --install emulator platform-tools 'system-images;android-34;google_apis;x86_64' > /dev/null
           echo no | avdmanager create avd -n t -k 'system-images;android-34;google_apis;x86_64' -d pixel_6a || echo no | avdmanager create avd -n t -k 'system-images;android-34;google_apis;x86_64' -d pixel_6
-          emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072 > /tmp/emu/emulator.log 2>&1 &
+          truncate -s 512M /tmp/card.img; echo '2048,,7' | sfdisk -q /tmp/card.img
+          L=$(sudo losetup -Pf --show /tmp/card.img); sudo mkfs.exfat -c 128K -L POCKET ${L}p1 > /dev/null; mkdir -p /tmp/k; sudo mount -t exfat -o uid=$(id -u),gid=$(id -g) ${L}p1 /tmp/k
+          python3 devtest/card.py /tmp/k; sudo umount /tmp/k; sudo losetup -d $L; cp /tmp/card.img /tmp/card0.img
+          emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072 -qemu -drive if=none,id=pk,file=/tmp/card.img,format=raw,cache=writethrough -device qemu-xhci,id=xh -device usb-storage,bus=xh.0,drive=pk,removable=on > /tmp/emu/emulator.log 2>&1 &
           timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 /tmp/emu/emulator.log; exit 1; }
           python3 devtest/emu.py
       - name: Bilder ins Protokoll

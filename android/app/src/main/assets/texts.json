@@ -348,5 +348,30 @@
 "  Warnung: Plattform {0} bleibt, wird noch genutzt von {1}",
 "  Warning: platform {0} stays, still used by {1}",
 "  Aviso: la plataforma {0} se queda, aún la usa {1}"
+],
+"usbNone": [
+"Kein Kartenleser gefunden. Steckt er richtig im Handy?",
+"No card reader found. Is it plugged in properly?",
+"No se encontró ningún lector. ¿Está bien conectado?"
+],
+"usbDenied": [
+"Ohne die USB-Erlaubnis kann die App die Karte nicht lesen.",
+"Without the USB permission the app cannot read the card.",
+"Sin el permiso USB la app no puede leer la tarjeta."
+],
+"usbMounted": [
+"Android hat die Karte selbst geöffnet. Tippe auf „Dateizugriff erlauben“ oder wähle die Karte von Hand aus.",
+"Android has opened the card itself. Tap “Allow file access” or choose the card by hand.",
+"Android ya abrió la tarjeta. Pulsa «Permitir acceso a archivos» o elige la tarjeta a mano."
+],
+"usbNoExfat": [
+"Auf dieser Karte ist kein exFAT-Laufwerk.",
+"There is no exFAT drive on this card.",
+"Esta tarjeta no tiene una unidad exFAT."
+],
+"usbWrong": [
+"Die Karte ist lesbar, aber die Ordner „Cores“ und „Assets“ fehlen. Ist es die Karte des Pocket?",
+"The card is readable but has no “Cores” and “Assets” folders. Is it the Pocket card?",
+"La tarjeta se lee, pero faltan las carpetas «Cores» y «Assets»."
 ]
 }

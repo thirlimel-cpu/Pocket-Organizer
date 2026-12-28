@@ -103,7 +103,7 @@ h3{font-size:15px;margin:6px 0}
 <button class="ib" id="reload"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg></button>
 <button class="ib" id="menu"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></header>
 <main id="main">
-<section id="s-none"><div class="pad"><p id="n1"></p><p class="mut" id="n2"></p><button class="btn p" id="all"></button><button class="btn" id="again"></button><button class="btn" id="pick"></button></div></section>
+<section id="s-none"><div class="pad"><p id="n1"></p><p class="mut" id="n2"></p><button class="btn p" id="usb"></button><button class="btn" id="all"></button><button class="btn" id="again"></button><button class="btn" id="pick"></button></div></section>
 <section id="s-cores"><div class="tools"><input class="in" id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="chips" id="flt"></div></div><div id="cores"></div></section>
 <section id="s-updates"><div class="tools"><select class="in" id="umode"></select><div class="two"><select class="in" id="ucat"></select><select class="in" id="uplat"></select></div><input class="in" id="uq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:8px"></div><div id="ups"></div></section>
 <section id="s-saves"><div class="tools"><div class="chips" id="dest" style="margin-top:0"></div></div><div id="saves"></div></section>
@@ -117,9 +117,9 @@ h3{font-size:15px;margin:6px 0}
 const TX={
 cores:['Cores','Cores','Cores'],updates:['Updates','Updates','Updates'],saves:['Saves','Saves','Saves'],undo:['Rückgängig','Undo','Deshacer'],
 noCard:['Keine Pocket-Karte gefunden','No Pocket card found','No se encontró la tarjeta'],
-n1:['Stecke den Kartenleser mit der SD-Karte des Pocket an. Beim ersten Mal braucht die App eine Erlaubnis: Tippe auf „Dateizugriff erlauben“, schalte ihn für Tobis Pocket Organizer ein und komm hierher zurück. Die Karte wird dann von selbst gefunden.','Plug in the card reader with your Pocket SD card. The first time, the app needs permission: tap “Allow file access”, switch it on for Tobis Pocket Organizer and come back here. The card is then found by itself.','Conecta el lector con la tarjeta SD del Pocket. La primera vez la app necesita permiso: pulsa «Permitir acceso a archivos», actívalo para Tobis Pocket Organizer y vuelve aquí. La tarjeta se encuentra sola.'],
-n2:['Findet die App die Karte trotzdem nicht, wähle sie von Hand aus: die oberste Ebene der Karte öffnen und „Diesen Ordner verwenden“ antippen.','If the app still does not find the card, choose it by hand: open the top level of the card and tap “Use this folder”.','Si la app no encuentra la tarjeta, elígela a mano: abre el nivel superior y pulsa «Usar esta carpeta».'],
-pick:['SD-Karte auswählen','Choose SD card','Elegir tarjeta SD'],all:['Dateizugriff erlauben','Allow file access','Permitir acceso a archivos'],again:['Erneut suchen','Search again','Buscar de nuevo'],
+n1:['Stecke den Kartenleser mit der SD-Karte des Pocket an und tippe auf „Kartenleser öffnen“. Meldet Android, die Karte müsse formatiert werden, lehne das bitte ab: Dabei würde alles gelöscht.','Plug in the card reader with your Pocket SD card and tap “Open card reader”. If Android says the card must be formatted, please decline: that would erase everything.','Conecta el lector con la tarjeta SD del Pocket y pulsa «Abrir lector». Si Android pide formatear la tarjeta, recházalo: se borraría todo.'],
+n2:['Zeigt Android die Karte im Dateimanager an (FAT32), nimm stattdessen „Dateizugriff erlauben“.','If Android shows the card in the file manager (FAT32), use “Allow file access” instead.','Si Android muestra la tarjeta en el gestor de archivos (FAT32), usa «Permitir acceso a archivos».'],
+pick:['SD-Karte auswählen','Choose SD card','Elegir tarjeta SD'],all:['Dateizugriff erlauben','Allow file access','Permitir acceso a archivos'],usb:['Kartenleser öffnen','Open card reader','Abrir lector'],usbW:['Karte wird geöffnet …','Opening card …','Abriendo tarjeta …'],ejOk:['Die Karte ist fertig geschrieben. Du kannst den Kartenleser jetzt abziehen.','The card is fully written. You can unplug the card reader now.','La tarjeta está lista. Ya puedes desconectar el lector.'],dirtyT:['Karte nicht sauber getrennt','Card not cleanly removed','Tarjeta no expulsada bien'],dirtyI:['Die Karte wurde irgendwann abgezogen, während noch etwas offen war. Meist ist nichts passiert. Sicherer ist es, sie vor Updates einmal am PC zu prüfen: Rechtsklick auf das Laufwerk, Eigenschaften, Tools, Prüfen.','The card was once removed while something was still open. Usually nothing happened. To be safe, check it on a PC before updating: right-click the drive, Properties, Tools, Check.','La tarjeta se retiró alguna vez con algo abierto. Normalmente no pasa nada, pero conviene comprobarla en un PC antes de actualizar.'],again:['Erneut suchen','Search again','Buscar de nuevo'],
 wrong:['In diesem Ordner fehlen „Cores“ und „Assets“. Bitte die oberste Ebene der Pocket-Karte wählen.','This folder has no “Cores” and “Assets”. Please choose the top level of the Pocket card.','Esta carpeta no contiene «Cores» y «Assets». Elige el nivel superior de la tarjeta.'],
 read:['Karte einlesen','Read card','Leer tarjeta'],readHint:['Liest alle Cores und prüft, ob Spieledateien vorhanden sind. Es wird nichts verändert. Bei vielen Cores dauert das am Handy ein paar Minuten.','Reads all cores and checks for game files. Nothing is changed. With many cores this can take a few minutes on a phone.','Lee todos los cores y busca archivos de juego. No se cambia nada. Con muchos cores puede tardar unos minutos.'],
 menu:['Menü','Menu','Menú'],search:['Core, Konsole oder Beschreibung','Core, console or description','Core, consola o descripción'],
@@ -154,7 +154,7 @@ lib:['Bilder und Beschreibungen aktualisieren','Update images and descriptions',
 web:['openFPGA Library im Browser','openFPGA Library in browser','openFPGA Library en el navegador'],eject:['Karte sicher auswerfen','Eject card safely','Expulsar tarjeta'],ejectI:['Es öffnen sich die Speicher-Einstellungen. Tippe dort neben der Karte auf das Auswerfen-Symbol.','The storage settings open. Tap the eject symbol next to the card.','Se abren los ajustes de almacenamiento. Pulsa el símbolo de expulsar.'],openS:['Einstellungen öffnen','Open settings','Abrir ajustes'],other:['Andere Karte auswählen','Choose another card','Elegir otra tarjeta'],lang:['Sprache','Language','Idioma'],
 stale:['Die Karte wurde geändert. Liste neu einlesen?','The card has changed. Read it again?','La tarjeta ha cambiado. ¿Leer de nuevo?'],offline:['Die Update-Liste ließ sich nicht laden. Bist du online?','The update list could not be loaded. Are you online?','No se pudo cargar la lista. ¿Tienes conexión?'],
 tick:['{0} anhaken','Tick {0}','Marcar {0}']};
-let L=0,card=null,tab='cores',rows=null,stale=false,filter=0,removed=new Set(),opts={assets:true,plat:true,data:true,saves:false};
+let usb='none',L=0,card=null,tab='cores',rows=null,stale=false,filter=0,removed=new Set(),opts={assets:true,plat:true,data:true,saves:false};
 let ups=null,upSel=new Set(),pnames={},hints={},sv=null,svSel=new Set(),dest='phone',runs=null,logb=[],busy=false,sheetBack=null;
 const $=s=>document.querySelector(s);
 const t=(k,...a)=>{let s=(TX[k]||[k,k,k])[L];a.forEach((x,i)=>s=s.split('{'+i+'}').join(x));return s};
@@ -201,7 +201,7 @@ async function work(title,fn,o={}){
 const ICO={cores:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',updates:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',saves:'<path d="M5 3h11l4 4v14H4V4a1 1 0 0 1 1-1zM8 3v5h7V3M8 21v-7h8v7"/>',undo:'<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>'};
 function texts(){
   document.documentElement.lang=['de','en','es'][L];
-  $('#n1').textContent=t('n1');$('#n2').textContent=t('n2');$('#pick').textContent=t('pick');$('#again').textContent=t('again');$('#all').textContent=t('all');
+  $('#n1').textContent=t('n1');$('#n2').textContent=t('n2');$('#pick').textContent=t('pick');$('#again').textContent=t('again');$('#all').textContent=t('all');$('#usb').textContent=t('usb');
   $('#q').placeholder=$('#uq').placeholder=t('search');$('#q').setAttribute('aria-label',t('search'));$('#uq').setAttribute('aria-label',t('search'));
   $('#reload').setAttribute('aria-label',t('read'));$('#menu').setAttribute('aria-label',t('menu'));
   $('#nav').replaceChildren(...['cores','updates','saves','undo'].map(k=>{const b=h('button',{'data-k':k,on:()=>go(k)},h('span'),t(k));b.firstChild.innerHTML='<svg viewBox="0 0 24 24">'+ICO[k]+'</svg>';return b}));
@@ -221,9 +221,11 @@ async function refreshCard(){const s=await api('init');allow(s);if(s.card!==card
 function cardChanged(){if(!busy)refreshCard()}
 async function pick(){const r=await api('host.pick');if(r==='wrong')sheet(t('noCard'),[p(t('wrong'))],[btn(t('pick'),()=>{closeSheet();pick()},'p'),btn(t('close'),closeSheet)]);reset();card=null;await refreshCard()}
 $('#pick').onclick=pick;$('#again').onclick=refreshCard;$('#all').onclick=()=>api('host.allFiles');
+$('#usb').onclick=async()=>{if(await work(t('usbW'),()=>api('host.usb'),{noCancel:1,net:1}))refreshCard()};
+async function eject(){try{await api('host.eject')}catch(e){return sheet(t('err'),[p(e.message)],[btn(t('close'),closeSheet,'p')])}reset();card=null;await refreshCard();sheet(t('eject'),[p(t('ejOk'))],[btn(t('close'),closeSheet,'p')])}
 $('#reload').onclick=async()=>{if(busy)return;if(!card)return refreshCard();if(tab==='cores')scan();else if(tab==='updates')loadUps(true);else if(tab==='saves')loadSaves();else loadRuns()};
 $('#menu').onclick=()=>sheet(t('menu'),[
-  btn(t('eject'),()=>sheet(t('eject'),[p(t('ejectI'))],[btn(t('openS'),()=>{closeSheet();api('host.storage')},'p'),btn(t('close'),closeSheet)])),
+  usb==='open'||usb==='dirty'?btn(t('eject'),eject):btn(t('eject'),()=>sheet(t('eject'),[p(t('ejectI'))],[btn(t('openS'),()=>{closeSheet();api('host.storage')},'p'),btn(t('close'),closeSheet)])),
   btn(t('other'),()=>{closeSheet();pick()}),
   btn(t('lib'),()=>sheet(t('lib'),[p(t('libQ'))],[btn(t('libGo'),async()=>{if(await work(t('lib'),()=>api('library'),{net:1,keep:1})){if(rows)rows=await api('rows');show();sheet(t('done'),[logBox()],[btn(t('close'),closeSheet,'p')])}},'p'),btn(t('close'),closeSheet)])),
   btn(t('web'),()=>api('host.open',{url:'https://openfpga-library.github.io/analogue-pocket/'})),
@@ -360,7 +362,7 @@ function bar(){
 }
 /* Zurueck-Taste: true = hier erledigt */
 window.__back=()=>{if($('#shade').classList.contains('on')){if(sheetBack)sheetBack();return true}if(tab!=='cores'){go('cores');return true}return false};
-const allow=s=>{$('#all').hidden=!!s.all;$('#pick').className='btn'+(s.all?' p':'')};
+const allow=s=>{$('#all').hidden=!!s.all;const was=usb;usb=s.usb;if(usb==='dirty'&&was!=='dirty')sheet(t('dirtyT'),[p(t('dirtyI'))],[btn(t('close'),closeSheet,'p')])};
 (async()=>{const s=await api('init');allow(s);L=s.lang;card=s.card;texts();show()})();
 </script>
 </body>

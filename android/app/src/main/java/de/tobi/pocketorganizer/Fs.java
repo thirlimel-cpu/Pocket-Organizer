@@ -24,4 +24,8 @@ interface Fs {
     void move(String src, String dst) throws IOException;
     void delete(String rel) throws IOException;
     String label();
+    /** Alles auf die Karte schreiben und sie als sauber kennzeichnen. */
+    default void sync() throws IOException { }
+    /** Geschriebenes zur Kontrolle zuruecklesen? */
+    default boolean verify() { return false; }
 }
