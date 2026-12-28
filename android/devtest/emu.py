@@ -29,6 +29,13 @@ def find(rx):
         if re.search(rx, tx):
             a, b, c, d = map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', s).groups())
             if c > a and d > b: return (a + c) // 2, (b + d) // 2, tx
+_find = find
+def find(rx):
+    f = _find(rx)
+    if not f:
+        w = _find("^Wait$")
+        if w and _find("isn.t responding"): sh(f'input tap {w[0]} {w[1]}'); print('(Emulator haengt, warte)'); time.sleep(5)
+    return f
 def tap(rx, t=60, opt=False):
     end = time.time() + t
     while time.time() < end:
@@ -86,7 +93,7 @@ for _ in range(120):
     time.sleep(2)
     if sh('getprop sys.boot_completed').strip() == '1': break
 time.sleep(15); adb('unroot'); time.sleep(4); adb('wait-for-device'); print(sh('pm list features | grep usb; ls -lZ /dev/bus/usb/*'))
-sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0')
+sh('settings put global hide_error_dialogs 1; settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0')
 sh('cmd locale set-app-locales ' + PKG + ' --locales de-DE')
 print(adb('install', '-r', '../Tobis_Pocket_Organizer.apk'))
 sh('cmd locale set-app-locales ' + PKG + ' --user 0 --locales de-DE')
