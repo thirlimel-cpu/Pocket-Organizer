@@ -77,6 +77,15 @@ def flow(tag):
     is_('Pocket_Backup_' in sh('ls /sdcard/Download/Pocket-Backups'), 'Backup im Handy')
     tap('Schließen')
 
+# Dem Emulator fehlt nur die Kennzeichnung "kann USB-Host", das Pixel hat sie
+adb('root'); time.sleep(4); adb('wait-for-device')
+open('/tmp/_f', 'w').write('<permissions><feature name="android.hardware.usb.host" /></permissions>')
+sh('rm -rf /data/local/tmp/perm; mkdir /data/local/tmp/perm; cp -a /system/etc/permissions/. /data/local/tmp/perm/'); adb('push', '/tmp/_f', '/data/local/tmp/perm/android.hardware.usb.host.xml')
+print(sh('chmod 644 /data/local/tmp/perm/android.hardware.usb.host.xml; chcon -R u:object_r:system_file:s0 /data/local/tmp/perm; mount -o bind /data/local/tmp/perm /system/etc/permissions && echo gebunden; setprop sys.boot_completed 0; stop; sleep 3; start'))
+for _ in range(120):
+    time.sleep(2)
+    if sh('getprop sys.boot_completed').strip() == '1': break
+time.sleep(15); adb('unroot'); time.sleep(4); adb('wait-for-device'); print(sh('pm list features | grep usb; ls -lZ /dev/bus/usb/*'))
 sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0')
 sh('cmd locale set-app-locales ' + PKG + ' --locales de-DE')
 print(adb('install', '-r', '../Tobis_Pocket_Organizer.apk'))
@@ -92,7 +101,7 @@ for i in range(2):
     print('--- Runde', i); sh('logcat -c'); choose(); tap('^Karte einlesen$'); see('^Pong', 40)
     sh('pm clear ' + PKG); time.sleep(1)
 # exFAT-Karte im USB-Leser, so wie am echten Handy
-print('USB', sh('ls /sys/bus/usb/devices; cat /sys/bus/usb/devices/*/product; pm list features | grep usb')); print(sh('sm list-disks; sm list-volumes'))
+print('USB', sh('ls /sys/bus/usb/devices; cat /sys/bus/usb/devices/*/product; pm list features | grep usb')); print(sh('sm list-disks; sm list-volumes; dumpsys usb | grep -iE "class|product|host" | head -30'))
 SKIP = True
 sh(f'am start -n {PKG}/.MainActivity'); see('Pocket Organizer'); time.sleep(2)
 if not find('^Kartenleser öffnen$'): tap('Menü|Menu'); tap('Deutsch')
