@@ -196,9 +196,9 @@ const key=r=>r[4]!==undefined?r[4]:join(dir,r[0]);
 async function go(pl,d,keep){
   const me=++seq;if(at)scrolls[at+':'+dir]=$('#main').scrollTop;
   let r;try{r=await api('list',{p:pl,dir:d})}catch(e){if(me!==seq)return;if(d&&!keep&&pl===at)return go(pl,par(d));if(QUICK.some(q=>q[2]===d))return toast('Diesen Ordner gibt es auf dem Handy nicht.');fail(e);await loadPlaces();if(at&&!place())goHome();return}
-  if(me!==seq)return;const same=at===pl&&dir===d;at=pl;dir=d;rows=r;found=null;$('#sb').hidden=true;$('#q').value='';
+  if(me!==seq)return;const same=at===pl&&dir===d,up=at===pl&&(d===''||(dir+'/').startsWith(d+'/'));at=pl;dir=d;rows=r;found=null;$('#sb').hidden=true;$('#q').value='';
   if(same){const ok=new Set(r.map(key));for(const k of [...sel])if(!ok.has(k))sel.delete(k)}else clearSel();
-  view=arrange(rows);chrome();draw(true);$('#main').scrollTop=scrolls[pl+':'+d]||0;draw(true);
+  view=arrange(rows);chrome();draw(true);$('#main').scrollTop=up&&scrolls[pl+':'+d]||0;draw(true);
 }
 const refresh=()=>at?(found?doSearch(true):go(at,dir,true)):loadPlaces().then(()=>{drawHome();chrome()});
 function clearSel(){sel.clear();anchor=null;rmode=false}
