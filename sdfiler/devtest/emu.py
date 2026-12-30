@@ -1,0 +1,129 @@
+"""Bedient SD FileR im Emulator: Von-bis, Verschieben, ZIP auf exFAT-Karte, Oeffnen, Abziehen."""
+import subprocess, time, re, os, sys
+os.makedirs('/tmp/emu', exist_ok=True)
+PKG = 'de.tobi.sdfiler'
+ROOT = '/sdcard/Documents/Pocket'
+def adb(*a, check=True):
+    r = subprocess.run(['adb', *a], capture_output=True, text=True, errors='replace', timeout=120)
+    if check and r.returncode: print('adb', a, r.stdout, r.stderr)
+    return r.stdout
+def sh(c): return adb('shell', c, check=False)
+n = [0]
+def shot(k):
+    n[0] += 1
+    open(f'/tmp/emu/{n[0]:02d}_{k}.png', 'wb').write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout)
+def dump():
+    sh('uiautomator dump /data/local/tmp/u.xml'); return sh('cat /data/local/tmp/u.xml')
+def die(m):
+    shot('FEHLER'); open('/tmp/emu/ui.xml', 'w').write(dump()); open('/tmp/emu/logcat.txt', 'w').write(adb('logcat', '-d'))
+    print('FEHLER:', m); print('SICHTBAR', [t for t in re.findall(r'(?:text|content-desc)="([^"]+)"', dump())]); crash(); print('EREIGNISSE'); print('\n'.join([l[:300] for l in adb('logcat', '-b', 'events', '-d').splitlines() if re.search('am_kill|am_proc_died|am_crash|am_anr|wm_finish_activity|wm_destroy|low_memory', l) and re.search('tobi|externalstorage|webview|documentsui', l)][-25:])); sys.exit(1)
+def crash():
+    l = adb('logcat', '-d').splitlines(); hit = False
+    for i, x in enumerate(l):
+        if 'FATAL EXCEPTION' in x or 'crash_dump' in x or 'Fatal signal' in x:
+            b = '\n'.join(y[:260] for y in l[i:i + 22]); print('ABSTURZ', b); hit = hit or PKG in b
+    return hit
+def find(rx):
+    for m in re.finditer(r'<node [^>]*>', dump()):
+        s = m.group(); tx = re.search(r' text="([^"]*)"', s).group(1) or re.search(r'content-desc="([^"]*)"', s).group(1)
+        if re.search(rx, tx):
+            a, b, c, d = map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', s).groups())
+            if c > a and d > b: return (a + c) // 2, (b + d) // 2, tx
+_find = find
+def find(rx):
+    f = _find(rx)
+    if not f:
+        w = _find("^Wait$")
+        if w and _find("isn.t responding"): sh(f'input tap {w[0]} {w[1]}'); print('(Emulator haengt, warte)'); time.sleep(5)
+    return f
+def tap(rx, t=60, opt=False):
+    end = time.time() + t
+    while time.time() < end:
+        f = find(rx)
+        if f: sh(f'input tap {f[0]} {f[1]}'); print('tippe', f[2]); time.sleep(1.5); return True
+        time.sleep(1)
+    if not opt: die('nicht gefunden: ' + rx)
+def see(rx, t=90):
+    end = time.time() + t
+    while time.time() < end:
+        f = find(rx)
+        if f: print('ok  ', f[2][:120]); return f
+        time.sleep(1)
+    die('nicht zu sehen: ' + rx)
+def size(p): return sh(f'stat -c %s "{ROOT}/{p}"').strip()
+SKIP = False
+def is_(b, w):
+    if SKIP: return
+    if not b: die(w)
+    print('ok  ', w)
+
+# Dem Emulator fehlt nur die Kennzeichnung "kann USB-Host", das Pixel hat sie
+adb('root'); time.sleep(4); adb('wait-for-device')
+open('/tmp/_f', 'w').write('<permissions><feature name="android.hardware.usb.host" /></permissions>')
+sh('rm -rf /data/local/tmp/perm; mkdir /data/local/tmp/perm; cp -a /system/etc/permissions/. /data/local/tmp/perm/'); adb('push', '/tmp/_f', '/data/local/tmp/perm/android.hardware.usb.host.xml')
+print(sh('chmod 644 /data/local/tmp/perm/android.hardware.usb.host.xml; chcon -R u:object_r:system_file:s0 /data/local/tmp/perm; mount -o bind /data/local/tmp/perm /system/etc/permissions && echo gebunden; setprop sys.boot_completed 0; stop; sleep 3; start'))
+for _ in range(120):
+    time.sleep(2)
+    if sh('getprop sys.boot_completed').strip() == '1': break
+time.sleep(15); adb('unroot'); time.sleep(4); adb('wait-for-device'); print(sh('pm list features | grep usb; ls -lZ /dev/bus/usb/*'))
+
+import hashlib, zipfile
+sh('settings put global hide_error_dialogs 1; settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0')
+D = '/sdcard/Download'
+def cnt(rx, d=D): return len([x for x in sh(f'ls -a {d}').split('\n') if re.search(rx, x)])
+sh(f'mkdir -p {D}/lang; for i in $(seq 1 80); do echo $i > "{D}/lang/Datei $i.txt"; done')
+with zipfile.ZipFile('/tmp/t.zip', 'w', zipfile.ZIP_DEFLATED) as z:
+    for i in range(30): z.writestr(f'Paket/tief/Inhalt {i}.bin', os.urandom(20000 + i))
+    z.writestr('Paket/Lies mich.txt', 'hallo')
+adb('push', '/tmp/t.zip', f'{D}/test.zip')
+print(adb('install', '-r', '../SD_FileR.apk'))
+time.sleep(100)
+sh('logcat -c'); sh(f'am start -n {PKG}/.MainActivity'); see('SD FileR'); time.sleep(2); shot('erststart')
+tap('^Dateizugriff erlauben$'); tap('(?i)^allow access to manage all files$'); sh('input keyevent BACK'); time.sleep(2)
+if not find('^Downloads$'): sh(f'am start -n {PKG}/.MainActivity')
+see('Handy-Speicher'); shot('start')
+def scroll(rx):
+    for _ in range(25):
+        if find(rx): return
+        sh('input swipe 500 1500 500 700 400'); time.sleep(.6)
+    die('nicht gescrollt: ' + rx)
+# Von-bis
+tap('^Downloads$'); tap('^lang'); tap('^Datei 3.txt auswählen$'); tap('^Von.bis auswählen$'); shot('von'); scroll('^Datei 62.txt auswählen$'); tap('^Datei 62.txt auswählen$'); see('^60 ausgewählt$'); shot('bis')
+tap('^Löschen$'); see('Insgesamt 60 Dateien'); shot('loeschen'); tap('^In den Papierkorb$'); time.sleep(3)
+is_(cnt(r'^Datei', D + '/lang') == 20 and '2' in sh(f'cat "{D}/lang/Datei 2.txt"') and cnt('^Datei 63.txt', D + '/lang') == 1, 'genau Datei 3 bis 62 im Papierkorb')
+tap('^Start$'); scroll('^Papierkorb$'); sh('input swipe 500 1500 500 500 300'); time.sleep(1)
+f = [m for m in re.finditer(r'text="Handy-Speicher"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', dump())][-1]
+sh(f'input tap {(int(f[1]) + int(f[3])) // 2} {(int(f[2]) + int(f[4])) // 2}'); tap('60 Einträge'); shot('papierkorb'); tap('^Wiederherstellen$'); time.sleep(3)
+is_(cnt(r'^Datei', D + '/lang') == 80, 'alle 80 wieder da')
+# exFAT im Leser
+tap('^Kartenleser öffnen'); time.sleep(2); tap('(?i)^ok$'); see('^POCKET', 40); shot('karte')
+# ZIP aus Downloads direkt auf die Karte
+sh('input keyevent BACK'); time.sleep(1); tap('^Downloads$'); tap('^test.zip'); see('31 Dateien'); shot('zip'); tap('^Zielordner wählen'); tap('^POCKET'); tap('^Hier entpacken$'); tap('^Direkt hierher$'); see('^Paket', 60); shot('entpackt')
+def md(u): return hashlib.md5(subprocess.run(['adb', 'exec-out', 'content', 'read', '--uri', u], capture_output=True, timeout=120).stdout).hexdigest()
+# 60 Dateien vom Handy auf die Karte verschieben
+tap('^Start$'); tap('^Downloads$'); tap('^lang'); tap('^Datei 11.txt auswählen$'); tap('^Von.bis auswählen$'); scroll('^Datei 70.txt auswählen$'); tap('^Datei 70.txt auswählen$'); see('^60 ausgewählt$')
+tap('^Verschieben$'); tap('^Start$'); tap('^POCKET'); tap('^Paket'); tap('^Hier einfügen$'); see('60 verschoben|^Datei 11', 60); time.sleep(2); shot('verschoben')
+is_(cnt(r'^Datei', D + '/lang') == 20, '60 Dateien am Handy weg')
+# Lesen durch andere Apps, direkt von der exFAT-Karte
+adb('root'); time.sleep(4); adb('wait-for-device')
+with zipfile.ZipFile('/tmp/t.zip') as z: want = hashlib.md5(z.read('Paket/tief/Inhalt 7.bin')).hexdigest()
+got = md(f'content://{PKG}.dateien/usb/Paket/tief/Inhalt%207.bin'); is_(got == want, 'andere App liest Datei von der exFAT-Karte ' + got)
+# ZIP von aussen oeffnen
+sh('input keyevent HOME'); sh(f'am start -n {PKG}/.MainActivity -a android.intent.action.VIEW -t application/zip -d content://{PKG}.dateien/int/Download/test.zip'); see('31 Dateien', 40); shot('von_aussen')
+is_(cnt(r'^test') == 1, 'ZIP nicht doppelt abgelegt')
+tap('^In eigenen Ordner entpacken$'); time.sleep(4); is_(sh(f'cat "{D}/test/Paket/Lies mich.txt"') == 'hallo', 'am Handy entpackt')
+tap('^Start$'); tap('POCKET.* auswerfen$'); see('jetzt abziehen'); shot('auswurf'); tap('^Schließen$')
+r = subprocess.run("""L=$(sudo losetup -Pf --show /tmp/card.img); sudo fsck.exfat -n ${L}p1; mkdir -p /tmp/k; sudo mount -t exfat -o ro ${L}p1 /tmp/k
+ls /tmp/k; ls /tmp/k/Paket | grep -c '^Datei'; cat "/tmp/k/Paket/Datei 70.txt" "/tmp/k/Paket/Datei 11.txt"; ls /tmp/k/Paket/tief | wc -l; find /tmp/k -name '.sdfiler*' | wc -l; ls /tmp/k/Assets/viele/common | wc -l; sudo umount /tmp/k; sudo losetup -d $L""", shell=True, capture_output=True, text=True)
+print(r.stdout, r.stderr[:500]); is_('clean' in r.stdout and r.stdout.split()[-6:] == ['60', '70', '11', '30', '0', '300'], 'Linux sieht alles richtig auf der Karte')
+# wieder da ohne Frage, dann im Betrieb abziehen
+sh(f'am force-stop {PKG}'); sh(f'am start -n {PKG}/.MainActivity'); tap('^POCKET', 40); see('^Paket'); sh('echo 1 > /sys/bus/usb/devices/2-1/remove'); see('Handy-Speicher', 30); time.sleep(1)
+is_(not find('^POCKET'), 'Karte nach dem Abziehen verschwunden'); shot('abgezogen')
+# normale Karte, die Android selbst einbindet
+sh('sm set-virtual-disk true'); time.sleep(4); disk = sh('sm list-disks').split(); sh(f'sm partition {disk[0]} public'); time.sleep(8)
+vol = [l for l in sh('sm list-volumes public').splitlines() if 'mounted' in l][0].split(); see('Virtual', 30); shot('fat')
+tap('^Downloads$'); tap('^lang auswählen$'); tap('^Kopieren$'); tap('^Start$'); tap('^Virtual'); tap('^Hier einfügen$'); time.sleep(5)
+is_(len(sh(f'ls /storage/{vol[-1]}/lang').split('\n')) == 21, 'Ordner auf FAT32-Karte kopiert')
+is_(not crash(), 'kein Absturz')
+sh('cmd uimode night yes'); time.sleep(3); tap('^Start$'); shot('dunkel')
+print('EMULATOR OK')
