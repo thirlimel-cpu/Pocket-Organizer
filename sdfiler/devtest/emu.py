@@ -106,15 +106,12 @@ def ziehe(a, b, bild=None):
     up = roh(f[0] - 200, f[1], t, 0.7)
     if bild: shot(bild)
     up(); time.sleep(1)
-def evs(): return [l.split('EV ')[1].split('"')[0] for l in adb('logcat', '-d').splitlines() if 'CONSOLE' in l and 'EV ' in l]
-# Diagnose: drei Arten, einen Finger zu simulieren
+# Ziehen: ruckartig und wie am echten Touchscreen, danach normales Scrollen
 adb('root'); time.sleep(4); adb('wait-for-device'); tap('^Downloads$'); see('^test.zip'); f, t = find('^test.zip'), find('^lang ')
-for art in ('motionevent', 'draganddrop', 'touchscreen'):
-    sh('logcat -c')
-    if art == 'motionevent': sh(f'input motionevent DOWN {f[0]} {f[1]}; sleep 0.8; input motionevent MOVE {f[0]} {f[1] - 60}; input motionevent MOVE {t[0]} {t[1]}; input motionevent UP {t[0]} {t[1]}')
-    elif art == 'draganddrop': sh(f'input draganddrop {f[0]} {f[1]} {t[0]} {t[1]} 1500')
+for art in ('ruckartig', 'touchscreen'):
+    if art == 'ruckartig': sh(f'input motionevent DOWN {f[0]} {f[1]}; sleep 0.8; input motionevent MOVE {f[0]} {f[1] - 60}; input motionevent MOVE {t[0]} {t[1]}; input motionevent UP {t[0]} {t[1]}')
     else: roh(f[0], f[1], t, 0.7)()
-    time.sleep(2); e = evs(); ziel = find('hierher'); print('---', art, 'ZIEL' if ziel else 'kein Ziel', len(e), e[:14], '...', e[-6:]); shot('diag_' + art); sh('input keyevent BACK') if ziel or find('ausgewählt') else None; time.sleep(1)
+    see('hierher', 15); shot('ziehen_' + art); print('ok  ', art); tap('^Abbrechen$')
 sh(f'am force-stop {PKG}'); sh(f'am start -n {PKG}/.MainActivity'); see('Handy-Speicher')
 # Von-bis
 tap('^Downloads$'); tap('^lang'); tap('^Datei 3.txt auswählen$'); tap('^Von.bis auswählen$'); shot('von'); scroll('^Datei 62.txt auswählen$'); tap('^Datei 62.txt auswählen$'); see('^60 ausgewählt$'); shot('bis')
@@ -154,7 +151,7 @@ tap('^Start$'); tap('^Zwei Fenster'); see('^Saves Ordner'); see('^a_rot.jpg '); 
 ziehe('^a_rot.jpg ', '^Saves Ordner', 'ziehen'); see('hierher'); shot('ablegen'); tap('^Verschieben$'); time.sleep(3)
 is_(cnt('^a_rot') == 0, 'Bild mit dem Finger auf die SD-Karte gezogen')
 tap('^Saves Ordner'); see('^a_rot.jpg '); y0 = find('^b_blau.heic ')[1]
-d = find('^▲'); sh(f'input swipe 540 {d[1]} 540 {d[1] - 450} 600'); time.sleep(1); y1 = find('^b_blau.heic ')[1]; shot('trennstrich'); is_(y0 - y1 > 300, f'Trennstrich verschiebt sich {y0} -> {y1}')
+d = find('Trennstrich'); sh(f'input swipe 540 {d[1]} 540 {d[1] - 450} 600'); time.sleep(1); y1 = find('^b_blau.heic ')[1]; shot('trennstrich'); is_(y0 - y1 > 300, f'Trennstrich verschiebt sich {y0} -> {y1}')
 sh(f'input swipe 540 {d[1] - 450} 540 {d[1]} 600'); time.sleep(1)
 tap('^a_rot.jpg '); is_(like((220, 20, 30)), 'Bild von der exFAT-Karte gross zu sehen'); shot('bild'); sh('input keyevent BACK'); time.sleep(1)
 tap('^b_blau.heic '); is_(like((20, 40, 220)), 'HEIC-Bild gross zu sehen'); sh('input keyevent BACK'); time.sleep(1); shot('nach_bild')

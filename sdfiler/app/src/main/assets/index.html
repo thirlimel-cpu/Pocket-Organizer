@@ -324,19 +324,24 @@ new ResizeObserver(()=>size0()).observe($('#wins'));
 
 /* Antippen, lange druecken, ziehen */
 let pr=null,held=false;
-const noScroll=e=>{if(pr&&pr.armed||drag)e.preventDefault()};
-function endPress(){if(!pr)return;clearTimeout(pr.tm);const P=pr.P;pr=null;if(P.lift>=0){P.lift=-1;draw(P,true)}}
+/* Ab dem langen Druck fuehren die Touch-Ereignisse: sie kommen auch dann noch an, wenn Android die Geste fuer Scrollen haelt */
+const tMove=e=>{if(!pr||!pr.armed)return;if(e.cancelable)e.preventDefault();const o=e.touches[0];if(e.touches.length>1){dragEnd(false);endPress()}else moveTo(o.clientX,o.clientY)};
+const tEnd=()=>{if(pr&&pr.armed)finish()};
+const tStop=()=>{if(pr&&pr.armed){dragEnd(false);endPress()}};
+function moveTo(x,y){if(!drag&&Math.hypot(x-pr.x,y-pr.y)>12)dragStart(pr);if(drag)dragMove(x,y)}
+function finish(){const q=pr,d=drag,P=q.P;if(d)dragEnd(true);endPress();if(!d&&q.armed){if(P.sel.size&&P.anchor!=null&&P.anchor!==key(P,P.view[q.i]))rangeTo(P,q.i);else toggle(P,q.i)}setTimeout(()=>held=false,60)}
+function endPress(){if(!pr)return;clearTimeout(pr.tm);const P=pr.P;pr=null;P.main.style.overflowY='';if(P.lift>=0){P.lift=-1;draw(P,true)}}
 for(const P of W){
   const l=P.list;
   P.el.addEventListener('pointerdown',()=>activate(P),true);
-  l.addEventListener('touchstart',e=>e.target.addEventListener('touchmove',noScroll,{passive:false}),{passive:true});
+  l.addEventListener('touchstart',e=>{const o=e.target;o.addEventListener('touchmove',tMove,{passive:false});o.addEventListener('touchend',tEnd);o.addEventListener('touchcancel',tStop)},{passive:true});
   l.addEventListener('pointerdown',e=>{held=false;if(pr){if(e.pointerId!==pr.id){dragEnd(false);endPress()}return}const r=e.target.closest('.row');if(!r||!P.at)return;
     pr={P,i:+r.dataset.i,id:e.pointerId,x:e.clientX,y:e.clientY,armed:false};
-    pr.tm=setTimeout(()=>{pr.armed=true;held=true;try{l.setPointerCapture(pr.id)}catch(_){}if(navigator.vibrate)navigator.vibrate(25);P.lift=pr.i;r.classList.add('lift')},380)});
+    pr.tm=setTimeout(()=>{pr.armed=true;held=true;try{l.setPointerCapture(pr.id)}catch(_){}if(navigator.vibrate)navigator.vibrate(25);P.lift=pr.i;r.classList.add('lift');P.main.style.overflowY='hidden'},380)});
   l.addEventListener('pointermove',e=>{if(!pr||e.pointerId!==pr.id)return;const far=Math.hypot(e.clientX-pr.x,e.clientY-pr.y)>12;
-    if(!pr.armed){if(far)endPress();return}if(!drag&&far)dragStart(pr);if(drag)dragMove(e.clientX,e.clientY)});
-  l.addEventListener('pointerup',e=>{if(!pr||e.pointerId!==pr.id)return;const q=pr,d=drag;if(d)dragEnd(true);endPress();if(!d&&q.armed){if(P.sel.size&&P.anchor!=null&&P.anchor!==key(P,P.view[q.i]))rangeTo(P,q.i);else toggle(P,q.i)}setTimeout(()=>held=false,60)});
-  l.addEventListener('pointercancel',e=>{if(pr&&e.pointerId===pr.id){dragEnd(false);endPress()}});
+    if(!pr.armed){if(far)endPress();return}moveTo(e.clientX,e.clientY)});
+  l.addEventListener('pointerup',e=>{if(!pr||e.pointerId!==pr.id)return;finish()});
+  l.addEventListener('pointercancel',e=>{if(pr&&e.pointerId===pr.id&&!(pr.armed&&e.pointerType==='touch')){dragEnd(false);endPress()}});
   l.addEventListener('contextmenu',e=>e.preventDefault());l.addEventListener('dragstart',e=>e.preventDefault());
   l.addEventListener('click',e=>{const r=e.target.closest('.row');if(!r||!P.at)return;if(held){held=false;return}const i=+r.dataset.i;
     if(P.rmode)return rangeTo(P,i);if(e.target.closest('.ck')||P.sel.size)return toggle(P,i);open(P,P.view[i])});
@@ -528,7 +533,6 @@ VE.onpointerup=VE.onpointercancel=e=>{const v=vw;if(!v||!v.pt.delete(e.pointerId
 
 /* Von aussen geoeffnet, etwa ein ZIP aus dem Browser */
 window.__zip=async path=>{await loadPlaces();const ph=places.find(x=>x.kind==='phone');if(!ph)return;const P=split?W[1]:act;closeView();activate(P);await go(P,ph.id,par(path));zipSheet(P,path)};
-/*DBG*/for(const n of ['pointerdown','pointermove','pointerup','pointercancel','touchstart','touchmove','touchend','touchcancel','contextmenu','lostpointercapture'])addEventListener(n,e=>console.log('EV '+n+' '+Math.round(e.clientX||0)+','+Math.round(e.clientY||0)+' '+(pr?pr.armed:'-')+' '+!!drag),{capture:true,passive:true});/*DBG*/
 (async()=>{await loadPlaces();if(prefs.split&&info.all)await setSplit(true);else{layout();drawHome(act);chrome(act)}if(info.zip)__zip(info.zip)})().catch(fail);
 </script>
 </body>
