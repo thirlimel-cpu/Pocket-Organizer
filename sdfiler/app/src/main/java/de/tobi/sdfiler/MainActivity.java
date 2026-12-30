@@ -13,6 +13,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.ImageDecoder;
 import android.graphics.drawable.Drawable;
 import android.hardware.usb.UsbDevice;
 import android.hardware.usb.UsbManager;
@@ -32,14 +33,17 @@ import android.util.Size;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import java.io.ByteArrayOutputStream;
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -86,6 +90,7 @@ public class MainActivity extends Activity {
         web.setHapticFeedbackEnabled(false);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
+            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return image(r.getUrl()); }
         });
         web.addJavascriptInterface(new Bridge(), "Android");
         setContentView(web);
@@ -371,10 +376,57 @@ public class MainActivity extends Activity {
 
     private static String any(String mime) { return mime.equals("application/octet-stream") ? "*/*" : mime; }
 
+    private static String data(Bitmap b) {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        boolean png = b.hasAlpha();
+        b.compress(png ? Bitmap.CompressFormat.PNG : Bitmap.CompressFormat.JPEG, 78, o);
+        return "data:image/" + (png ? "png" : "jpeg") + ";base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+    }
+
+    private static Bitmap decode(byte[] b, int max) throws IOException {
+        return ImageDecoder.decodeBitmap(ImageDecoder.createSource(ByteBuffer.wrap(b)), (d, i, s) -> {
+            int w = i.getSize().getWidth(), h = i.getSize().getHeight();
+            float k = Math.min(1f, (float) max / Math.max(w, h));
+            d.setTargetSize(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)));
+            d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+        });
+    }
+
+    /** Bilder fuer die Grossansicht: https://sdfiler.local/i/Speicher/Pfad. Alles andere bleibt gesperrt. */
+    private WebResourceResponse image(Uri u) {
+        if (!"sdfiler.local".equals(u.getHost())) return null;
+        try {
+            List<String> s = u.getPathSegments();
+            if (s.size() < 3 || !s.get(0).equals("i")) throw new IOException("?");
+            String path = String.join("/", s.subList(2, s.size())), m = ShareProvider.mime(path);
+            Engine.checkRel(path);
+            if (!m.startsWith("image/")) throw new IOException("kein Bild");
+            Fs f = storage(this, s.get(1));
+            Fs.E e = f.stat(path);
+            if (e == null || e.dir || e.size > 200L << 20) throw new IOException("nicht lesbar");
+            if (!m.matches("image/(jpe?g|png|gif|webp|bmp|x-ms-bmp|avif)")) {
+                // HEIC und andere Formate kann die Webansicht nicht, Android schon
+                try (InputStream in = f.in(path)) {
+                    ByteArrayOutputStream o = new ByteArrayOutputStream();
+                    decode(Engine.bytes(in), 4096).compress(Bitmap.CompressFormat.JPEG, 92, o);
+                    return new WebResourceResponse("image/jpeg", null, new ByteArrayInputStream(o.toByteArray()));
+                }
+            }
+            return new WebResourceResponse(m, null, new java.io.BufferedInputStream(f.in(path), 131072));
+        } catch (IOException | RuntimeException e) {
+            return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new java.util.HashMap<>(), new ByteArrayInputStream(new byte[0]));
+        }
+    }
+
     private String thumb(String p, String path) {
         try {
             Fs f = storage(this, p);
-            if (!(f instanceof FileFs)) return "";
+            if (!(f instanceof FileFs)) {
+                // von der exFAT-Karte nur Bilder, und nicht waehrend dort gearbeitet wird
+                Fs.E e = f.stat(path);
+                if (e == null || api.isBusy() || e.size > 24 << 20 || !ShareProvider.mime(e.name).startsWith("image/")) return "";
+                try (InputStream in = f.in(path)) { return data(decode(Engine.bytes(in), 256)); }
+            }
             File x = ((FileFs) f).file(path);
             String m = ShareProvider.mime(x.getName());
             Bitmap b;
@@ -383,15 +435,12 @@ public class MainActivity extends Activity {
                 if (i == null || i.applicationInfo == null) return "";
                 i.applicationInfo.sourceDir = i.applicationInfo.publicSourceDir = x.getPath();
                 Drawable d = i.applicationInfo.loadIcon(getPackageManager());
-                b = Bitmap.createBitmap(110, 110, Bitmap.Config.ARGB_8888);
-                d.setBounds(0, 0, 110, 110);
+                b = Bitmap.createBitmap(160, 160, Bitmap.Config.ARGB_8888);
+                d.setBounds(0, 0, 160, 160);
                 d.draw(new Canvas(b));
-            } else if (m.startsWith("video/")) b = ThumbnailUtils.createVideoThumbnail(x, new Size(110, 110), null);
-            else b = ThumbnailUtils.createImageThumbnail(x, new Size(110, 110), null);
-            ByteArrayOutputStream o = new ByteArrayOutputStream();
-            boolean png = b.hasAlpha();
-            b.compress(png ? Bitmap.CompressFormat.PNG : Bitmap.CompressFormat.JPEG, 75, o);
-            return "data:image/" + (png ? "png" : "jpeg") + ";base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+            } else if (m.startsWith("video/")) b = ThumbnailUtils.createVideoThumbnail(x, new Size(256, 256), null);
+            else b = ThumbnailUtils.createImageThumbnail(x, new Size(256, 256), null);
+            return data(b);
         } catch (IOException | RuntimeException e) { return ""; }
     }
 
@@ -438,7 +487,7 @@ public class MainActivity extends Activity {
         super.onRestart();
         loaded = true;
         event("places", "true");
-        js("typeof busy!=='undefined'&&!busy&&at&&!found&&!document.querySelector('#shade').classList.contains('on')&&go(at,dir,true)");
+        js("window.__resume&&__resume()");
     }
 
     @Override public void onBackPressed() {

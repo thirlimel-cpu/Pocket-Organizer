@@ -51,6 +51,7 @@ jobs:
           done
           [ -n "$ok" ]
           timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 /tmp/emu/emulator.log; exit 1; }
+          pip install -q --break-system-packages pillow pillow-heif
           python3 devtest/emu.py
       - name: Bilder ins Protokoll
         if: always()

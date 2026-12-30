@@ -155,11 +155,17 @@ public class Dev {
         u.sync();
     }
 
+    static byte[] pic(int i) throws IOException {
+        java.awt.image.BufferedImage b = new java.awt.image.BufferedImage(1200, i % 2 == 0 ? 800 : 1600, 1); java.awt.Graphics2D g = b.createGraphics();
+        g.setColor(java.awt.Color.getHSBColor(i / 9f, .6f, .8f)); g.fillRect(0, 0, 1200, 1600); g.setColor(java.awt.Color.WHITE); g.fillOval(100, 100, 300, 300); g.fillRect(700, 500, 200, 200);
+        ByteArrayOutputStream o = new ByteArrayOutputStream(); javax.imageio.ImageIO.write(b, "jpg", o); return o.toByteArray();
+    }
+
     static void demo() throws IOException {
         Fs h = fs.get("int"), u = fs.get("usb");
         for (String d : new String[]{"Download", "DCIM/Camera", "Pictures", "Movies", "Music", "Documents", "Android"}) h.mkdirs(d);
         for (int i = 1; i <= 3000; i++) put(h, "Download/Rechnung " + i + ".pdf", new byte[i % 90 + 1]);
-        for (int i = 1; i < 30; i++) put(h, "DCIM/Camera/IMG_" + (20260000 + i) + ".jpg", rnd(20000, i));
+        for (int i = 1; i < 30; i++) put(h, "DCIM/Camera/IMG_" + (20260000 + i) + ".jpg", pic(i));
         put(h, "Download/Lied.mp3", rnd(40000, 1)); put(h, "Download/App.apk", rnd(40000, 1)); h.mkdirs("Download/Ordner A"); put(h, "Download/.versteckt", new byte[1]);
         ByteArrayOutputStream bo = new ByteArrayOutputStream();
         try (ZipOutputStream z = new ZipOutputStream(bo)) { for (int i = 0; i < 25; i++) { z.putNextEntry(new ZipEntry("Cores/Test.Core/datei" + i + ".json")); z.write(rnd(3000, i)); z.closeEntry(); } }
@@ -179,6 +185,7 @@ public class Dev {
                 if (p.startsWith("/api/")) o = api.call(p.substring(5), new String(Engine.bytes(x.getRequestBody()), StandardCharsets.UTF_8)).getBytes(StandardCharsets.UTF_8);
                 else if (p.equals("/events")) { synchronized (events) { o = events.toString().getBytes(StandardCharsets.UTF_8); events.clear(); } }
                 else if (p.equals("/")) { o = Files.readAllBytes(as.resolve("index.html")); x.getResponseHeaders().add("Content-Type", "text/html; charset=utf-8"); }
+                else if (p.startsWith("/i/")) { String q = p.substring(3); int c = q.indexOf('/'); o = get(fs.get(q.substring(0, c)), q.substring(c + 1)); }
                 else { x.sendResponseHeaders(204, -1); x.close(); return; }
                 x.sendResponseHeaders(200, o.length); x.getResponseBody().write(o); x.close();
             });

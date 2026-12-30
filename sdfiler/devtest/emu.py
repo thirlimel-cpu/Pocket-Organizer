@@ -109,14 +109,44 @@ is_(cnt(r'^Datei', D + '/lang') == 20, '60 Dateien am Handy weg')
 adb('root'); time.sleep(4); adb('wait-for-device')
 with zipfile.ZipFile('/tmp/t.zip') as z: want = hashlib.md5(z.read('Paket/tief/Inhalt 7.bin')).hexdigest()
 got = md(f'content://{PKG}.dateien/usb/Paket/tief/Inhalt%207.bin'); is_(got == want, 'andere App liest Datei von der exFAT-Karte ' + got)
+# Zwei Fenster, Ziehen mit dem Finger, Trennstrich, Bilder gross
+from PIL import Image
+import pillow_heif, struct
+Image.new('RGB', (1600, 1200), (220, 20, 30)).save('/tmp/a_rot.jpg', quality=92); pillow_heif.from_pillow(Image.new('RGB', (1200, 1600), (20, 40, 220))).save('/tmp/b_blau.heic', quality=90)
+adb('push', '/tmp/a_rot.jpg', f'{D}/a_rot.jpg'); adb('push', '/tmp/b_blau.heic', f'{D}/b_blau.heic')
+def mid():
+    b = subprocess.run(['adb', 'exec-out', 'screencap'], capture_output=True).stdout; w, hh = struct.unpack('<II', b[:8]); o = len(b) - w * hh * 4 + (hh // 2 * w + w // 2) * 4; return tuple(b[o:o + 3])
+def like(want):
+    for _ in range(20):
+        g = mid()
+        if all(abs(a - b) < 45 for a, b in zip(g, want)): return True
+        time.sleep(1)
+    print('Farbe', g); return False
+def ziehe(a, b, bild=None):
+    f, t = find(a), find(b)
+    if not f or not t: die(f'ziehen: {a} {b}')
+    x, y = f[0] - 200, f[1]; n = 8
+    mv = '; '.join(f'input motionevent MOVE {x + (t[0] - x) * i // n} {y + (t[1] - y) * i // n}' for i in range(1, n + 1))
+    sh(f'input motionevent DOWN {x} {y}; sleep 0.9; {mv}; input motionevent MOVE {t[0] + 3} {t[1]}')
+    if bild: shot(bild)
+    sh(f'input motionevent UP {t[0] + 3} {t[1]}'); time.sleep(1)
+tap('^Start$'); tap('^Zwei Fenster'); see('^Saves Ordner'); see('^a_rot.jpg '); shot('zwei_fenster')
+ziehe('^a_rot.jpg ', '^Saves Ordner', 'ziehen'); see('hierher'); shot('ablegen'); tap('^Verschieben$'); time.sleep(3)
+is_(cnt('^a_rot') == 0, 'Bild mit dem Finger auf die SD-Karte gezogen')
+tap('^Saves Ordner'); see('^a_rot.jpg '); y0 = find('^b_blau.heic ')[1]
+d = find('^▲'); sh(f'input swipe 540 {d[1]} 540 {d[1] - 450} 600'); time.sleep(1); y1 = find('^b_blau.heic ')[1]; shot('trennstrich'); is_(y0 - y1 > 300, f'Trennstrich verschiebt sich {y0} -> {y1}')
+sh(f'input swipe 540 {d[1] - 450} 540 {d[1]} 600'); time.sleep(1)
+tap('^a_rot.jpg '); is_(like((220, 20, 30)), 'Bild von der exFAT-Karte gross zu sehen'); shot('bild'); sh('input keyevent BACK'); time.sleep(1)
+tap('^b_blau.heic '); is_(like((20, 40, 220)), 'HEIC-Bild gross zu sehen'); sh('input keyevent BACK'); time.sleep(1); shot('nach_bild')
+tap('^Nur ein Fenster$')
 # ZIP von aussen oeffnen
 sh('input keyevent HOME'); sh(f'am start -n {PKG}/.MainActivity -a android.intent.action.VIEW -t application/zip -d content://{PKG}.dateien/int/Download/test.zip'); see('31 Dateien', 40); shot('von_aussen')
 is_(cnt(r'^test') == 1, 'ZIP nicht doppelt abgelegt')
 tap('^In eigenen Ordner entpacken$'); time.sleep(4); is_(sh(f'cat "{D}/test/Paket/Lies mich.txt"') == 'hallo', 'am Handy entpackt')
 tap('^Start$'); tap('POCKET.* auswerfen$'); see('jetzt abziehen'); shot('auswurf'); tap('^Schließen$')
 r = subprocess.run("""L=$(sudo losetup -Pf --show /tmp/card.img); sudo fsck.exfat -n ${L}p1; mkdir -p /tmp/k; sudo mount -t exfat -o ro ${L}p1 /tmp/k
-ls /tmp/k; ls /tmp/k/Paket | grep -c '^Datei'; cat "/tmp/k/Paket/Datei 70.txt" "/tmp/k/Paket/Datei 11.txt"; ls /tmp/k/Paket/tief | wc -l; find /tmp/k -name '.sdfiler*' | wc -l; ls /tmp/k/Assets/viele/common | wc -l; sudo umount /tmp/k; sudo losetup -d $L""", shell=True, capture_output=True, text=True)
-print(r.stdout, r.stderr[:500]); is_('clean' in r.stdout and r.stdout.split()[-6:] == ['60', '70', '11', '30', '0', '300'], 'Linux sieht alles richtig auf der Karte')
+ls /tmp/k; find /tmp/k/Saves -name a_rot.jpg -exec cmp /tmp/a_rot.jpg {} \\; -exec echo BILDGLEICH \\; ; ls /tmp/k/Paket | grep -c '^Datei'; cat "/tmp/k/Paket/Datei 70.txt" "/tmp/k/Paket/Datei 11.txt"; ls /tmp/k/Paket/tief | wc -l; find /tmp/k -name '.sdfiler*' | wc -l; ls /tmp/k/Assets/viele/common | wc -l; sudo umount /tmp/k; sudo losetup -d $L""", shell=True, capture_output=True, text=True)
+print(r.stdout, r.stderr[:500]); is_('clean' in r.stdout and 'BILDGLEICH' in r.stdout and r.stdout.split()[-6:] == ['60', '70', '11', '30', '0', '300'], 'Linux sieht alles richtig auf der Karte')
 # wieder da ohne Frage, dann im Betrieb abziehen
 sh(f'am force-stop {PKG}'); sh(f'am start -n {PKG}/.MainActivity'); tap('^POCKET', 40); see('^Paket'); sh('echo 1 > /sys/bus/usb/devices/2-1/remove'); see('Handy-Speicher', 30); time.sleep(1)
 is_(not find('^POCKET'), 'Karte nach dem Abziehen verschwunden'); shot('abgezogen')
