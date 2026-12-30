@@ -84,14 +84,15 @@ if not find('^Downloads$'): sh(f'am start -n {PKG}/.MainActivity')
 see('Handy-Speicher'); shot('start')
 def scroll(rx):
     for _ in range(25):
-        if find(rx): return
+        f = find(rx)
+        if f and f[1] < 1650: time.sleep(1); return
         sh('input swipe 500 1500 500 700 400'); time.sleep(.6)
     die('nicht gescrollt: ' + rx)
 # Von-bis
 tap('^Downloads$'); tap('^lang'); tap('^Datei 3.txt auswählen$'); tap('^Von.bis auswählen$'); shot('von'); scroll('^Datei 62.txt auswählen$'); tap('^Datei 62.txt auswählen$'); see('^60 ausgewählt$'); shot('bis')
 tap('^Löschen$'); see('Insgesamt 60 Dateien'); shot('loeschen'); tap('^In den Papierkorb$'); time.sleep(3)
 is_(cnt(r'^Datei', D + '/lang') == 20 and '2' in sh(f'cat "{D}/lang/Datei 2.txt"') and cnt('^Datei 63.txt', D + '/lang') == 1, 'genau Datei 3 bis 62 im Papierkorb')
-tap('^Start$'); scroll('^Papierkorb$'); sh('input swipe 500 1500 500 500 300'); time.sleep(1)
+tap('^Start$'); sh('input swipe 500 1500 500 500 300'); time.sleep(1)
 f = [m for m in re.finditer(r'text="Handy-Speicher"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', dump())][-1]
 sh(f'input tap {(int(f[1]) + int(f[3])) // 2} {(int(f[2]) + int(f[4])) // 2}'); tap('60 Einträge'); shot('papierkorb'); tap('^Wiederherstellen$'); time.sleep(3)
 is_(cnt(r'^Datei', D + '/lang') == 80, 'alle 80 wieder da')
