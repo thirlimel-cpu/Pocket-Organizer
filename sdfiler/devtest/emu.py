@@ -150,7 +150,7 @@ def like(want):
 tap('^Start$'); tap('^Zwei Fenster'); see('^Saves Ordner'); see('^a_rot.jpg '); shot('zwei_fenster')
 ziehe('^a_rot.jpg ', '^Saves Ordner', 'ziehen'); see('hierher'); shot('ablegen'); tap('^Verschieben$'); time.sleep(3)
 is_(cnt('^a_rot') == 0, 'Bild mit dem Finger auf die SD-Karte gezogen')
-tap('^Saves Ordner'); see('^a_rot.jpg '); y0 = find('^b_blau.heic ')[1]
+find('^Saves Ordner') and tap('^Saves Ordner'); see('^a_rot.jpg '); y0 = find('^b_blau.heic ')[1]
 d = find('Trennstrich'); sh(f'input swipe 540 {d[1]} 540 {d[1] - 450} 600'); time.sleep(1); y1 = find('^b_blau.heic ')[1]; shot('trennstrich'); is_(y0 - y1 > 300, f'Trennstrich verschiebt sich {y0} -> {y1}')
 sh(f'input swipe 540 {d[1] - 450} 540 {d[1]} 600'); time.sleep(1)
 tap('^a_rot.jpg '); is_(like((220, 20, 30)), 'Bild von der exFAT-Karte gross zu sehen'); shot('bild'); sh('input keyevent BACK'); time.sleep(1)
