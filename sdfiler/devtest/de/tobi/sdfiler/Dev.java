@@ -129,7 +129,7 @@ public class Dev {
             try (ZipOutputStream z = new ZipOutputStream(bo, java.nio.charset.Charset.forName("IBM437"))) { z.putNextEntry(new ZipEntry("Grüße/Ä.txt")); z.write(1); z.closeEntry(); }
             put(f, "dos.zip", bo.toByteArray()); r = call("unzip", "p", P, "path", "dos.zip", "q", P, "dir", "", "folder", false);
             ok(ex(f, "Grüße/Ä.txt"), t + "alte Umlaute im ZIP " + r);
-            byte[] z = get(f, "paket.zip"); for (int i = 130; i < 160; i++) z[i] ^= 0x11; put(f, "flip.zip", z);
+            byte[] z = get(f, "paket.zip"); String zs = new String(z, StandardCharsets.ISO_8859_1); int at = zs.indexOf(new String(Arrays.copyOfRange(rnd(200, 2), 50, 90), StandardCharsets.ISO_8859_1)); z[at] ^= 0x11; put(f, "flip.zip", z);
             r = call("unzip", "p", P, "path", "flip.zip", "q", P, "dir", "", "folder", true);
             ok(!n(r, "failed", 0), t + "beschädigter Inhalt gemeldet " + r.get("errors"));
             ok(((List<?>) call("search", "p", P, "dir", "", "q", "TXT b", "hidden", false).get("r")).size() >= 1, t + "Suche");
