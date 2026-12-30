@@ -528,6 +528,7 @@ VE.onpointerup=VE.onpointercancel=e=>{const v=vw;if(!v||!v.pt.delete(e.pointerId
 
 /* Von aussen geoeffnet, etwa ein ZIP aus dem Browser */
 window.__zip=async path=>{await loadPlaces();const ph=places.find(x=>x.kind==='phone');if(!ph)return;const P=split?W[1]:act;closeView();activate(P);await go(P,ph.id,par(path));zipSheet(P,path)};
+/*DBG*/for(const n of ['pointerdown','pointermove','pointerup','pointercancel','touchstart','touchmove','touchend','touchcancel','contextmenu','lostpointercapture'])addEventListener(n,e=>console.log('EV '+n+' '+Math.round(e.clientX||0)+','+Math.round(e.clientY||0)+' '+(pr?pr.armed:'-')+' '+!!drag),{capture:true,passive:true});/*DBG*/
 (async()=>{await loadPlaces();if(prefs.split&&info.all)await setSplit(true);else{layout();drawHome(act);chrome(act)}if(info.zip)__zip(info.zip)})().catch(fail);
 </script>
 </body>

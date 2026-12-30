@@ -88,6 +88,34 @@ def scroll(rx):
         if f and f[1] < 1650: time.sleep(1); return
         sh('input swipe 500 1500 500 700 400'); time.sleep(.6)
     die('nicht gescrollt: ' + rx)
+def roh(x, y, t, halt):
+    """Finger direkt am Touchscreen-Geraet, wie echte Hardware."""
+    g = subprocess.run(['adb', 'shell', 'getevent -pl'], capture_output=True, text=True).stdout; dev = None
+    for b in g.split('add device')[1:]:
+        if re.search(r'multi_touch_1"', b) or (not dev and 'ABS_MT_POSITION_X' in b): dev = re.search(r'(/dev/input/event\d+)', b)[1]; mx = int(re.search(r'ABS_MT_POSITION_X.*max (\d+)', b)[1]); my = int(re.search(r'ABS_MT_POSITION_Y.*max (\d+)', b)[1])
+        if re.search(r'multi_touch_1"', b): break
+    w, hh = map(int, re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1]); e = f'sendevent {dev}'
+    pos = lambda a, c: f'{e} 3 53 {int(a * mx / w)}; {e} 3 54 {int(c * my / hh)}; '
+    q = f'{e} 3 47 0; {e} 3 57 7; ' + pos(x, y) + f'{e} 3 58 500; {e} 1 330 1; {e} 0 0 0; sleep {halt}; '
+    for i in range(1, 25): q += pos(x + (t[0] - x) * i / 24, y + (t[1] - y) * i / 24) + f'{e} 0 0 0; sleep 0.02; '
+    sh(q + 'sleep 0.3'); 
+    return lambda: sh(f'{e} 3 57 4294967295; {e} 1 330 0; {e} 0 0 0')
+def ziehe(a, b, bild=None):
+    f, t = find(a), find(b)
+    if not f or not t: die(f'ziehen: {a} {b}')
+    up = roh(f[0] - 200, f[1], t, 0.7)
+    if bild: shot(bild)
+    up(); time.sleep(1)
+def evs(): return [l.split('EV ')[1].split('"')[0] for l in adb('logcat', '-d').splitlines() if 'CONSOLE' in l and 'EV ' in l]
+# Diagnose: drei Arten, einen Finger zu simulieren
+adb('root'); time.sleep(4); adb('wait-for-device'); tap('^Downloads$'); see('^test.zip'); f, t = find('^test.zip'), find('^lang ')
+for art in ('motionevent', 'draganddrop', 'touchscreen'):
+    sh('logcat -c')
+    if art == 'motionevent': sh(f'input motionevent DOWN {f[0]} {f[1]}; sleep 0.8; input motionevent MOVE {f[0]} {f[1] - 60}; input motionevent MOVE {t[0]} {t[1]}; input motionevent UP {t[0]} {t[1]}')
+    elif art == 'draganddrop': sh(f'input draganddrop {f[0]} {f[1]} {t[0]} {t[1]} 1500')
+    else: roh(f[0], f[1], t, 0.7)()
+    time.sleep(2); e = evs(); ziel = find('hierher'); print('---', art, 'ZIEL' if ziel else 'kein Ziel', len(e), e[:14], '...', e[-6:]); shot('diag_' + art); sh('input keyevent BACK') if ziel or find('ausgewählt') else None; time.sleep(1)
+sh(f'am force-stop {PKG}'); sh(f'am start -n {PKG}/.MainActivity'); see('Handy-Speicher')
 # Von-bis
 tap('^Downloads$'); tap('^lang'); tap('^Datei 3.txt auswählen$'); tap('^Von.bis auswählen$'); shot('von'); scroll('^Datei 62.txt auswählen$'); tap('^Datei 62.txt auswählen$'); see('^60 ausgewählt$'); shot('bis')
 tap('^Löschen$'); see('Insgesamt 60 Dateien'); shot('loeschen'); tap('^In den Papierkorb$'); time.sleep(3)
@@ -122,14 +150,6 @@ def like(want):
         if all(abs(a - b) < 45 for a, b in zip(g, want)): return True
         time.sleep(1)
     print('Farbe', g); return False
-def ziehe(a, b, bild=None):
-    f, t = find(a), find(b)
-    if not f or not t: die(f'ziehen: {a} {b}')
-    x, y = f[0] - 200, f[1]; n = 8
-    mv = '; '.join(f'input motionevent MOVE {x + (t[0] - x) * i // n} {y + (t[1] - y) * i // n}' for i in range(1, n + 1))
-    sh(f'input motionevent DOWN {x} {y}; sleep 0.9; {mv}; input motionevent MOVE {t[0] + 3} {t[1]}')
-    if bild: shot(bild)
-    sh(f'input motionevent UP {t[0] + 3} {t[1]}'); time.sleep(1)
 tap('^Start$'); tap('^Zwei Fenster'); see('^Saves Ordner'); see('^a_rot.jpg '); shot('zwei_fenster')
 ziehe('^a_rot.jpg ', '^Saves Ordner', 'ziehen'); see('hierher'); shot('ablegen'); tap('^Verschieben$'); time.sleep(3)
 is_(cnt('^a_rot') == 0, 'Bild mit dem Finger auf die SD-Karte gezogen')
