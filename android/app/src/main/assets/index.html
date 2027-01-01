@@ -105,7 +105,7 @@ h3{font-size:15px;margin:6px 0}
 <main id="main">
 <section id="s-none"><div class="pad"><p id="n1"></p><p class="mut" id="n2"></p><button class="btn p" id="usb"></button><button class="btn" id="all"></button><button class="btn" id="again"></button><button class="btn" id="pick"></button></div></section>
 <section id="s-cores"><div class="tools"><input class="in" id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="chips" id="flt"></div></div><div id="cores"></div></section>
-<section id="s-updates"><div class="tools"><select class="in" id="umode"></select><div class="two"><select class="in" id="ucat"></select><select class="in" id="uplat"></select></div><input class="in" id="uq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:8px"></div><div id="ups"></div></section>
+<section id="s-updates"><div class="tools"><label class="mut" id="ulab" for="umode" style="display:block;margin:0 2px 4px"></label><select class="in" id="umode"></select><div class="two" id="utwo"><select class="in" id="ucat"></select><select class="in" id="uplat"></select></div><input class="in" id="uq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:8px"></div><div id="ups"></div></section>
 <section id="s-saves"><div class="tools"><div class="chips" id="dest" style="margin-top:0"></div></div><div id="saves"></div></section>
 <section id="s-undo"><div id="runs"></div></section>
 </main>
@@ -119,7 +119,7 @@ cores:['Cores','Cores','Cores'],updates:['Updates','Updates','Updates'],saves:['
 noCard:['Keine Pocket-Karte gefunden','No Pocket card found','No se encontró la tarjeta'],
 n1:['Stecke den Kartenleser mit der SD-Karte des Pocket an und tippe auf „Kartenleser öffnen“. Meldet Android, die Karte müsse formatiert werden, lehne das bitte ab: Dabei würde alles gelöscht.','Plug in the card reader with your Pocket SD card and tap “Open card reader”. If Android says the card must be formatted, please decline: that would erase everything.','Conecta el lector con la tarjeta SD del Pocket y pulsa «Abrir lector». Si Android pide formatear la tarjeta, recházalo: se borraría todo.'],
 n2:['Zeigt Android die Karte im Dateimanager an (FAT32), nimm stattdessen „Dateizugriff erlauben“.','If Android shows the card in the file manager (FAT32), use “Allow file access” instead.','Si Android muestra la tarjeta en el gestor de archivos (FAT32), usa «Permitir acceso a archivos».'],
-pick:['SD-Karte auswählen','Choose SD card','Elegir tarjeta SD'],all:['Dateizugriff erlauben','Allow file access','Permitir acceso a archivos'],usb:['Kartenleser öffnen','Open card reader','Abrir lector'],usbW:['Karte wird geöffnet …','Opening card …','Abriendo tarjeta …'],ejOk:['Die Karte ist fertig geschrieben. Du kannst den Kartenleser jetzt abziehen.','The card is fully written. You can unplug the card reader now.','La tarjeta está lista. Ya puedes desconectar el lector.'],dirtyT:['Karte nicht sauber getrennt','Card not cleanly removed','Tarjeta no expulsada bien'],dirtyI:['Die Karte wurde irgendwann abgezogen, während noch etwas offen war. Meist ist nichts passiert. Sicherer ist es, sie vor Updates einmal am PC zu prüfen: Rechtsklick auf das Laufwerk, Eigenschaften, Tools, Prüfen.','The card was once removed while something was still open. Usually nothing happened. To be safe, check it on a PC before updating: right-click the drive, Properties, Tools, Check.','La tarjeta se retiró alguna vez con algo abierto. Normalmente no pasa nada, pero conviene comprobarla en un PC antes de actualizar.'],again:['Erneut suchen','Search again','Buscar de nuevo'],
+pick:['SD-Karte auswählen','Choose SD card','Elegir tarjeta SD'],all:['Dateizugriff erlauben','Allow file access','Permitir acceso a archivos'],usb:['Kartenleser öffnen','Open card reader','Abrir lector'],usbW:['Karte wird geöffnet …','Opening card …','Abriendo tarjeta …'],ejOk:['Die Karte ist fertig geschrieben. Du kannst den Kartenleser jetzt abziehen.','The card is fully written. You can unplug the card reader now.','La tarjeta está lista. Ya puedes desconectar el lector.'],again:['Erneut suchen','Search again','Buscar de nuevo'],
 wrong:['In diesem Ordner fehlen „Cores“ und „Assets“. Bitte die oberste Ebene der Pocket-Karte wählen.','This folder has no “Cores” and “Assets”. Please choose the top level of the Pocket card.','Esta carpeta no contiene «Cores» y «Assets». Elige el nivel superior de la tarjeta.'],
 read:['Karte einlesen','Read card','Leer tarjeta'],readHint:['Liest alle Cores und prüft, ob Spieledateien vorhanden sind. Es wird nichts verändert. Bei vielen Cores dauert das am Handy ein paar Minuten.','Reads all cores and checks for game files. Nothing is changed. With many cores this can take a few minutes on a phone.','Lee todos los cores y busca archivos de juego. No se cambia nada. Con muchos cores puede tardar unos minutos.'],
 menu:['Menü','Menu','Menú'],search:['Core, Konsole oder Beschreibung','Core, console or description','Core, consola o descripción'],
@@ -137,7 +137,7 @@ rmSafe:['Nichts wird gelöscht: alles wandert in den Ordner _to_delete auf der K
 oA:['Assets-Ordner mitnehmen','Include Assets folders','Incluir carpetas Assets'],oP:['Platforms-Dateien mitnehmen','Include Platforms files','Incluir archivos Platforms'],oD:['Settings und Presets','Settings and presets','Ajustes y presets'],oS:['Auch Saves und Save States (Spielstände!)','Also saves and save states!','También partidas y save states'],
 prev:['Vorschau','Preview','Vista previa'],go:['Jetzt entfernen','Remove now','Quitar ahora'],back:['Zurück','Back','Atrás'],close:['Schließen','Close','Cerrar'],cancel:['Abbrechen','Cancel','Cancelar'],done:['Fertig','Done','Listo'],err:['Fehler','Error','Error'],work:['Bitte warten','Please wait','Espera'],
 keepPlug:['Kartenleser jetzt nicht abziehen.','Do not unplug the card reader now.','No desconectes el lector ahora.'],
-uGo:['Nach Core-Updates suchen','Check for core updates','Buscar actualizaciones'],uHint:['Vergleicht deine Karte mit der Library und zeigt Updates und neue Cores. Es wird noch nichts installiert.','Compares your card with the library and shows updates and new cores. Nothing is installed yet.','Compara tu tarjeta con la librería. Aún no se instala nada.'],
+uLab:['Was soll angezeigt werden?','What should be shown?','¿Qué quieres ver?'],uGo:['Nach Core-Updates suchen','Check for core updates','Buscar actualizaciones'],uHint:['Vergleicht deine Karte mit der Library und zeigt Updates und neue Cores. Es wird noch nichts installiert.','Compares your card with the library and shows updates and new cores. Nothing is installed yet.','Compara tu tarjeta con la librería. Aún no se instala nada.'],
 m0:['Updates + neue Cores (14 Tage)','Updates + new cores (14 days)','Actualizaciones + nuevos (14 días)'],m1:['Nur Updates für meine Cores','Only updates for my cores','Solo actualizaciones'],m2:['Releases: heute und gestern','Releases: today and yesterday','Lanzamientos: hoy y ayer'],m3:['Releases: letzte 7 Tage','Releases: last 7 days','Lanzamientos: 7 días'],m4:['Releases: letzte 30 Tage','Releases: last 30 days','Lanzamientos: 30 días'],m5:['Ganze Library','Whole library','Toda la librería'],
 allCat:['Alle Kategorien','All categories','Todas las categorías'],allPlat:['Alle Plattformen','All platforms','Todas las plataformas'],
 upd:['Update','Update','Actualización'],new:['nicht auf der Karte','not on the card','no está en la tarjeta'],ok:['aktuell','up to date','al día'],selUpd:['Alle Updates anhaken','Tick all updates','Marcar todas'],selNo:['Haken entfernen','Clear ticks','Quitar marcas'],
@@ -205,7 +205,7 @@ function texts(){
   $('#q').placeholder=$('#uq').placeholder=t('search');$('#q').setAttribute('aria-label',t('search'));$('#uq').setAttribute('aria-label',t('search'));
   $('#reload').setAttribute('aria-label',t('read'));$('#menu').setAttribute('aria-label',t('menu'));
   $('#nav').replaceChildren(...['cores','updates','saves','undo'].map(k=>{const b=h('button',{'data-k':k,on:()=>go(k)},h('span'),t(k));b.firstChild.innerHTML='<svg viewBox="0 0 24 24">'+ICO[k]+'</svg>';return b}));
-  const m=$('#umode').value||'0';$('#umode').replaceChildren(...[0,1,2,3,4,5].map(i=>h('option',{value:i,text:t('m'+i)})));$('#umode').value=m;
+  $('#ulab').textContent=t('uLab');const m=$('#umode').value||'0';$('#umode').replaceChildren(...[0,1,2,3,4,5].map(i=>h('option',{value:i,text:t('m'+i)})));$('#umode').value=m;
   selects();
 }
 function go(k){tab=k;document.body.dataset.tab=k;$('#main').scrollTop=0;show();if(card&&!busy){if(k==='saves'&&!sv)loadSaves();if(k==='undo'&&!runs)loadRuns()}}
@@ -225,7 +225,7 @@ $('#usb').onclick=async()=>{if(await work(t('usbW'),()=>api('host.usb'),{noCance
 async function eject(){try{await api('host.eject')}catch(e){return sheet(t('err'),[p(e.message)],[btn(t('close'),closeSheet,'p')])}reset();card=null;await refreshCard();sheet(t('eject'),[p(t('ejOk'))],[btn(t('close'),closeSheet,'p')])}
 $('#reload').onclick=async()=>{if(busy)return;if(!card)return refreshCard();if(tab==='cores')scan();else if(tab==='updates')loadUps(true);else if(tab==='saves')loadSaves();else loadRuns()};
 $('#menu').onclick=()=>sheet(t('menu'),[
-  usb==='open'||usb==='dirty'?btn(t('eject'),eject):btn(t('eject'),()=>sheet(t('eject'),[p(t('ejectI'))],[btn(t('openS'),()=>{closeSheet();api('host.storage')},'p'),btn(t('close'),closeSheet)])),
+  usb==='open'?btn(t('eject'),eject):btn(t('eject'),()=>sheet(t('eject'),[p(t('ejectI'))],[btn(t('openS'),()=>{closeSheet();api('host.storage')},'p'),btn(t('close'),closeSheet)])),
   btn(t('other'),()=>{closeSheet();pick()}),
   btn(t('lib'),()=>sheet(t('lib'),[p(t('libQ'))],[btn(t('libGo'),async()=>{if(await work(t('lib'),()=>api('library'),{net:1,keep:1})){if(rows)rows=await api('rows');show();sheet(t('done'),[logBox()],[btn(t('close'),closeSheet,'p')])}},'p'),btn(t('close'),closeSheet)])),
   btn(t('web'),()=>api('host.open',{url:'https://openfpga-library.github.io/analogue-pocket/'})),
@@ -301,7 +301,7 @@ async function pump(){while(hq.length&&hrun<4){const e=hq.shift();if(!e.isConnec
   (async()=>{try{const x=hints[id]||await api('hint',{id});hints[id]=x;hintTag(e,x)}catch(_){e.remove()}finally{hrun--;pump()}})()}}
 const io=new IntersectionObserver(l=>{for(const x of l)if(x.isIntersecting){io.unobserve(x.target);const e=x.target.querySelector('[data-id]');if(e&&!hints[e.dataset.id])hq.push(e)}pump()},{root:$('#main'),rootMargin:'150px'});
 function drawUps(){
-  const box=$('#ups');$('#s-updates .tools').hidden=!ups;hq=[];io.disconnect();
+  const box=$('#ups');$('#utwo').hidden=$('#uq').hidden=!ups;hq=[];io.disconnect();
   if(!ups){box.replaceChildren(start(t('uGo'),t('uHint'),()=>loadUps(false)));return}
   const l=upVisible(),nu=l.filter(u=>u.st==='upd');
   const list=h('div',{class:'box'},l.map(u=>{const [a,b]=nm(u.id),ht=h('span',{class:'tag','data-id':u.id,text:t('chk')});if(hints[u.id])hintTag(ht,hints[u.id]);
@@ -362,7 +362,7 @@ function bar(){
 }
 /* Zurueck-Taste: true = hier erledigt */
 window.__back=()=>{if($('#shade').classList.contains('on')){if(sheetBack)sheetBack();return true}if(tab!=='cores'){go('cores');return true}return false};
-const allow=s=>{$('#all').hidden=!!s.all;const was=usb;usb=s.usb;if(usb==='dirty'&&was!=='dirty')sheet(t('dirtyT'),[p(t('dirtyI'))],[btn(t('close'),closeSheet,'p')])};
+const allow=s=>{$('#all').hidden=!!s.all;usb=s.usb};
 (async()=>{const s=await api('init');allow(s);L=s.lang;card=s.card;texts();show()})();
 </script>
 </body>

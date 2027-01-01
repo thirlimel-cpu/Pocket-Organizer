@@ -70,7 +70,7 @@ def card():
 
 def flow(tag):
     tap('Karte einlesen'); see('^Pong'); shot(tag + '_cores')
-    tap('Updates'); tap('Nach Core-Updates suchen'); see('NintendoDS', 120); time.sleep(6); shot(tag + '_updates')
+    tap('Updates'); see('Was soll angezeigt'); shot(tag + '_zeitraum'); tap('Nach Core-Updates suchen'); see('NintendoDS', 120); time.sleep(6); shot(tag + '_updates')
     tap('^NintendoDS anhaken'); tap('^Installieren$'); shot(tag + '_install'); tap('Jetzt installieren'); see('1 installiert, 0 mit Fehler', 180); shot(tag + '_fertig')
     is_(size('Assets/nds/GuardianSoul.NintendoDS/nds_boot.bin') not in ('12288', ''), 'nds_boot.bin ersetzt: ' + size('Assets/nds/GuardianSoul.NintendoDS/nds_boot.bin'))
     is_(size('Assets/nds/common/Spiel.nds') == '5000', 'Spiel unberuehrt')
@@ -155,7 +155,8 @@ print(r.stdout[:3500], r.stderr[:800])
 is_(re.search(r'clean', r.stdout), 'exFAT-Karte danach laut fsck sauber')
 is_('0.0.1' not in r.stdout.split('BOOT')[0].split('diff')[-1] and 'BOOT 12288' not in r.stdout and 'BOOT ' in r.stdout, 'Update ueber USB auf der Karte angekommen')
 is_(not re.search(r'differ', '\n'.join(l for l in r.stdout.splitlines() if 'NintendoDS' not in l and 'nds' not in l)) and 'Only in /tmp/k0' not in r.stdout, 'alles andere auf der Karte unveraendert')
-# wieder anstecken geht ohne neue Frage, dann im Betrieb herausziehen
+# wieder oeffnen geht ohne neue Frage, dann im Betrieb herausziehen
+is_(PKG not in sh('cmd package query-activities --brief -a android.hardware.usb.action.USB_DEVICE_ATTACHED'), 'startet nicht mehr von selbst beim Anstecken')
 sh(f'am force-stop {PKG}'); sh(f'am start -n {PKG}/.MainActivity'); see('POCKET .exFAT.', 40); print('ok   Karte ohne neue Erlaubnis wieder da')
 adb('root'); time.sleep(4); adb('wait-for-device'); sh('echo 1 > /sys/bus/usb/devices/2-1/remove'); see('Keine Pocket-Karte gefunden', 30); shot('usb_abgezogen')
 is_(not crash(), 'kein Absturz')

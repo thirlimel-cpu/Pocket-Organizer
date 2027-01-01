@@ -19,7 +19,7 @@ final class Api {
         String phoneDir();
         /** Zugriff auf alle Dateien schon erlaubt? */
         boolean allFiles();
-        /** Direkter Kartenleser: none, there, open, dirty. */
+        /** Direkter Kartenleser: none, there, open. */
         String usb();
         void working(boolean on, String title);
         Object special(String method, Map<String, Object> args) throws Exception;

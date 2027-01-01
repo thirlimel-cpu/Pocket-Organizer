@@ -155,7 +155,7 @@ public class MainActivity extends Activity implements Api.Host {
 
     @Override public String usb() {
         ExFatFs f = usbFs;
-        if (f != null && core.fs == f) return f.wasDirty ? "dirty" : "open";
+        if (f != null && core.fs == f) return "open";
         return reader() != null ? "there" : "none";
     }
 
@@ -256,11 +256,6 @@ public class MainActivity extends Activity implements Api.Host {
         ejected = true;
         closeUsb(f);
         return true;
-    }
-
-    @Override protected void onNewIntent(Intent i) {
-        super.onNewIntent(i);
-        if (UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(i.getAction())) { ejected = false; event("card", "true"); }
     }
 
     @Override public synchronized void findCard() {
