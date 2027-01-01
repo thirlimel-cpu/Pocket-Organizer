@@ -211,14 +211,25 @@ final class Engine {
         Res r = new Res();
     }
 
-    /** Wie viele Namen gibt es am Ziel schon? */
-    static int conflicts(Fs a, List<String> src, Fs b, String dir) throws IOException {
-        int n = 0;
+    /** Wie Windows: Ordner werden still zusammengefuehrt, gezaehlt werden nur Dateien, die es am Ziel schon gibt. */
+    static Map<String, Object> conflicts(Fs a, List<String> src, Fs b, String dir) throws IOException {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("n", 0);
         for (String p : src) {
-            String d = join(dir, leaf(p));
-            if (!same(a, p, b, d) && b.stat(d) != null) n++;
+            Fs.E e = a.stat(p);
+            if (e != null) clash(a, p, e, b, join(dir, leaf(p)), m);
         }
-        return n;
+        return m;
+    }
+
+    private static void clash(Fs a, String p, Fs.E e, Fs b, String d, Map<String, Object> m) throws IOException {
+        if (same(a, p, b, d)) return;
+        Fs.E x = b.stat(d);
+        if (x == null || x.dir != e.dir) return;
+        if (e.dir) { for (Fs.E c : a.list(p)) clash(a, join(p, c.name), c, b, join(d, c.name), m); return; }
+        int n = (Integer) m.get("n");
+        if (n == 0) { m.put("name", e.name); m.put("neu", row(e, null)); m.put("alt", row(x, null)); }
+        m.put("n", n + 1);
     }
 
     /** mode: replace, skip oder both (beide behalten). */
@@ -458,11 +469,13 @@ final class Engine {
             Map<String, Object> m = new LinkedHashMap<>();
             List<String> l = new ArrayList<>(z.files.keySet());
             int c = 0;
-            if (b != null) for (String n : l) if (b.stat(join(dir, n)) != null) c++;
+            String first = "";
+            if (b != null) for (String n : l) if (b.stat(join(dir, n)) != null && c++ == 0) first = leaf(n);
             m.put("files", l.size());
             m.put("bytes", z.bytes);
             m.put("names", l.size() > 300 ? l.subList(0, 300) : l);
             m.put("conflicts", c);
+            m.put("first", first);
             return m;
         }
     }

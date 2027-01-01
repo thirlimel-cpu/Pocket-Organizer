@@ -69,7 +69,9 @@ public class Dev {
         ok(n(r, "done", 41) && n(r, "failed", 0), t + "kopiert " + r);
         ok(Arrays.equals(get(b, "z/q/tief/er/x.txt"), rnd(300000, 77)) && ex(b, "z/q/leer"), t + "Inhalt gleich, leerer Ordner dabei");
         ok(Math.abs(b.stat("z/q/tief/er/x.txt").time - 1500000000000L) < 2001, t + "Datum bleibt");
-        ok(call("conflicts", "p", A, "src", one, "q", B, "dir", "z").get("r").equals(1.0), t + "Konflikt erkannt");
+        ok(n(call("conflicts", "p", A, "src", one, "q", B, "dir", "z"), "n", 41), t + "41 gleiche Dateien erkannt");
+        b.mkdirs("z2/q/tief"); ok(n(call("conflicts", "p", A, "src", one, "q", B, "dir", "z2"), "n", 0), t + "gleicher Ordner allein ist kein Konflikt");
+        r = call("transfer", "p", A, "src", one, "q", B, "dir", "z2", "move", false, "mode", "skip"); ok(n(r, "done", 41) && b.list("z2").size() == 1, t + "Ordner zusammengefuehrt"); b.delete("z2");
         put(b, "z/q/Datei 3 äöü.bin", new byte[]{1});
         r = call("transfer", "p", A, "src", one, "q", B, "dir", "z", "move", false, "mode", "skip");
         ok(n(r, "skipped", 41) && get(b, "z/q/Datei 3 äöü.bin").length == 1, t + "Überspringen lässt alles");

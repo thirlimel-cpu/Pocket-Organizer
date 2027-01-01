@@ -139,6 +139,19 @@ h2.g{font-size:15px;margin:22px 16px 8px}
 .vb.b button{flex:1;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px}
 .act .hot{background:var(--acc);color:var(--on)}
 .split .act button{white-space:nowrap;letter-spacing:-.2px}
+:root{--sdc:#d2600a;--sdt:#fdebdc;--sds:#f9cda7;--phc:#1f66c7;--pht:#e3eefc;--phs:#b5d3fa}
+@media (prefers-color-scheme:dark){:root{--sdc:#f28c3c;--sdt:#33210f;--sds:#5c3817;--phc:#5b9df5;--pht:#13233a;--phs:#1f4270}}
+.sd{--c:var(--sdc);--t:var(--sdt);--s2:var(--sds)}.ph{--c:var(--phc);--t:var(--pht);--s2:var(--phs)}
+.pane.sd header,.pane.ph header,.split .pane.cur header{background:var(--t,var(--field))}
+.split .pane.cur.sd header,.split .pane.cur.ph header{background:var(--s2)}
+.pane header.pick,.split .pane header.pick{background:var(--sel)}
+.pane .hm{color:var(--c)}
+.split .pane{border:2px solid var(--c,var(--mut))}
+.fi.sd,.fi.ph{background:var(--t);color:var(--c)}
+#dv{background:var(--bg)}
+#dv span.sd,#dv span.ph{flex:0 1 auto;max-width:38%;background:var(--c);color:#fff;font-weight:700;border-radius:9px;padding:1px 9px}
+@media (prefers-color-scheme:dark){#dv span.sd,#dv span.ph{color:#10151b}}
+#dv i{margin:0 auto}
 </style>
 </head>
 <body>
@@ -158,7 +171,7 @@ back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',s
 dir:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',file:'<path d="M7 3h7l4 4v14H7zM14 3v4h4"/>',img:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 17l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9.5" r="1"/>',vid:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>',aud:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',zip:'<path d="M7 3h7l4 4v14H7zM11 4v2M11 8v2M11 12v2M10 16h2v2h-2z"/>',apk:'<rect x="5" y="9" width="14" height="10" rx="2"/><path d="M8 9a4 4 0 0 1 8 0M8 5L7 3M16 5l1-2"/>',txt:'<path d="M7 3h7l4 4v14H7zM10 11h5M10 14h5M10 17h3"/>',
 copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',move:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8 13h7M12.500 10.500 15 13l-2.500 2.500"/>',del:'<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5"/>',
 phone:'<rect x="7" y="2.500" width="10" height="19" rx="2"/><path d="M11 18.500h2"/>',card:'<path d="M7 3h8l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9.500 6v3M12.500 6v3M15.500 8v1.500"/>',usb:'<path d="M12 21V4M9 7l3-3 3 3M12 17l-5-3v-3M12 14l5-3V8"/>',dl:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',cam:'<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.500"/>',eject:'<path d="M6 14l6-8 6 8zM6 18h12"/>',plus:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10.500v5M9.500 13h5"/>',sort:'<path d="M7 5v14M4 16l3 3 3-3M13 7h8M13 12h6M13 17h4"/>',eye:'<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.500"/>',re:'<path d="M20 11a8 8 0 1 0-2.300 6.300M20 5v6h-6"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',share:'<circle cx="6" cy="12" r="2.500"/><circle cx="17" cy="6" r="2.500"/><circle cx="17" cy="18" r="2.500"/><path d="M8.200 10.900l6.600-3.700M8.200 13.100l6.600 3.700"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',open:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',range:'<path d="M4 5h16M4 19h16M12 8v8M9.500 10.500 12 8l2.500 2.500M9.500 13.500 12 16l2.500-2.500"/>'};
-IC.split='<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16M12 6v3M10.500 7.500 12 6l1.500 1.500M12 18v-3"/>';IC.one='<rect x="4" y="3" width="16" height="18" rx="2"/>';
+IC.home='<path d="M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-6h4v6"/>';IC.split='<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16M12 6v3M10.500 7.500 12 6l1.500 1.500M12 18v-3"/>';IC.one='<rect x="4" y="3" width="16" height="18" rx="2"/>';
 /* Dateisymbole: Ordner gelb, ZIP violettes Paket mit Reissverschluss, alles andere ein Blatt mit Kuerzel */
 const FC={img:'#2e8b57',vid:'#c0392b',aud:'#c2417c',apk:'#4c8c2b',txt:'#2f6fb5',file:'#6b7780'};
 function ficon(k,name){const e=document.createElement('span');let g;
@@ -240,7 +253,7 @@ function drawHome(P){
   const l=P.list;l.style.height='';const out=[];
   if(!info.all)out.push(h('div',{class:'pad'},p('SD FileR braucht einmal deine Erlaubnis, damit die App die Dateien auf dem Handy sehen und verwalten darf.'),btn('Dateizugriff erlauben',()=>api('host.allFiles').catch(fail),'p')));
   for(const x of places){const u=x.total?(x.total-x.free)/x.total:0;
-    out.push(h('div',{class:'pl',style:'padding:0 0 0 14px;gap:0','data-pl':x.id},h('button',{style:'display:flex;align-items:center;gap:14px;flex:1;min-width:0;padding:14px 14px 14px 0',on:()=>go(P,x.id,'')},h('span',{class:'fi'},svg(x.kind==='phone'?'phone':'card')),h('span',{class:'tx'},h('b',{text:x.name}),h('span',{class:'s',text:size(x.free)+' frei von '+size(x.total)}),h('div',{class:'pb'},h('i',{style:'width:'+(u*100).toFixed(1)+'%'})))),x.kind!=='phone'?h('button',{class:'ib','aria-label':x.name+' auswerfen',on:()=>eject(x)},svg('eject')):null))}
+    out.push(h('div',{class:'pl',style:'padding:0 0 0 14px;gap:0','data-pl':x.id},h('button',{style:'display:flex;align-items:center;gap:14px;flex:1;min-width:0;padding:14px 14px 14px 0',on:()=>go(P,x.id,'')},h('span',{class:'fi '+(x.kind==='phone'?'ph':'sd')},svg(x.kind==='phone'?'phone':'card')),h('span',{class:'tx'},h('b',{text:x.name}),h('span',{class:'s',text:size(x.free)+' frei von '+size(x.total)}),h('div',{class:'pb'},h('i',{style:'width:'+(u*100).toFixed(1)+'%'})))),x.kind!=='phone'?h('button',{class:'ib','aria-label':x.name+' auswerfen',on:()=>eject(x)},svg('eject')):null))}
   if(info.reader)out.push(h('button',{class:'pl',on:()=>openReader(P)},h('span',{class:'fi'},svg('usb')),h('span',{class:'tx'},h('b',{text:'Kartenleser öffnen'}),h('span',{class:'s',text:'Für exFAT-Karten. Will Android die Karte formatieren: ablehnen, sonst ist alles weg.'}))));
   else if(!places.some(x=>x.kind!=='phone'))out.push(h('div',{class:'pad mut',text:'SD-Karte: Kartenleser anstecken, dann erscheint sie hier.'}));
   if(!split&&info.all)out.push(h('button',{class:'pl',on:()=>setSplit(true)},h('span',{class:'fi'},svg('split')),h('span',{class:'tx'},h('b',{text:'Zwei Fenster'}),h('span',{class:'s',text:'SD-Karte oben, Handy unten. Dateien mit dem Finger hinüberziehen.'}))));
@@ -251,7 +264,7 @@ function drawHome(P){
   out.push(h('div',{style:'height:24px'}));l.replaceChildren(...out);
 }
 async function openReader(P){const r=await work('Karte wird geöffnet',()=>api('host.usb'));if(!r)return;closeSheet();await loadPlaces();const u=places.find(x=>x.kind==='usb'),nx=()=>{if(u)go(P,u.id,'')};for(const w of W){if(!w.at)drawHome(w);chrome(w)}
-  if(r==='dirty')sheet('Karte nicht sauber getrennt',[p('Die Karte wurde irgendwann abgezogen, während noch etwas offen war. Meist ist nichts passiert. Sicherer ist es, sie einmal am PC zu prüfen: Rechtsklick auf das Laufwerk, Eigenschaften, Tools, Prüfen.')],[btn('Verstanden',()=>{closeSheet();nx()},'p')]);else nx()}
+  nx()}
 async function eject(x){try{const r=await api('host.eject',{id:x.id});if(clip&&clip.p===x.id)clip=null;await loadPlaces();for(const P of W)if(P.at===x.id||!P.at)home(P);
   sheet('Karte auswerfen',[p(r==='settings'?'Es öffnen sich die Speicher-Einstellungen. Tippe dort neben der Karte auf das Auswerfen-Symbol.':'Alles ist fertig geschrieben. Du kannst den Kartenleser jetzt abziehen.')],[r==='settings'?btn('Einstellungen öffnen',()=>{closeSheet();api('host.storage')},'p'):null,btn('Schließen',closeSheet)])}catch(e){fail(e)}}
 
@@ -261,7 +274,7 @@ function layout(){
   for(const P of W){P.el.hidden=!split&&P!==act;P.el.classList.toggle('cur',split&&P===act)}
   size0();
 }
-function size0(){const H=$('#wins').clientHeight-26;if(split&&H>0)$('#p0').style.height=Math.round(Math.max(48,Math.min(H-48,prefs.cut*H)))+'px';else $('#p0').style.height=''}
+function size0(){const H=$('#wins').clientHeight-26;if(split&&H>0)$('#p0').style.height=Math.round(Math.max(52,Math.min(H-52,prefs.cut*H)))+'px';else $('#p0').style.height=''}
 async function setSplit(on){
   const cur=act,ph=places.find(x=>x.kind==='phone'),sd=places.find(x=>x.kind!=='phone');
   split=prefs.split=on;save();
@@ -279,7 +292,7 @@ async function setSplit(on){
 function activate(P){if(P===act)return;act=P;if(split)for(const x of W)x.el.classList.toggle('cur',x===P)}
 const dv=$('#dv');let dvd=null,dvt=0;
 dv.onpointerdown=e=>{dv.setPointerCapture(e.pointerId);dvd={y:e.clientY,h:$('#p0').offsetHeight,m:false};dv.classList.add('on')};
-dv.onpointermove=e=>{if(!dvd)return;const H=$('#wins').clientHeight-26;let y=dvd.h+e.clientY-dvd.y;if(Math.abs(e.clientY-dvd.y)>4)dvd.m=true;if(!dvd.m)return;if(Math.abs(y-H/2)<9)y=H/2;prefs.cut=Math.max(48,Math.min(H-48,y))/H;size0()};
+dv.onpointermove=e=>{if(!dvd)return;const H=$('#wins').clientHeight-26;let y=dvd.h+e.clientY-dvd.y;if(Math.abs(e.clientY-dvd.y)>4)dvd.m=true;if(!dvd.m)return;if(Math.abs(y-H/2)<9)y=H/2;prefs.cut=Math.max(52,Math.min(H-52,y))/H;size0()};
 dv.onpointerup=dv.onpointercancel=()=>{if(!dvd)return;if(!dvd.m){const n=Date.now();if(n-dvt<350){prefs.cut=.5;size0()}dvt=n}dvd=null;dv.classList.remove('on');save()};
 dv.onkeydown=e=>{const s={ArrowUp:-.05,ArrowDown:.05}[e.key];if(s){e.preventDefault();prefs.cut=Math.max(.05,Math.min(.95,prefs.cut+s));size0();save()}};
 
@@ -403,20 +416,20 @@ const picked=P=>P.view.filter(r=>P.sel.has(key(P,r)));
 /* Kopf und Fuss */
 function crumbs(P){
   const q=P.dir?P.dir.split('/'):[],b=(x,f,c)=>h('button',{text:x,on:f,'data-c':c});
-  P.cr.replaceChildren(b('Start',()=>home(P),'-'),b(place(P).name,()=>go(P,P.at,''),''),...q.map((x,i)=>{const d=q.slice(0,i+1).join('/');return b(x,()=>go(P,P.at,d),d)}));
+  P.cr.replaceChildren(b(place(P).name,()=>go(P,P.at,''),''),...q.map((x,i)=>{const d=q.slice(0,i+1).join('/');return b(x,()=>go(P,P.at,d),d)}));
 }
 function chrome(P){
   if(P.at&&!place(P))return;
   const hd=P.hd,ib=(i,l,f)=>h('button',{class:'ib','aria-label':l,on:f},svg(i)),s=P.sel.size,sp=split&&P.i===0?ib('one','Nur ein Fenster',()=>setSplit(false)):null;
-  hd.classList.toggle('pick',!!s);
+  hd.classList.toggle('pick',!!s);const pk=P.at?place(P).kind==='phone'?'ph':'sd':'';P.el.classList.toggle('ph',pk==='ph');P.el.classList.toggle('sd',pk==='sd');const hb=()=>h('button',{class:'ib hm','aria-label':'Start',on:()=>home(P)},svg('home'));
   if(s){const x=picked(P);hd.replaceChildren(ib('x','Auswahl aufheben',()=>{clearSel(P);chrome(P);draw(P,true)}),h('div',{},h('h1',{text:s.toLocaleString('de')+' ausgewählt'}),split?'':h('div',{class:'st',text:size(x.reduce((a,r)=>a+r[2],0))+(x.some(r=>r[1])?' ohne Ordnerinhalt':'')})),ib('all','Alles auswählen',()=>all(P)))}
   else if(!P.at)hd.replaceChildren(h('div',{},h('h1',{text:split?(P.i?'Unteres Fenster':'Oberes Fenster'):'SD FileR'})),ib('re','Neu laden',refreshAll),sp||'');
-  else if(split&&!P.found){crumbs(P);hd.replaceChildren(ib('back','Zurück',()=>back(P)),P.cr,ib('search','Suchen',()=>openSearch(P)),ib('more','Menü',()=>menu(P)),sp||'')}
-  else hd.replaceChildren(ib('back','Zurück',()=>back(P)),h('div',{},h('h1',{text:P.found?'Suche':P.dir?leaf(P.dir):place(P).name}),h('div',{class:'st',text:nE(P.view.length)+(P.found&&P.rows.length>=3000?' (erste 3.000)':'')})),split?'':ib('split','Zwei Fenster',()=>setSplit(true)),P.found?'':ib('search','Suchen',()=>openSearch(P)),ib('more','Menü',()=>menu(P)));
+  else if(split&&!P.found){crumbs(P);hd.replaceChildren(ib('back','Zurück',()=>back(P)),hb(),P.cr,ib('search','Suchen',()=>openSearch(P)),ib('more','Menü',()=>menu(P)),sp||'')}
+  else hd.replaceChildren(ib('back','Zurück',()=>back(P)),hb(),h('div',{},h('h1',{text:P.found?'Suche':P.dir?leaf(P.dir):place(P).name}),h('div',{class:'st',text:nE(P.view.length)+(P.found&&P.rows.length>=3000?' (erste 3.000)':'')})),split?'':ib('split','Zwei Fenster',()=>setSplit(true)),P.found?'':ib('search','Suchen',()=>openSearch(P)),ib('more','Menü',()=>menu(P)));
   const own=!split&&P.at&&!P.found;P.crs.hidden=!own;if(own){crumbs(P);P.crs.replaceChildren(P.cr)}
   P.cr.scrollLeft=1e6;
   P.hint.hidden=!P.rmode;if(P.rmode)P.hint.textContent=P.anchor?'Jetzt zur letzten Datei scrollen und sie antippen. Alles dazwischen wird ausgewählt.':'Tippe zuerst die erste Datei an, danach die letzte.';
-  const sp2=$('#dv').querySelectorAll('span')[P.i];sp2.textContent=(P.i?'':'▲ ')+(P.at?place(P).name:'Start')+(P.i?' ▼':'');
+  const sp2=$('#dv').querySelectorAll('span')[P.i];sp2.className=pk;sp2.textContent=(P.i?'':'▲ ')+(P.at?place(P).name:'Start')+(P.i?' ▼':'');
   bar();if(P.at)requestAnimationFrame(()=>draw(P));
 }
 function bar(){
@@ -463,9 +476,9 @@ async function zipSheet(P,k){
 function carryZip(P,src){clip={p:P.at,src,zip:true};closeSheet();clearSel(P);if(split){if(P.found)back(P);else{chrome(P);draw(P,true)}}else home(P)}
 const unzipTo=(src,from,to,d)=>sheet('Hier entpacken',[p('Ziel: '+where(to,d)),p('„Direkt hierher“ legt den Inhalt so ab, wie er im ZIP steht, und führt gleichnamige Ordner zusammen.','mut')],[btn('In eigenen Ordner',()=>unzip(src,from,to,d,true),'p'),btn('Direkt hierher',()=>unzip(src,from,to,d,false)),btn('Schließen',closeSheet)]);
 async function unzip(src,from,to,d,folder){
-  let mode='both';
-  if(!folder){let c=0;for(const s of src){const z=await work('ZIP wird gelesen',()=>api('zipInfo',{p:from,path:s,q:to,dir:d}),1);if(!z)return;c+=z.conflicts}
-    if(c){mode=await askMode(c);if(!mode)return}}
+  let mode='skip';
+  if(!folder){let c=0,name='';for(const s of src){const z=await work('ZIP wird gelesen',()=>api('zipInfo',{p:from,path:s,q:to,dir:d}),1);if(!z)return;c+=z.conflicts;name=name||z.first;closeSheet()}
+    if(c){mode=await askMode({n:c,name});if(!mode)return}}
   const sum={done:0,skipped:0,failed:0,errors:[],cancelled:false};
   for(const s of src){const r=await work('Entpacke '+leaf(s),()=>api('unzip',{p:from,path:s,q:to,dir:d,folder,mode}));if(!r){refreshAll();return}sum.done+=r.done;sum.skipped+=r.skipped;sum.failed+=r.failed;sum.errors.push(...r.errors);if(r.cancelled){sum.cancelled=true;break}}
   clip=null;for(const P of W)clearSel(P);result(sum,'entpackt');refreshAll();
@@ -473,10 +486,12 @@ async function unzip(src,from,to,d,folder){
 
 /* Kopieren, Verschieben, Loeschen */
 function take(P,move){clip={p:P.at,src:[...P.sel],move};clearSel(P);if(P.found){P.found=false;P.sb.hidden=true;go(P,P.at,P.dir,true)}else{chrome(P);draw(P,true)}toast('Zielordner öffnen, dann „Hier einfügen“.')}
-const askMode=c=>new Promise(res=>{const f=m=>()=>{closeSheetNow();res(m)};sheet('Schon vorhanden',[p(c===1?'Einen Eintrag mit diesem Namen gibt es am Ziel schon.':c.toLocaleString('de')+' Einträge mit gleichem Namen gibt es am Ziel schon.'),p('Bei Ordnern gilt die Wahl für die Dateien darin.','mut')],[btn('Vorhandene ersetzen',f('replace'),'p'),btn('Vorhandene behalten, Rest übernehmen',f('skip')),btn('Beide behalten',f('both')),btn('Abbrechen',f(null))],f(null))});
+/* Dieselbe Rueckfrage wie in Windows: ersetzen oder ueberspringen */
+const askMode=c=>new Promise(res=>{const f=m=>()=>{closeSheetNow();res(m)},one=c.n===1,inf=(t,r)=>r?p(t+': '+[size(r[2]),when(r[3])].filter(Boolean).join(' · '),'mut'):null;
+  sheet('Dateien ersetzen oder überspringen',[p(one?'Das Ziel enthält bereits eine Datei mit dem Namen „'+c.name+'“.':'Das Ziel enthält bereits '+c.n.toLocaleString('de')+' Dateien mit denselben Namen.'),one?inf('Neue Datei',c.neu):null,one?inf('Vorhandene Datei',c.alt):null],[btn(one?'Datei im Ziel ersetzen':'Dateien im Ziel ersetzen',f('replace'),'p'),btn(one?'Diese Datei überspringen':'Diese Dateien überspringen',f('skip')),btn('Abbrechen',f(null))],f(null))});
 async function transfer(c,to,d){
-  let mode='both';
-  try{const n=await api('conflicts',{p:c.p,src:c.src,q:to,dir:d});if(n){mode=await askMode(n);if(!mode)return null}}catch(e){fail(e);return null}
+  let mode='skip';const n=await work('Prüfe Ziel',()=>api('conflicts',{p:c.p,src:c.src,q:to,dir:d}),1);if(!n)return null;closeSheet();
+  if(n.n){mode=await askMode(n);if(!mode)return null}
   const r=await work(c.move?'Verschiebe':'Kopiere',()=>api('transfer',{p:c.p,src:c.src,q:to,dir:d,move:c.move,mode}),1);
   if(r){for(const P of W)clearSel(P);result(r,c.move?'verschoben':'kopiert')}await refreshAll();return r;
 }

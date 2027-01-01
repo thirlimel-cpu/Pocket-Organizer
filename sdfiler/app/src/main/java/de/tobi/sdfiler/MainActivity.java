@@ -321,7 +321,7 @@ public class MainActivity extends Activity {
         }
         ejected = false;
         openUsb(d);
-        return usbFs != null && usbFs.wasDirty ? "dirty" : "ok";
+        return "ok";
     }
 
     private Object eject(String id) throws IOException {

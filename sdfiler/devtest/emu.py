@@ -155,7 +155,7 @@ d = find('Trennstrich'); sh(f'input swipe 540 {d[1]} 540 {d[1] - 450} 600'); tim
 sh(f'input swipe 540 {d[1] - 450} 540 {d[1]} 600'); time.sleep(1)
 tap('^a_rot.jpg '); is_(like((220, 20, 30)), 'Bild von der exFAT-Karte gross zu sehen'); shot('bild'); sh('input keyevent BACK'); time.sleep(1)
 tap('^b_blau.heic '); is_(like((20, 40, 220)), 'HEIC-Bild gross zu sehen'); sh('input keyevent BACK'); time.sleep(1); shot('nach_bild')
-tap('^Nur ein Fenster$')
+shot('farben'); tap('^Nur ein Fenster$')
 # ZIP von aussen oeffnen
 sh('input keyevent HOME'); sh(f'am start -n {PKG}/.MainActivity -a android.intent.action.VIEW -t application/zip -d content://{PKG}.dateien/int/Download/test.zip'); see('31 Dateien', 40); shot('von_aussen')
 is_(cnt(r'^test') == 1, 'ZIP nicht doppelt abgelegt')
