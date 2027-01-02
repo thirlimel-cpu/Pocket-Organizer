@@ -82,7 +82,7 @@ h2.g{font-size:15px;margin:22px 16px 8px}
 .sw i{width:46px;height:27px;border-radius:14px;background:var(--mut);position:relative;flex:none;opacity:.75}
 .sw i:after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#fff}
 .sw[aria-checked=true] i{background:var(--acc);opacity:1}.sw[aria-checked=true] i:after{left:22px}
-#toast{position:fixed;left:16px;right:16px;bottom:96px;background:var(--ink);color:var(--bg);padding:13px 16px;border-radius:12px;font-size:14px;z-index:9;pointer-events:none;opacity:0;transition:opacity .2s}
+#toast{position:fixed;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);bottom:96px;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:18px;font-size:13.5px;line-height:1.3;z-index:9;pointer-events:none;opacity:0;transition:opacity .2s}
 #toast.on{opacity:1}
 #wins{flex:1;min-height:0;display:flex;flex-direction:column}
 .pane{flex:1 1 0;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden}
@@ -228,7 +228,8 @@ const btn=(x,f,c)=>h('button',{class:'btn '+(c||''),text:x,on:f});
 const mi=(ic,x,f,c)=>h('button',{class:'mi '+(c||''),on:f},svg(ic),x);
 const sw=(l,get,set)=>{const b=h('button',{class:'sw',role:'switch','aria-checked':String(get())},h('span',{text:l}),h('i'));b.onclick=()=>{set(!get());b.setAttribute('aria-checked',get())};return b};
 const fail=e=>sheet('Das hat nicht geklappt',[p(e.message||String(e))],[btn('Schließen',closeSheet,'p')]);
-let tt;const toast=x=>{const e=$('#toast');e.textContent=x;e.style.bottom=$('#bar').offsetHeight+14+'px';e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3200)};
+const place9=()=>{$('#toast').style.bottom=$('#bar').offsetHeight+(withSel()?62:12)+'px'};
+let tt;const toast=x=>{const e=$('#toast');e.textContent=x;place9();e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3200)};
 function progress(d){if(!busy)return;const s=$('#pst');if(!s)return;s.textContent=d.t;const b=$('#ppb');b.classList.toggle('un',!d.of);b.firstChild.style.width=d.of?Math.min(100,100*d.n/d.of)+'%':'';const c=$('#pct');c.textContent=d.of>5000?size(d.n)+' von '+size(d.of):d.of?d.n+' von '+d.of:''}
 async function work(title,fn,quiet){
   busy=true;const show=()=>sheet(title,[h('p',{id:'pst',text:'…',style:'white-space:nowrap;overflow:hidden;text-overflow:ellipsis'}),h('div',{class:'pb un',id:'ppb'},h('i')),h('p',{id:'pct',class:'mut',style:'margin-top:8px;min-height:20px'}),p('SD-Karte und Kartenleser bitte nicht abziehen.','mut')],[btn('Abbrechen',e=>{e.target.disabled=true;api('cancel')})],null);
@@ -451,7 +452,8 @@ function chrome(P){
   const sp2=$('#dv').querySelectorAll('span')[P.i];sp2.className=pk;sp2.textContent=(P.i?'':'▲ ')+(P.at?place(P).name:'Start')+(P.i?' ▼':'');
   bar();if(P.at)requestAnimationFrame(()=>draw(P));
 }
-function bar(){
+function bar(){bar0();place9()}
+function bar0(){
   const b=$('#bar'),P=withSel(),ac=(i,l,f,c)=>h('button',{class:c||'',on:f},svg(i),l);
   if(P){const o=other(P),to=split&&o.at&&!o.found&&!(o.at===P.at&&o.dir===P.dir),dirw=P.i?'↑':'↓',rng=()=>{P.rmode=!P.rmode;chrome(P)};
     const mv=m=>to?()=>transfer({p:P.at,src:[...P.sel],move:m},o.at,o.dir):()=>take(P,m);
