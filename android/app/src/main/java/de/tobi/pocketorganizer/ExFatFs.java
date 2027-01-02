@@ -61,6 +61,8 @@ final class ExFatFs implements Fs {
     private int hint = 2;
     private boolean marked;
     final boolean wasDirty;
+    /** Seriennummer des Laufwerks, um dieselbe Karte wiederzuerkennen. */
+    final int serial;
     private String label = "";
 
     // ------------------------------------------------------------ Oeffnen
@@ -126,6 +128,7 @@ final class ExFatFs implements Fs {
         if (cc < 1 || cc > 0x7FFFFFF0L || base + heapPos + cc * cluSize > dev.blocks() * blk || u32(b, 84) * secSize < (cc + 2) * 4) throw new IOException("exFAT: Groesse passt nicht");
         cluCount = (int) cc;
         wasDirty = (u16(b, 106) & 2) != 0;
+        serial = i32(b, 100);
         root.cl = chain((int) u32(b, 96));
         load(root);
         if (bitmap == null || up['a'] != 'A') throw new IOException("exFAT: Verwaltungsdaten fehlen");
@@ -717,6 +720,8 @@ final class ExFatFs implements Fs {
             }
         }
     }
+
+    @Override public boolean present() { return dev.present(); }
 
     @Override public boolean verify() { return true; }
 

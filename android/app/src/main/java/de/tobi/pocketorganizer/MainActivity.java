@@ -44,6 +44,12 @@ public class MainActivity extends Activity implements Api.Host {
     private static PowerManager.WakeLock wake;
     private static ExFatFs usbFs;
     private static volatile boolean ejected;
+    /** taken: an die andere App abgegeben; watch: Karte war schon offen, also auf sie warten; again: nur neu eingelesen. */
+    private static volatile boolean taken, watch, again;
+    private static volatile String claimed;
+    private static volatile int session, serial;
+    private static java.util.concurrent.ScheduledExecutorService clock;
+    private volatile boolean visible;
     private static final String ACT_USB = "de.tobi.pocketorganizer.USB";
     private static final ExecutorService pool = Executors.newCachedThreadPool();
 
@@ -68,6 +74,9 @@ public class MainActivity extends Activity implements Api.Host {
             wake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "PocketOrganizer:work");
             wake.setReferenceCounted(false);
             api = new Api(core, new Relay());
+            CardGate.owner = MainActivity::release;
+            clock = Executors.newSingleThreadScheduledExecutor();
+            clock.scheduleWithFixedDelay(MainActivity::tick, 1500, 1500, java.util.concurrent.TimeUnit.MILLISECONDS);
         }
         web = new WebView(this);
         web.setBackgroundColor(0);
@@ -128,6 +137,8 @@ public class MainActivity extends Activity implements Api.Host {
         @Override public String phoneDir() { return Environment.DIRECTORY_DOWNLOADS + "/" + Core.BACKUPS; }
         @Override public boolean allFiles() { return Environment.isExternalStorageManager(); }
         @Override public String usb() { return a().usb(); }
+        @Override public String cardId() { return a().cardId(); }
+        @Override public int session() { return session; }
         @Override public void working(boolean on, String t) { MainActivity a = current; if (a != null) a.working(on, t); else if (!on) wake.release(); }
         @Override public Object special(String m, Map<String, Object> x) throws Exception { return a().special(m, x); }
     }
@@ -152,6 +163,10 @@ public class MainActivity extends Activity implements Api.Host {
     @Override public Fs phone() { return null; }
     @Override public String phoneDir() { return ""; }
     @Override public boolean allFiles() { return Environment.isExternalStorageManager(); }
+
+    /** Kennung der zuletzt geoeffneten Karte. */
+    @Override public String cardId() { Fs f = core.fs; return f != null && !(f instanceof ExFatFs) ? f.label() : "usb" + serial; }
+    @Override public int session() { return session; }
 
     @Override public String usb() {
         ExFatFs f = usbFs;
@@ -216,19 +231,70 @@ public class MainActivity extends Activity implements Api.Host {
         return false;
     }
 
-    private synchronized void openUsb(UsbDevice d) throws Exception {
-        if (usbFs != null && usbFs.device().alive()) { core.fs = usbFs; return; }
-        if (androidMounted()) throw new IOException(core.t("usbMounted"));
-        UsbDisk disk = new UsbDisk(getSystemService(UsbManager.class), d);
-        boolean ok = false;
+    /** Fuer die andere App: zu Ende schreiben und den Leser freigeben. */
+    private static String release() {
+        if (!api.hold()) return "busy";
         try {
-            ExFatFs f = ExFatFs.open(disk);
-            if (f == null) throw new IOException(core.t("usbNoExfat"));
-            if (!Core.isCard(f)) throw new IOException(core.t("usbWrong"));
-            usbFs = f;
-            core.fs = f;
-            ok = true;
-        } finally { if (!ok) disk.close(); }
+            ExFatFs f = usbFs;
+            if (f == null) return "free";
+            try { f.sync(); } catch (IOException ignored) { }
+            taken = true;
+            closeUsb(f);
+        } finally { api.free(); }
+        MainActivity a = current;
+        if (a != null) a.event("card", "true");
+        return "released";
+    }
+
+    /** Merkt alle anderthalb Sekunden, ob die Karte herausgezogen oder wieder eingesteckt wurde. */
+    private static void tick() {
+        try {
+            MainActivity a = current;
+            if (a == null || !a.visible || api.isBusy()) return;
+            ExFatFs f = usbFs;
+            if (f != null) {
+                if (!f.present()) { closeUsb(f); a.event("card", "true"); }
+                return;
+            }
+            if (!watch || ejected || taken) return;
+            UsbDevice d = a.reader();
+            if (d == null || !a.getSystemService(UsbManager.class).hasPermission(d)) return;
+            try { a.openUsb(d); a.event("card", "true"); } catch (UsbDisk.NoCard e) { /* weiter warten */ } catch (IOException e) { if (!"busy".equals(e.getMessage())) watch = false; }
+        } catch (Exception e) { android.util.Log.w("Karte", e); }
+    }
+
+    /** Zurueck in der App: Inzwischen kann die Karte am PC oder in der anderen App gewesen sein, also frisch einlesen. */
+    private static void fresh() {
+        taken = false;
+        ExFatFs f = usbFs;
+        if (f == null || !api.hold()) return;
+        try { boolean same = f.present(); closeUsb(f); again = same; } finally { api.free(); }
+    }
+
+    private void openUsb(UsbDevice d) throws Exception {
+        if (usbFs != null && usbFs.device().alive()) { core.fs = usbFs; return; }
+        String r = CardGate.ask(this);
+        if (r.equals("busy")) throw new IOException("busy");
+        synchronized (MainActivity.class) {
+            if (usbFs != null && usbFs.device().alive()) { core.fs = usbFs; return; }
+            // Den Leser einmal uebernommen, bindet Android ihn bis zum Abziehen nicht mehr selbst ein
+            if (!r.equals("released") && !d.getDeviceName().equals(claimed) && androidMounted()) throw new IOException(core.t("usbMounted"));
+            claimed = d.getDeviceName();
+            UsbDisk disk = new UsbDisk(getSystemService(UsbManager.class), d);
+            boolean ok = false;
+            try {
+                ExFatFs f = ExFatFs.open(disk);
+                if (f == null) throw new IOException(core.t("usbNoExfat"));
+                if (!Core.isCard(f)) throw new IOException(core.t("usbWrong"));
+                core.fs = f;
+                if (!again || f.serial != serial) session++;
+                again = false;
+                serial = f.serial;
+                usbFs = f;
+                watch = true;
+                ok = true;
+            } finally { if (!ok) disk.close(); }
+        }
     }
 
     private Object askUsb() throws Exception {
@@ -244,7 +310,9 @@ public class MainActivity extends Activity implements Api.Host {
             if (!a.get()) throw new IOException(core.t("usbDenied"));
         }
         ejected = false;
-        openUsb(d);
+        taken = false;
+        watch = true;
+        try { openUsb(d); } catch (IOException e) { throw "busy".equals(e.getMessage()) ? new IOException(core.t("usbBusy")) : e; }
         return true;
     }
 
@@ -258,10 +326,10 @@ public class MainActivity extends Activity implements Api.Host {
         return true;
     }
 
-    @Override public synchronized void findCard() {
+    @Override public void findCard() {
         ExFatFs u = usbFs;
         if (u != null) {
-            if (u.device().alive()) { core.fs = u; return; }
+            if (u.present()) { core.fs = u; return; }
             closeUsb(u);
         }
         if (Environment.isExternalStorageManager()) {
@@ -288,7 +356,7 @@ public class MainActivity extends Activity implements Api.Host {
         }
         core.fs = null;
         UsbDevice d = reader();
-        if (d != null && !ejected && getSystemService(UsbManager.class).hasPermission(d)) {
+        if (d != null && !ejected && !taken && getSystemService(UsbManager.class).hasPermission(d)) {
             try { openUsb(d); } catch (Exception e) { android.util.Log.w("PocketOrganizer", "USB", e); }
         }
     }
@@ -348,9 +416,13 @@ public class MainActivity extends Activity implements Api.Host {
         if (req == PICK && picking != null) { picking.complete(res == RESULT_OK && d != null ? d.getData() : null); picking = null; }
     }
 
+    @Override protected void onStart() { super.onStart(); visible = true; }
+
+    @Override protected void onStop() { visible = false; super.onStop(); }
+
     @Override protected void onRestart() {
         super.onRestart();
-        if (picking == null) event("card", "true");
+        if (picking == null) pool.execute(() -> { fresh(); event("card", "true"); });
     }
 
     @Override public void onBackPressed() {

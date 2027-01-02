@@ -152,13 +152,19 @@ h2.g{font-size:15px;margin:22px 16px 8px}
 #dv span.sd,#dv span.ph{flex:0 1 auto;max-width:38%;background:var(--c);color:#fff;font-weight:700;border-radius:9px;padding:1px 9px}
 @media (prefers-color-scheme:dark){#dv span.sd,#dv span.ph{color:#10151b}}
 #dv i{margin:0 auto}
+.pill{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:7px;height:44px;padding:0 14px 0 8px;border-radius:22px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;white-space:nowrap;box-shadow:0 3px 12px rgba(0,0,0,.35);touch-action:none}
+.pill svg{width:20px;height:20px}
+.pill.on{opacity:.35;pointer-events:none}
+.neu{background:#fff1b8;box-shadow:inset 5px 0 0 #e0a100}.tile.neu{background:none;box-shadow:none}.tile.neu .bx{background:#fff1b8;border-color:#e0a100}
+.neu .s{color:#7a5600;font-weight:600}.neu.on{background:var(--sel)}
+@media (prefers-color-scheme:dark){.neu,.tile.neu .bx{background:#433508}.tile.neu{background:none}.neu .s{color:#f4cf68}}
 </style>
 </head>
 <body>
 <div id="wins">
-<section class="pane" id="p0"><header></header><div class="crs"></div><div class="sb" hidden><input class="in" type="search" placeholder="In diesem Ordner und allen Unterordnern suchen" aria-label="Suchbegriff" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="hint" role="status" hidden></div><main><div class="list"></div></main></section>
+<section class="pane" id="p0"><header></header><div class="crs"></div><div class="sb" hidden><input class="in" type="search" placeholder="In diesem Ordner und allen Unterordnern suchen" aria-label="Suchbegriff" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="hint" role="status" hidden></div><main><div class="list"></div></main><button class="pill" hidden></button></section>
 <div id="dv" role="separator" aria-orientation="horizontal" aria-label="Trennstrich, verschiebbar" tabindex="0"><span></span><i></i><span></span></div>
-<section class="pane" id="p1"><header></header><div class="crs"></div><div class="sb" hidden><input class="in" type="search" placeholder="In diesem Ordner und allen Unterordnern suchen" aria-label="Suchbegriff" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="hint" role="status" hidden></div><main><div class="list"></div></main></section>
+<section class="pane" id="p1"><header></header><div class="crs"></div><div class="sb" hidden><input class="in" type="search" placeholder="In diesem Ordner und allen Unterordnern suchen" aria-label="Suchbegriff" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="hint" role="status" hidden></div><main><div class="list"></div></main><button class="pill" hidden></button></section>
 </div>
 <div id="bar"></div>
 <div id="vw" role="dialog" aria-label="Bild"></div>
@@ -171,7 +177,7 @@ back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',s
 dir:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',file:'<path d="M7 3h7l4 4v14H7zM14 3v4h4"/>',img:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 17l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9.5" r="1"/>',vid:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>',aud:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',zip:'<path d="M7 3h7l4 4v14H7zM11 4v2M11 8v2M11 12v2M10 16h2v2h-2z"/>',apk:'<rect x="5" y="9" width="14" height="10" rx="2"/><path d="M8 9a4 4 0 0 1 8 0M8 5L7 3M16 5l1-2"/>',txt:'<path d="M7 3h7l4 4v14H7zM10 11h5M10 14h5M10 17h3"/>',
 copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',move:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8 13h7M12.500 10.500 15 13l-2.500 2.500"/>',del:'<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5"/>',
 phone:'<rect x="7" y="2.500" width="10" height="19" rx="2"/><path d="M11 18.500h2"/>',card:'<path d="M7 3h8l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9.500 6v3M12.500 6v3M15.500 8v1.500"/>',usb:'<path d="M12 21V4M9 7l3-3 3 3M12 17l-5-3v-3M12 14l5-3V8"/>',dl:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',cam:'<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.500"/>',eject:'<path d="M6 14l6-8 6 8zM6 18h12"/>',plus:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10.500v5M9.500 13h5"/>',sort:'<path d="M7 5v14M4 16l3 3 3-3M13 7h8M13 12h6M13 17h4"/>',eye:'<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.500"/>',re:'<path d="M20 11a8 8 0 1 0-2.300 6.300M20 5v6h-6"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',share:'<circle cx="6" cy="12" r="2.500"/><circle cx="17" cy="6" r="2.500"/><circle cx="17" cy="18" r="2.500"/><path d="M8.200 10.900l6.600-3.700M8.200 13.100l6.600 3.700"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',open:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',range:'<path d="M4 5h16M4 19h16M12 8v8M9.500 10.500 12 8l2.500 2.500M9.500 13.500 12 16l2.500-2.500"/>'};
-IC.home='<path d="M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-6h4v6"/>';IC.split='<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16M12 6v3M10.500 7.500 12 6l1.500 1.500M12 18v-3"/>';IC.one='<rect x="4" y="3" width="16" height="18" rx="2"/>';
+IC.grip='<path d="M9 6v.01M15 6v.01M9 12v.01M15 12v.01M9 18v.01M15 18v.01" stroke-width="3.4"/>';IC.home='<path d="M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-6h4v6"/>';IC.split='<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16M12 6v3M10.500 7.500 12 6l1.500 1.500M12 18v-3"/>';IC.one='<rect x="4" y="3" width="16" height="18" rx="2"/>';
 /* Dateisymbole: Ordner gelb, ZIP violettes Paket mit Reissverschluss, alles andere ein Blatt mit Kuerzel */
 const FC={img:'#2e8b57',vid:'#c0392b',aud:'#c2417c',apk:'#4c8c2b',txt:'#2f6fb5',file:'#6b7780'};
 function ficon(k,name){const e=document.createElement('span');let g;
@@ -192,8 +198,9 @@ const join=(d,n)=>d?d+'/'+n:n,leaf=p=>p.slice(p.lastIndexOf('/')+1),par=p=>p.inc
 
 /* Zustand: zwei Fenster, von denen eins oder beide zu sehen sind */
 let places=[],info={},clip=null,busy=false,sheetBack=null,split=false,drag=null;
-const prefs={sort:'name',desc:false,hidden:false,grid:false,split:false,cut:.5};
-const pane=i=>{const el=$('#p'+i);return{i,el,hd:el.querySelector('header'),cr:h('div',{class:'cr'}),crs:el.querySelector('.crs'),sb:el.querySelector('.sb'),q:el.querySelector('.in'),hint:el.querySelector('.hint'),main:el.querySelector('main'),list:el.querySelector('.list'),at:null,dir:'',rows:[],view:[],sel:new Set(),anchor:null,rmode:false,found:false,fq:'',seq:0,tseq:0,scrolls:{},lift:-1}};
+const prefs={sort:'name',desc:false,hidden:false,grid:false,split:false,cut:.5,neu:[]};
+const nk=(id,k)=>id+':'+k,isNew=(id,k)=>prefs.neu.includes(nk(id,k)),seen=(id,k)=>{if(isNew(id,k)){prefs.neu=prefs.neu.filter(x=>x!==nk(id,k));save()}};
+const pane=i=>{const el=$('#p'+i);return{i,el,hd:el.querySelector('header'),cr:h('div',{class:'cr'}),crs:el.querySelector('.crs'),sb:el.querySelector('.sb'),q:el.querySelector('.in'),hint:el.querySelector('.hint'),main:el.querySelector('main'),list:el.querySelector('.list'),pill:el.querySelector('.pill'),at:null,dir:'',rows:[],view:[],sel:new Set(),anchor:null,rmode:false,found:false,fq:'',seq:0,tseq:0,scrolls:{},lift:-1}};
 const W=[pane(0),pane(1)];
 let act=W[1];
 const shown=()=>split?W:[act],other=P=>W[1-P.i],withSel=()=>shown().find(P=>P.sel.size);
@@ -240,14 +247,18 @@ function result(r,verb){
 
 /* Speicherorte */
 async function loadPlaces(){const r=await api('host.places');places=r.places;const first=!info.got;info=r;info.got=1;if(first)try{Object.assign(prefs,JSON.parse(r.prefs||'{}'))}catch(_){}return r}
-async function placesChanged(){if(busy)return;const old=places.map(x=>x.id);await loadPlaces();
-  if(clip&&!places.some(x=>x.id===clip.p))clip=null;
-  if(vw&&!places.some(x=>x.id===vw.P.at))closeView();
-  let lost=false;for(const P of W)if(P.at&&!place(P)){lost=true;home(P)}else if(!P.at)drawHome(P);
-  if(lost)toast('Der Speicher wurde getrennt.');
-  const neu=places.find(x=>x.kind!=='phone'&&!old.includes(x.id));if(split&&neu&&!W[0].at)go(W[0],neu.id,'');
-  for(const P of W)chrome(P)}
-function home(P){P.seq++;P.at=null;P.dir='';P.rows=P.view=[];P.found=false;clearSel(P);P.sb.hidden=true;drawHome(P);chrome(P);P.main.scrollTop=0}
+async function placesChanged(){if(busy)return;const old=places.map(x=>x.id);await loadPlaces();settle();
+  const neu=places.find(x=>x.kind!=='phone'&&!old.includes(x.id));if(split&&neu&&!W[0].at&&!W.some(P=>P.wait))go(W[0],neu.id,'');for(const P of W)P.wait=false}
+/* Karte weg: Ordner merken. Dieselbe Karte wieder da: dorthin zurueck */
+function settle(){
+  if(clip&&!places.some(x=>x.id===clip.p))clip=null;if(vw&&!places.some(x=>x.id===vw.at))closeView();let lost=0,back=0;
+  for(const P of W){const x=place(P);
+    if(P.at&&!x){const b={at:P.at,dir:P.dir,key:P.key};lost=1;if(drag&&drag.P===P){dragEnd(false);endPress()}home(P);P.back=b}
+    else if(P.at&&x.ses!==P.ses){if(!P.found)go(P,P.at,P.dir,true);P.ses=x.ses}
+    else if(!P.at){const b=P.back,y=b&&places.find(z=>z.id===b.at);if(y&&y.key===b.key){back=1;P.wait=true;go(P,b.at,b.dir,true)}else drawHome(P)}
+    chrome(P)}
+  if(lost)toast('SD-Karte ist nicht mehr da.');else if(back)toast('SD-Karte ist wieder da.')}
+function home(P){P.back=null;P.seq++;P.at=null;P.dir='';P.rows=P.view=[];P.found=false;clearSel(P);P.sb.hidden=true;drawHome(P);chrome(P);P.main.scrollTop=0}
 const QUICK=[['dl','Downloads','Download'],['cam','Kamera','DCIM'],['img','Bilder','Pictures'],['vid','Videos','Movies'],['aud','Musik','Music'],['txt','Dokumente','Documents']];
 function drawHome(P){
   const l=P.list;l.style.height='';const out=[];
@@ -301,13 +312,13 @@ const COL=new Intl.Collator('de',{numeric:true,sensitivity:'base'});
 function arrange(l){const s=prefs.sort,m=prefs.desc?-1:1;return l.filter(r=>prefs.hidden||r[0][0]!=='.').sort((a,b)=>b[1]-a[1]||m*(s==='size'?a[2]-b[2]:s==='date'?a[3]-b[3]:s==='type'?COL.compare(ext(a[0]),ext(b[0])):0)||(s==='name'?m:1)*COL.compare(a[0],b[0]))}
 const key=(P,r)=>r[4]!==undefined?r[4]:join(P.dir,r[0]);
 async function go(P,pl,d,keep){
-  const me=++P.seq;if(P.at)P.scrolls[P.at+':'+P.dir]=P.main.scrollTop;
-  let r;try{r=await api('list',{p:pl,dir:d})}catch(e){if(me!==P.seq)return;if(d&&(keep||pl!==P.at)&&!QUICK.some(q=>q[2]===d&&!keep))return go(P,pl,par(d),keep);if(QUICK.some(q=>q[2]===d))return toast('Diesen Ordner gibt es auf dem Handy nicht.');fail(e);await loadPlaces();if(P.at&&!place(P))home(P);return}
-  if(me!==P.seq)return;const same=P.at===pl&&P.dir===d,up=P.at===pl&&(d===''||(P.dir+'/').startsWith(d+'/'));P.at=pl;P.dir=d;P.rows=r;P.found=false;P.sb.hidden=true;P.q.value='';
+  P.back=null;const me=++P.seq;if(P.at)P.scrolls[P.at+':'+P.dir]=P.main.scrollTop;
+  let r;try{r=await api('list',{p:pl,dir:d})}catch(e){if(me!==P.seq)return;if(d&&(keep||pl!==P.at)&&!QUICK.some(q=>q[2]===d&&!keep))return go(P,pl,par(d),keep);if(QUICK.some(q=>q[2]===d))return toast('Diesen Ordner gibt es auf dem Handy nicht.');await loadPlaces().catch(()=>{});if(places.some(x=>x.id===pl))fail(e);settle();return}
+  if(me!==P.seq)return;const same=P.at===pl&&P.dir===d,up=P.at===pl&&(d===''||(P.dir+'/').startsWith(d+'/'));P.at=pl;P.dir=d;P.rows=r;{const x=place(P);if(x){P.ses=x.ses;P.key=x.key}}P.found=false;P.sb.hidden=true;P.q.value='';
   if(same){const ok=new Set(r.map(x=>key(P,x)));for(const k of [...P.sel])if(!ok.has(k))P.sel.delete(k)}else clearSel(P);
   P.view=arrange(P.rows);chrome(P);draw(P,true);P.main.scrollTop=up&&P.scrolls[pl+':'+d]||0;draw(P,true);
 }
-async function refreshAll(){await loadPlaces().catch(()=>{});await Promise.all(shown().map(P=>P.at?(P.found?doSearch(P,true):go(P,P.at,P.dir,true)):(drawHome(P),chrome(P))))}
+async function refreshAll(){await loadPlaces().catch(()=>{});settle();await Promise.all(shown().map(P=>P.at?(P.found?doSearch(P,true):go(P,P.at,P.dir,true)):(drawHome(P),chrome(P))))}
 function clearSel(P){P.sel.clear();P.anchor=null;P.rmode=false}
 const redraw=()=>{for(const P of shown()){P.view=arrange(P.rows);chrome(P);draw(P,true)}};
 
@@ -317,7 +328,7 @@ function kindOf(r){return r[1]?'dir':KIND[ext(r[0])]||'file'}
 const cols=P=>prefs.grid?Math.max(3,Math.floor(P.main.clientWidth/130)):1;
 const cellH=(P,n)=>prefs.grid?Math.round(P.main.clientWidth/n)+20:RH;
 function draw(P,force){
-  if(!P.at||P.el.hidden)return;const l=P.list,m=P.main,n=cols(P),ch=cellH(P,n);l.style.height=Math.ceil(P.view.length/n)*ch+'px';
+  if(!P.at||P.el.hidden)return;const l=P.list,m=P.main,n=cols(P),ch=cellH(P,n);l.style.height=Math.ceil(P.view.length/n)*ch+(P.sel.size?56:0)+'px';
   if(!P.view.length){l.style.height='';l.replaceChildren(h('div',{class:'pad mut',text:P.found?(P.fq?'Nichts gefunden.':'Suchbegriff eingeben.'):'Dieser Ordner ist leer.'}));l._a=-1;return}
   const a=Math.max(0,Math.floor(m.scrollTop/ch)-5)*n,b=Math.min(P.view.length,(Math.ceil((m.scrollTop+m.clientHeight)/ch)+5)*n);
   if(!force&&l._a===a&&l._b===b)return;l._a=a;l._b=b;
@@ -325,9 +336,9 @@ function draw(P,force){
   for(let i=a;i<b;i++){const r=P.view[i],k=key(P,r),kd=kindOf(r),x=r[0],on=P.sel.has(k),fi=h('span',{class:'fi'});
     const th=kd==='img'||kd==='vid'||kd==='apk'?P.at+':'+r[3]+':'+k:null;
     if(th&&thumbs.get(th))fi.append(h('img',{src:thumbs.get(th),alt:'',draggable:'false'}));else{fi.classList.add('n');fi.append(ficon(kd,x));if(th&&!thumbs.has(th)&&window.Android){fi.dataset.t=th;fi.dataset.p=P.at;fi.dataset.k=k}}
-    const cls=(on?' on':'')+(cut&&cut.has(k)?' cut':'')+(P.lift===i?' lift':'')+(drag&&drag.t&&drag.t.P===P&&drag.t.row===k?' dz':''),ck=h('div',{class:'ck',role:'checkbox','aria-checked':String(on),'aria-label':x+' auswählen'},h('i'));
+    const cls=(on?' on':'')+(cut&&cut.has(k)?' cut':'')+(P.lift===i?' lift':'')+(r[1]&&isNew(P.at,k)?' neu':'')+(drag&&drag.t&&drag.t.P===P&&drag.t.row===k?' dz':''),ck=h('div',{class:'ck',role:'checkbox','aria-checked':String(on),'aria-label':x+' auswählen'},h('i'));
     if(n>1)out.push(h('div',{class:'row tile'+cls,style:'border:0;height:'+ch+'px;width:'+100/n+'%;right:auto;top:'+Math.floor(i/n)*ch+'px;left:'+i%n*100/n+'%;display:block','data-i':i},h('div',{class:'bx'},fi,h('div',{class:'tx',role:'button',tabindex:0,text:x}),ck)));
-    else{const c=x.length>24?x.length-9:x.length,ty=kd==='dir'?'Ordner':kd==='zip'?'ZIP-Archiv':'';
+    else{const c=x.length>24?x.length-9:x.length,ty=kd==='dir'?(isNew(P.at,k)?'NEU · Ordner':'Ordner'):kd==='zip'?'ZIP-Archiv':'';
       out.push(h('div',{class:'row'+cls,style:'top:'+i*RH+'px','data-i':i},fi,h('div',{class:'tx',role:'button',tabindex:0},h('b',{},h('span',{text:x.slice(0,c)}),c<x.length?h('span',{text:x.slice(c)}):null),h('span',{class:'s',text:[ty,r[1]?'':size(r[2]),r[4]!==undefined?(par(r[4])||'oberste Ebene'):when(r[3])].filter(Boolean).join(' · ')})),ck))}}
   l.replaceChildren(...out);clearTimeout(P.tt);P.tt=setTimeout(askThumbs,120);
 }
@@ -362,8 +373,8 @@ for(const P of W){
   P.q.oninput=()=>{clearTimeout(P.st);P.st=setTimeout(()=>doSearch(P),300)};
 }
 function dragStart(q){
-  const P=q.P,r=P.view[q.i],k=key(P,r),many=P.sel.has(k);P.lift=-1;
-  drag={P,p:P.at,src:many?[...P.sel]:[k],x:q.x,y:q.y,t:null,g:h('div',{id:'gh'},h('b',{text:many&&P.sel.size>1?nE(P.sel.size):r[0]}),h('span'))};
+  const P=q.P,k=q.all?null:key(P,P.view[q.i]),src=q.all||P.sel.has(k)?[...P.sel]:[k];P.lift=-1;
+  drag={P,p:P.at,src,x:q.x,y:q.y,t:null,g:h('div',{id:'gh'},h('b',{text:src.length>1?nE(src.length):leaf(src[0])}),h('span'))};
   document.body.append(drag.g);drag.loop=setInterval(dragScroll,16);
 }
 function target(x,y){
@@ -394,6 +405,13 @@ function dragEnd(drop){
   sheet((src.length===1?'„'+leaf(src[0])+'“':nE(src.length))+' hierher?',[p('Ziel: '+where(t.id,t.dir))],[btn('Verschieben',f(true),'p'),btn('Kopieren',f(false)),src.every(s=>ext(s)==='zip')?btn('Entpacken',()=>unzipTo(src,d.p,t.id,t.dir)):null,btn('Abbrechen',closeSheet)]);
 }
 
+/* Griff: nimmt die ganze Auswahl mit, egal wo man gerade in der Liste ist */
+for(const P of W){const e=P.pill;let g=null;
+  e.onpointerdown=v=>{if(!P.sel.size||g)return;e.setPointerCapture(v.pointerId);g={id:v.pointerId,x:v.clientX,y:v.clientY};e.classList.add('on')};
+  e.onpointermove=v=>{if(!g||v.pointerId!==g.id)return;if(!drag){if(Math.hypot(v.clientX-g.x,v.clientY-g.y)<7)return;dragStart({P,all:true,x:g.x,y:g.y})}dragMove(v.clientX,v.clientY)};
+  const up=ok=>v=>{if(!g||v.pointerId!==g.id)return;g=null;e.classList.remove('on');if(drag)dragEnd(ok);else if(ok)toast('Festhalten und auf einen Ordner ziehen.')};
+  e.onpointerup=up(true);e.onpointercancel=up(false);e.oncontextmenu=v=>v.preventDefault()}
+
 /* Auswahl */
 function only(P){const o=other(P);if(o.sel.size||o.rmode){clearSel(o);chrome(o);draw(o,true)}}
 function toggle(P,i){only(P);const k=key(P,P.view[i]);if(P.sel.has(k)){P.sel.delete(k);if(P.anchor===k)P.anchor=null}else{P.sel.add(k);P.anchor=k}if(!P.sel.size)clearSel(P);chrome(P);draw(P,true)}
@@ -402,7 +420,7 @@ function rangeTo(P,i){
   only(P);const v=P.view;let a=v.findIndex(r=>key(P,r)===P.anchor);
   if(a<0){P.anchor=key(P,v[i]);P.sel.add(P.anchor);P.rmode=true;chrome(P);draw(P,true);return}
   const [x,y]=a<i?[a,i]:[i,a];for(let k=x;k<=y;k++)P.sel.add(key(P,v[k]));
-  P.rmode=false;P.anchor=key(P,v[i]);chrome(P);draw(P,true);toast((y-x+1).toLocaleString('de')+' von „'+v[x][0]+'“ bis „'+v[y][0]+'“ ausgewählt');
+  P.rmode=false;P.anchor=key(P,v[i]);chrome(P);draw(P,true);
 }
 function rangeSheet(P){
   const V=P.view;let a=P.anchor?V.findIndex(r=>key(P,r)===P.anchor)+1:1;if(a<1)a=1;
@@ -428,6 +446,7 @@ function chrome(P){
   else hd.replaceChildren(ib('back','Zurück',()=>back(P)),hb(),h('div',{},h('h1',{text:P.found?'Suche':P.dir?leaf(P.dir):place(P).name}),h('div',{class:'st',text:nE(P.view.length)+(P.found&&P.rows.length>=3000?' (erste 3.000)':'')})),split?'':ib('split','Zwei Fenster',()=>setSplit(true)),P.found?'':ib('search','Suchen',()=>openSearch(P)),ib('more','Menü',()=>menu(P)));
   const own=!split&&P.at&&!P.found;P.crs.hidden=!own;if(own){crumbs(P);P.crs.replaceChildren(P.cr)}
   P.cr.scrollLeft=1e6;
+  P.pill.hidden=!s||P.rmode;if(s)P.pill.replaceChildren(svg('grip'),s===1?'1 ziehen':s.toLocaleString('de')+' ziehen',svg('move'));
   P.hint.hidden=!P.rmode;if(P.rmode)P.hint.textContent=P.anchor?'Jetzt zur letzten Datei scrollen und sie antippen. Alles dazwischen wird ausgewählt.':'Tippe zuerst die erste Datei an, danach die letzte.';
   const sp2=$('#dv').querySelectorAll('span')[P.i];sp2.className=pk;sp2.textContent=(P.i?'':'▲ ')+(P.at?place(P).name:'Start')+(P.i?' ▼':'');
   bar();if(P.at)requestAnimationFrame(()=>draw(P));
@@ -466,7 +485,7 @@ async function doSearch(P,keep){P.fq=P.q.value.trim();const me=++P.tseq,k=P.seq;
   try{const r=await api('search',{p:P.at,dir:P.dir,q:P.fq,hidden:prefs.hidden});if(me!==P.tseq||k!==P.seq||!P.found)return;P.rows=r;P.view=arrange(r);if(keep){const ok=new Set(r.map(x=>key(P,x)));for(const x of [...P.sel])if(!ok.has(x))P.sel.delete(x)}else{clearSel(P);P.main.scrollTop=0}chrome(P);draw(P,true)}catch(e){if(!e.cancelled&&me===P.tseq)fail(e)}}
 
 /* Oeffnen */
-function open(P,r){const k=key(P,r);if(r[1]){go(P,P.at,k);return}if(ext(r[0])==='zip')return zipSheet(P,k);if(kindOf(r)==='img')return view1(P,r);api('host.open',{p:P.at,path:k}).catch(fail)}
+function open(P,r){const k=key(P,r);if(r[1]){seen(P.at,k);go(P,P.at,k);return}if(ext(r[0])==='zip')return zipSheet(P,k);if(kindOf(r)==='img')return view1(P,r);api('host.open',{p:P.at,path:k}).catch(fail)}
 async function zipSheet(P,k){
   const at=P.at,z=await work('ZIP wird gelesen',()=>api('zipInfo',{p:at,path:k}),1);if(!z)return;
   const m=z.names.slice(0,40),o=other(P),to=split&&o.at&&!o.found;
@@ -475,13 +494,15 @@ async function zipSheet(P,k){
 }
 function carryZip(P,src){clip={p:P.at,src,zip:true};closeSheet();clearSel(P);if(split){if(P.found)back(P);else{chrome(P);draw(P,true)}}else home(P)}
 const unzipTo=(src,from,to,d)=>sheet('Hier entpacken',[p('Ziel: '+where(to,d)),p('„Direkt hierher“ legt den Inhalt so ab, wie er im ZIP steht, und führt gleichnamige Ordner zusammen.','mut')],[btn('In eigenen Ordner',()=>unzip(src,from,to,d,true),'p'),btn('Direkt hierher',()=>unzip(src,from,to,d,false)),btn('Schließen',closeSheet)]);
+/* Zeile in die Mitte holen */
+function reveal(P,k){const i=P.view.findIndex(r=>key(P,r)===k);if(i<0)return;const n=cols(P),ch=cellH(P,n);P.main.scrollTop=Math.max(0,Math.floor(i/n)*ch-P.main.clientHeight/2+ch/2);draw(P,true)}
 async function unzip(src,from,to,d,folder){
   let mode='skip';
   if(!folder){let c=0,name='';for(const s of src){const z=await work('ZIP wird gelesen',()=>api('zipInfo',{p:from,path:s,q:to,dir:d}),1);if(!z)return;c+=z.conflicts;name=name||z.first;closeSheet()}
     if(c){mode=await askMode({n:c,name});if(!mode)return}}
-  const sum={done:0,skipped:0,failed:0,errors:[],cancelled:false};
-  for(const s of src){const r=await work('Entpacke '+leaf(s),()=>api('unzip',{p:from,path:s,q:to,dir:d,folder,mode}));if(!r){refreshAll();return}sum.done+=r.done;sum.skipped+=r.skipped;sum.failed+=r.failed;sum.errors.push(...r.errors);if(r.cancelled){sum.cancelled=true;break}}
-  clip=null;for(const P of W)clearSel(P);result(sum,'entpackt');refreshAll();
+  const sum={done:0,skipped:0,failed:0,errors:[],cancelled:false};let neu=null;
+  for(const s of src){const r=await work('Entpacke '+leaf(s),()=>api('unzip',{p:from,path:s,q:to,dir:d,folder,mode}));if(!r){refreshAll();return}sum.done+=r.done;sum.skipped+=r.skipped;sum.failed+=r.failed;sum.errors.push(...r.errors);if(r.folder){neu=r.folder;prefs.neu=[...prefs.neu.filter(x=>x!==nk(to,neu)),nk(to,neu)].slice(-60)}if(r.cancelled){sum.cancelled=true;break}}
+  clip=null;for(const P of W)clearSel(P);result(sum,'entpackt');await refreshAll();if(neu){save();for(const P of shown())if(P.at===to&&P.dir===d&&!P.found)reveal(P,neu)}
 }
 
 /* Kopieren, Verschieben, Loeschen */

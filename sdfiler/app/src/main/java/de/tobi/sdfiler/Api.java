@@ -33,6 +33,10 @@ final class Api {
 
     boolean isBusy() { return busy.get(); }
 
+    /** Haelt neue Vorgaenge auf; false, wenn gerade einer laeuft. */
+    boolean hold() { return busy.compareAndSet(false, true); }
+    void free() { busy.set(false); }
+
     @SuppressWarnings("unchecked")
     static Map<String, Object> obj(Object o) { return o instanceof Map ? (Map<String, Object>) o : new HashMap<>(); }
 

@@ -132,6 +132,8 @@ public class Dev {
             public String phoneDir() { return "Download/Pocket-Backups"; }
             public boolean allFiles() { return false; }
             public String usb() { return "none"; }
+            public String cardId() { return "x"; }
+            public int session() { return 0; }
             public void working(boolean on, String t) { }
             public Object special(String m, Map<String, Object> a) { return true; }
         });

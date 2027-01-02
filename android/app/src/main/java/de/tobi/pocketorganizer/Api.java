@@ -21,6 +21,9 @@ final class Api {
         boolean allFiles();
         /** Direkter Kartenleser: none, there, open. */
         String usb();
+        /** Welche Karte steckt, und wie oft sie neu eingelegt wurde. */
+        String cardId();
+        int session();
         void working(boolean on, String title);
         Object special(String method, Map<String, Object> args) throws Exception;
     }
@@ -33,6 +36,10 @@ final class Api {
     Api(Core core, Host host) { this.core = core; this.host = host; }
 
     boolean isBusy() { return busy.get(); }
+
+    /** Haelt neue Vorgaenge auf; false, wenn gerade einer laeuft. */
+    boolean hold() { return busy.compareAndSet(false, true); }
+    void free() { busy.set(false); }
 
     private final class Prog implements Core.Ui {
         private long last;
@@ -100,9 +107,11 @@ final class Api {
             if (core.inventory == null || flag(a, "reload")) core.loadInventory(ui);
             return core.updates();
         }
-        if (core.fs == null || !Core.isCard(core.fs)) {
+        if (core.fs == null || !core.fs.present() || !Core.isCard(core.fs)) {
+            String old = host.cardId();
             host.findCard();
-            if (core.fs == null) throw new IOException(core.t("cardGone"));
+            host.event("card", "true");
+            if (core.fs == null || !old.equals(host.cardId())) throw new IOException(core.t("cardGone"));
         }
         switch (m) {
             case "scan": core.scan(ui); return rows();
@@ -154,6 +163,8 @@ final class Api {
         m.put("busy", busy.get());
         m.put("all", host.allFiles());
         m.put("usb", host.usb());
+        m.put("cid", host.cardId());
+        m.put("ses", host.session());
         return m;
     }
 

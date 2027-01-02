@@ -11,4 +11,6 @@ interface BlockDev extends Closeable {
     void write(long lba, byte[] b, int off, int count) throws IOException;
     void flush() throws IOException;
     boolean alive();
+    /** Fragt das Geraet, ob dieselbe Karte noch steckt. */
+    boolean present();
 }

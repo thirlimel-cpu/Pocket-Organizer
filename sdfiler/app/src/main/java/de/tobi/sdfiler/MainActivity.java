@@ -60,6 +60,12 @@ public class MainActivity extends Activity {
     private static final Map<String, FileFs> files = new ConcurrentHashMap<>();
     private static volatile ExFatFs usbFs;
     private static volatile boolean ejected;
+    /** taken: an die andere App abgegeben; watch: Karte war schon offen, also auf sie warten; again: nur neu eingelesen. */
+    private static volatile boolean taken, watch, again;
+    private static volatile String claimed;
+    private static volatile int session, serial;
+    private static java.util.concurrent.ScheduledExecutorService clock;
+    private volatile boolean visible;
     private static Api api;
     private static volatile MainActivity current;
     private static PowerManager.WakeLock wake;
@@ -83,6 +89,9 @@ public class MainActivity extends Activity {
             wake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "SDFileR:work");
             wake.setReferenceCounted(false);
             api = new Api(new Host());
+            CardGate.owner = MainActivity::release;
+            clock = Executors.newSingleThreadScheduledExecutor();
+            clock.scheduleWithFixedDelay(MainActivity::tick, 1500, 1500, java.util.concurrent.TimeUnit.MILLISECONDS);
         }
         web = new WebView(this);
         web.setBackgroundColor(0);
@@ -167,7 +176,18 @@ public class MainActivity extends Activity {
     static Fs storage(Context c, String id) throws IOException {
         if (id.equals("usb")) {
             ExFatFs f = usbFs;
-            if (f == null || !f.device().alive()) throw new IOException("Die Karte ist nicht mehr verbunden.");
+            if (f != null && !f.present()) { closeUsb(f); f = null; }
+            MainActivity a = current;
+            if (f == null && a != null) {
+                // gerade wieder eingesteckt: gleich weitermachen, aber nur mit derselben Karte
+                int old = serial;
+                UsbDevice d = a.reader();
+                if (watch && !ejected && !taken && d != null && a.getSystemService(UsbManager.class).hasPermission(d)) try { a.openUsb(d); } catch (Exception ignored) { }
+                f = usbFs;
+                a.event("places", "true");
+                if (f != null && f.serial != old) throw new IOException("Jetzt steckt eine andere SD-Karte im Leser.");
+            }
+            if (f == null) throw new IOException(taken ? "Der Pocket Organizer benutzt gerade die SD-Karte." : "Im Kartenleser steckt keine SD-Karte.");
             return f;
         }
         if (!Environment.isExternalStorageManager()) throw new IOException("Bitte zuerst auf der Startseite den Dateizugriff erlauben.");
@@ -238,7 +258,7 @@ public class MainActivity extends Activity {
             for (StorageVolume v : removable(this)) place(l, v.getUuid(), v.getDescription(this), "card");
         }
         UsbDevice d = reader();
-        if (usbFs == null && d != null && !ejected && getSystemService(UsbManager.class).hasPermission(d)) {
+        if (usbFs == null && d != null && !ejected && !taken && getSystemService(UsbManager.class).hasPermission(d)) {
             try { openUsb(d); } catch (Exception e) { android.util.Log.w("SDFileR", "USB", e); }
         }
         ExFatFs u = usbFs;
@@ -262,6 +282,8 @@ public class MainActivity extends Activity {
             m.put("id", id);
             m.put("name", name);
             m.put("kind", kind);
+            m.put("ses", id.equals("usb") ? session : 0);
+            m.put("key", id.equals("usb") ? serial : 0);
             m.put("free", s[0]);
             m.put("total", s[1]);
             m.put("trash", f.stat(Engine.TRASH) != null);
@@ -292,16 +314,65 @@ public class MainActivity extends Activity {
         return false;
     }
 
+    /** Fuer die andere App: zu Ende schreiben und den Leser freigeben. */
+    private static String release() {
+        if (!api.hold()) return "busy";
+        try {
+            ExFatFs f = usbFs;
+            if (f == null) return "free";
+            try { f.sync(); } catch (IOException ignored) { }
+            taken = true;
+            closeUsb(f);
+        } finally { api.free(); }
+        MainActivity a = current;
+        if (a != null) a.event("places", "true");
+        return "released";
+    }
+
+    /** Merkt alle anderthalb Sekunden, ob die Karte herausgezogen oder wieder eingesteckt wurde. */
+    private static void tick() {
+        try {
+            MainActivity a = current;
+            if (a == null || !a.visible || api.isBusy()) return;
+            ExFatFs f = usbFs;
+            if (f != null) {
+                if (!f.present()) { closeUsb(f); a.event("places", "true"); }
+                return;
+            }
+            if (!watch || ejected || taken) return;
+            UsbDevice d = a.reader();
+            if (d == null || !a.getSystemService(UsbManager.class).hasPermission(d)) return;
+            try { a.openUsb(d); a.event("places", "true"); } catch (UsbDisk.NoCard e) { /* weiter warten */ } catch (IOException e) { if (!"busy".equals(e.getMessage())) watch = false; }
+        } catch (Exception e) { android.util.Log.w("Karte", e); }
+    }
+
+    /** Zurueck in der App: Inzwischen kann die Karte am PC oder in der anderen App gewesen sein, also frisch einlesen. */
+    private static void fresh() {
+        taken = false;
+        ExFatFs f = usbFs;
+        if (f == null || !api.hold()) return;
+        try { boolean same = f.present(); closeUsb(f); again = same; } finally { api.free(); }
+    }
+
     private void openUsb(UsbDevice d) throws Exception {
+        if (usbFs != null && usbFs.device().alive()) return;
+        String r = CardGate.ask(this);
+        if (r.equals("busy")) throw new IOException("busy");
         synchronized (MainActivity.class) {
             if (usbFs != null && usbFs.device().alive()) return;
-            if (androidMounted()) throw new IOException("Android hat die Karte selbst geöffnet. Sie erscheint als eigener Speicher auf der Startseite.");
+            // Den Leser einmal uebernommen, bindet Android ihn bis zum Abziehen nicht mehr selbst ein
+            if (!r.equals("released") && !d.getDeviceName().equals(claimed) && androidMounted()) throw new IOException("Android hat die Karte selbst geöffnet. Sie erscheint als eigener Speicher auf der Startseite.");
+            claimed = d.getDeviceName();
             UsbDisk disk = new UsbDisk(getSystemService(UsbManager.class), d);
             boolean ok = false;
             try {
                 ExFatFs f = ExFatFs.open(disk);
                 if (f == null) throw new IOException("Auf dieser Karte ist kein exFAT-Laufwerk.");
+                if (!again || f.serial != serial) session++;
+                again = false;
+                serial = f.serial;
                 usbFs = f;
+                watch = true;
                 ok = true;
             } finally { if (!ok) disk.close(); }
         }
@@ -320,7 +391,9 @@ public class MainActivity extends Activity {
             if (!a.get()) throw new IOException("Ohne die USB-Erlaubnis kann die App die Karte nicht lesen.");
         }
         ejected = false;
-        openUsb(d);
+        taken = false;
+        watch = true;
+        try { openUsb(d); } catch (IOException e) { throw "busy".equals(e.getMessage()) ? new IOException("Der Pocket Organizer arbeitet gerade auf der Karte. Warte, bis er fertig ist, und versuche es dann noch einmal.") : e; }
         return "ok";
     }
 
@@ -483,11 +556,14 @@ public class MainActivity extends Activity {
         incoming(i);
     }
 
+    @Override protected void onStart() { super.onStart(); visible = true; }
+
+    @Override protected void onStop() { visible = false; super.onStop(); }
+
     @Override protected void onRestart() {
         super.onRestart();
         loaded = true;
-        event("places", "true");
-        js("window.__resume&&__resume()");
+        pool.execute(() -> { fresh(); event("places", "true"); js("window.__resume&&__resume()"); });
     }
 
     @Override public void onBackPressed() {

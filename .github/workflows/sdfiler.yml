@@ -43,8 +43,8 @@ jobs:
           python3 ../android/devtest/card.py /tmp/k; sudo umount /tmp/k; sudo losetup -d $L; cp /tmp/card.img /tmp/card0.img
           ok=
           B='driver=raw,node-name=pk,file.driver=file,file.filename=/tmp/card.img'
-          for X in 'usb-storage,bus=xh.0,drive=pk,removable=on' 'usb-bot,id=bot,bus=xh.0 -device scsi-hd,bus=bot.0,scsi-id=0,lun=0,drive=pk,removable=on' 'usb-bot,id=bot,bus=xh.0 -device scsi-hd,bus=bot.0,drive=pk'; do
-            emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072 -qemu -blockdev "$B" -device qemu-xhci,id=xh -device $X > /tmp/emu/emulator.log 2>&1 &
+          for X in 'usb-storage,bus=xh.0,drive=pk,removable=on,id=leser' 'usb-bot,id=bot,bus=xh.0 -device scsi-hd,bus=bot.0,scsi-id=0,lun=0,drive=pk,removable=on' 'usb-bot,id=bot,bus=xh.0 -device scsi-hd,bus=bot.0,drive=pk'; do
+            emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072 -qemu -qmp unix:/tmp/qmp.sock,server=on,wait=off -blockdev "$B" -device qemu-xhci,id=xh -device $X > /tmp/emu/emulator.log 2>&1 &
             P=$!; sleep 25
             if kill -0 $P 2>/dev/null && ! grep -q 'exits abnormally' /tmp/emu/emulator.log; then ok=1; echo "EMULATOR MIT $X"; break; fi
             echo "GEHT NICHT $X"; grep 'qemu-system' /tmp/emu/emulator.log || true; kill $P 2>/dev/null || true; sleep 22
@@ -52,6 +52,7 @@ jobs:
           [ -n "$ok" ]
           timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 /tmp/emu/emulator.log; exit 1; }
           pip install -q --break-system-packages pillow pillow-heif
+          (cd ../android && gradle --no-daemon -q assembleRelease && cp app/build/outputs/apk/release/app-release.apk /tmp/po.apk)
           python3 devtest/emu.py
       - name: Bilder ins Protokoll
         if: always()

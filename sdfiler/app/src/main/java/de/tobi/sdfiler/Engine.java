@@ -35,6 +35,8 @@ final class Engine {
     /** Ergebnis einer Aktion. */
     static final class Res {
         int done, skipped;
+        /** Beim Entpacken neu angelegter Ordner. */
+        String folder;
         boolean cancelled;
         final List<String> errors = new ArrayList<>();
         Map<String, Object> json() {
@@ -44,6 +46,7 @@ final class Engine {
             m.put("cancelled", cancelled);
             m.put("errors", errors.size() > 200 ? errors.subList(0, 200) : errors);
             m.put("failed", errors.size());
+            m.put("folder", folder);
             return m;
         }
     }
@@ -491,6 +494,7 @@ final class Engine {
                 String n = leaf(p).replaceAll("(?i)\\.zip$", "").trim();
                 root = unique(b, join(dir, n.isEmpty() ? "ZIP" : n));
                 b.mkdirs(root);
+                r.folder = root;
             }
             for (String d : z.dirs) b.mkdirs(join(root, d));
             for (Map.Entry<String, ZipEntry> e : z.files.entrySet()) {

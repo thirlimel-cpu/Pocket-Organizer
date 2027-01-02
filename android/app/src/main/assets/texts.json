@@ -373,5 +373,10 @@
 "Die Karte ist lesbar, aber die Ordner „Cores“ und „Assets“ fehlen. Ist es die Karte des Pocket?",
 "The card is readable but has no “Cores” and “Assets” folders. Is it the Pocket card?",
 "La tarjeta se lee, pero faltan las carpetas «Cores» y «Assets»."
+],
+"usbBusy": [
+"SD FileR arbeitet gerade auf der Karte. Warte, bis er fertig ist, und versuche es dann noch einmal.",
+"SD FileR is working on the card right now. Wait until it has finished, then try again.",
+"SD FileR está usando la tarjeta. Espera a que termine e inténtalo de nuevo."
 ]
 }

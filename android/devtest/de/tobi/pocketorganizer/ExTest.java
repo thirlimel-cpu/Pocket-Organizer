@@ -15,6 +15,7 @@ public class ExTest {
         public void write(long l, byte[] b, int o, int n) throws IOException { writes++; if (left-- <= 0) throw new IOException("Stecker gezogen"); f.seek(l * 512); f.write(b, o, n * 512); }
         public void flush() { }
         public boolean alive() { return true; }
+        public boolean present() { return true; }
         public void close() throws IOException { f.close(); }
     }
 

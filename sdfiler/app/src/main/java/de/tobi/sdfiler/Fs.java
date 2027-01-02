@@ -32,4 +32,6 @@ interface Fs {
     default void sync() throws IOException { }
     /** Geschriebenes zur Kontrolle zuruecklesen? */
     default boolean verify() { return false; }
+    /** Steckt die Karte noch? */
+    default boolean present() { return true; }
 }

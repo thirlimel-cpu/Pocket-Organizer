@@ -15,7 +15,7 @@ public class Dev {
     static Path tmp;
     static final Map<String, Fs> fs = new LinkedHashMap<>();
     static final List<String> events = Collections.synchronizedList(new ArrayList<>());
-    static volatile int slow;
+    static volatile int slow, ses; static Fs parked;
     static Api api;
 
     static void ok(boolean b, String w) { System.out.println((b ? "ok    " : "FEHLER ") + w); if (!b) fails++; }
@@ -39,7 +39,7 @@ public class Dev {
             public Object special(String m, Map<String, Object> a) throws IOException {
                 if (m.equals("places")) {
                     Map<String, Object> r = new LinkedHashMap<>(); List<Object> l = new ArrayList<>();
-                    for (String k : fs.keySet()) { Map<String, Object> x = new LinkedHashMap<>(); long[] s = fs.get(k).space(); x.put("id", k); x.put("name", k.equals("int") ? "Handy" : fs.get(k).label()); x.put("kind", k.equals("int") ? "phone" : "usb"); x.put("free", s[0]); x.put("total", s[1]); x.put("trash", fs.get(k).stat(Engine.TRASH) != null); l.add(x); }
+                    for (String k : fs.keySet()) { Map<String, Object> x = new LinkedHashMap<>(); long[] s = fs.get(k).space(); x.put("id", k); x.put("name", k.equals("int") ? "Handy" : fs.get(k).label()); x.put("kind", k.equals("int") ? "phone" : "usb"); x.put("ses", ses); x.put("key", 1); x.put("free", s[0]); x.put("total", s[1]); x.put("trash", fs.get(k).stat(Engine.TRASH) != null); l.add(x); }
                     r.put("places", l); r.put("all", true); r.put("reader", false); r.put("prefs", ""); return r;
                 }
                 events.add("{\"type\":\"special\",\"data\":" + Json.write(m + " " + Json.write(a)) + "}");
@@ -186,6 +186,8 @@ public class Dev {
                 String p = x.getRequestURI().getPath(); byte[] o;
                 if (p.startsWith("/api/")) o = api.call(p.substring(5), new String(Engine.bytes(x.getRequestBody()), StandardCharsets.UTF_8)).getBytes(StandardCharsets.UTF_8);
                 else if (p.equals("/events")) { synchronized (events) { o = events.toString().getBytes(StandardCharsets.UTF_8); events.clear(); } }
+                else if (p.equals("/raus")) { parked = fs.remove("usb"); events.add("{\"type\":\"places\",\"data\":true}"); o = new byte[]{49}; }
+                else if (p.equals("/rein")) { ses++; fs.put("usb", parked); events.add("{\"type\":\"places\",\"data\":true}"); o = new byte[]{49}; }
                 else if (p.equals("/")) { o = Files.readAllBytes(as.resolve("index.html")); x.getResponseHeaders().add("Content-Type", "text/html; charset=utf-8"); }
                 else if (p.startsWith("/i/")) { String q = p.substring(3); int c = q.indexOf('/'); o = get(fs.get(q.substring(0, c)), q.substring(c + 1)); }
                 else { x.sendResponseHeaders(204, -1); x.close(); return; }

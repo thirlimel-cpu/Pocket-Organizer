@@ -217,7 +217,9 @@ function show(){
   bar();
 }
 function reset(){rows=ups=sv=runs=null;removed.clear();upSel.clear();svSel.clear();stale=false}
-async function refreshCard(){const s=await api('init');allow(s);if(s.card!==card)reset();card=s.card;show()}
+let cid=null,ses=0;
+/* Kurz herausgezogen: dieselbe Karte darf ihre Liste behalten, wird aber als veraendert markiert */
+async function refreshCard(){const s=await api('init');allow(s);if(s.card){if(s.cid!==cid)reset();else if(s.ses!==ses){stale=!!rows;ups=sv=runs=null;upSel.clear();svSel.clear()}cid=s.cid;ses=s.ses}card=s.card;show()}
 function cardChanged(){if(!busy)refreshCard()}
 async function pick(){const r=await api('host.pick');if(r==='wrong')sheet(t('noCard'),[p(t('wrong'))],[btn(t('pick'),()=>{closeSheet();pick()},'p'),btn(t('close'),closeSheet)]);reset();card=null;await refreshCard()}
 $('#pick').onclick=pick;$('#again').onclick=refreshCard;$('#all').onclick=()=>api('host.allFiles');
@@ -363,7 +365,7 @@ function bar(){
 /* Zurueck-Taste: true = hier erledigt */
 window.__back=()=>{if($('#shade').classList.contains('on')){if(sheetBack)sheetBack();return true}if(tab!=='cores'){go('cores');return true}return false};
 const allow=s=>{$('#all').hidden=!!s.all;usb=s.usb};
-(async()=>{const s=await api('init');allow(s);L=s.lang;card=s.card;texts();show()})();
+(async()=>{const s=await api('init');allow(s);L=s.lang;card=s.card;if(card){cid=s.cid;ses=s.ses}texts();show()})();
 </script>
 </body>
 </html>

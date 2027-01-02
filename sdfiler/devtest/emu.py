@@ -155,7 +155,34 @@ d = find('Trennstrich'); sh(f'input swipe 540 {d[1]} 540 {d[1] - 450} 600'); tim
 sh(f'input swipe 540 {d[1] - 450} 540 {d[1]} 600'); time.sleep(1)
 tap('^a_rot.jpg '); is_(like((220, 20, 30)), 'Bild von der exFAT-Karte gross zu sehen'); shot('bild'); sh('input keyevent BACK'); time.sleep(1)
 tap('^b_blau.heic '); is_(like((20, 40, 220)), 'HEIC-Bild gross zu sehen'); sh('input keyevent BACK'); time.sleep(1); shot('nach_bild')
-shot('farben'); tap('^Nur ein Fenster$')
+shot('farben'); # Auswahl am Griff ziehen
+tap('^test.zip auswählen$'); see('^1 ziehen$'); shot('griff'); g = find('^1 ziehen$'); roh(g[0], g[1], find('^nds Ordner'), 0.1)(); time.sleep(1); see('hierher', 15); tap('^Entpacken$'); tap('^In eigenen Ordner$'); time.sleep(4)
+find('^test NEU') or tap('^nds Ordner'); see('^test NEU', 30); shot('neuer_ordner')
+# Karte aus dem Leser nehmen, Leser bleibt angeschlossen
+import socket, json
+q = socket.socket(socket.AF_UNIX); q.connect('/tmp/qmp.sock'); qf = q.makefile('rw')
+def qmp(c, **a):
+    qf.write(json.dumps({'execute': c, 'arguments': a}) + '\n'); qf.flush()
+    while True:
+        r = json.loads(qf.readline())
+        if 'return' in r or 'error' in r: return r
+qf.readline(); qmp('qmp_capabilities'); alle = qmp('query-block')['return']; print('Laufwerke', [(b.get('device'), b.get('qdev'), b.get('removable')) for b in alle])
+dev = [b for b in alle if (b.get('inserted') or {}).get('node-name') == 'pk'][0].get('qdev')
+def raus(): print('raus', qmp('blockdev-open-tray', id=dev, force=True), qmp('blockdev-remove-medium', id=dev))
+def rein(): print('rein', qmp('blockdev-insert-medium', id=dev, **{'node-name': 'pk'}), qmp('blockdev-close-tray', id=dev))
+raus(); see('Oberes Fenster', 20); is_(not find('^POCKET'), 'Herausziehen der Karte sofort bemerkt'); shot('karte_raus')
+rein(); see('^test NEU', 30); print('ok   Karte wieder erkannt, gleicher Ordner'); shot('karte_rein')
+raus(); rein(); tap('^b_blau.heic auswählen$'); tap('^Verschieben ↑$'); time.sleep(6); is_(cnt('^b_blau') == 0, 'direkt nach dem Wiedereinstecken verschoben'); shot('nach_wechsel')
+tap('^test NEU'); time.sleep(1); tap('^Zurück$'); see('^test Ordner'); print('ok   Hervorhebung nach Antippen weg')
+# Beide Apps gleichzeitig offen
+PO = 'de.tobi.pocketorganizer'; print(adb('install', '-r', '/tmp/po.apk')); sh(f'cmd locale set-app-locales {PO} --user 0 --locales de-DE')
+sh(f'am start -n {PO}/.MainActivity'); see('Tobis Pocket'); time.sleep(2)
+if not find('^Kartenleser öffnen$'): tap('Menü|Menu'); tap('Deutsch')
+tap('^Kartenleser öffnen$'); time.sleep(2); tap('(?i)^ok$'); tap('^Karte einlesen$', 40); see('^Pong', 60); shot('organizer')
+sh(f'am start -n {PKG}/.MainActivity'); see('^test Ordner', 40); print('ok   SD FileR hat die Karte von allein zurueck'); shot('zurueck_im_filer')
+sh(f'am start -n {PO}/.MainActivity'); time.sleep(4); see('Karte wurde geändert', 40); see('^Pong', 30); print('ok   Organizer hat die Karte zurueck und behaelt seine Liste'); shot('organizer2')
+sh(f'am start -n {PKG}/.MainActivity'); see('^test Ordner', 40); is_(not crash(), 'kein Absturz mit beiden Apps')
+tap('^Nur ein Fenster$')
 # ZIP von aussen oeffnen
 sh('input keyevent HOME'); sh(f'am start -n {PKG}/.MainActivity -a android.intent.action.VIEW -t application/zip -d content://{PKG}.dateien/int/Download/test.zip'); see('31 Dateien', 40); shot('von_aussen')
 is_(cnt(r'^test') == 1, 'ZIP nicht doppelt abgelegt')

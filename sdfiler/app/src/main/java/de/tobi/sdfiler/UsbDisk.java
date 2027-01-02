@@ -48,7 +48,7 @@ final class UsbDisk implements BlockDev {
             if (itf.getAlternateSetting() != 0) con.setInterface(itf);
             byte[] ml = new byte[1];
             int luns = con.controlTransfer(0xA1, 0xFE, 0, itf.getId(), ml, 1, 1000) == 1 ? (ml[0] & 15) + 1 : 1;
-            IOException last = new IOException("USB: keine Karte im Leser");
+            IOException last = new NoCard();
             for (int l = 0; l < luns && !ok; l++) {
                 lun = l;
                 try { start(); ok = true; } catch (IOException e) { last = e; }
@@ -63,7 +63,7 @@ final class UsbDisk implements BlockDev {
         for (int i = 0; i < 12; i++) {
             try { cmd(new byte[6], null, 0, 0, true); e = null; break; } catch (Sense s) {
                 e = s;
-                if (s.key == 2 && s.asc == 0x3A) throw new IOException("USB: keine Karte im Leser");
+                if (s.key == 2 && s.asc == 0x3A) throw new NoCard();
             }
             try { Thread.sleep(200); } catch (InterruptedException x) { throw new IOException(x); }
         }
@@ -76,6 +76,8 @@ final class UsbDisk implements BlockDev {
     }
 
     private static long be(byte[] b, int p) { return (b[p] & 255L) << 24 | (b[p + 1] & 255) << 16 | (b[p + 2] & 255) << 8 | (b[p + 3] & 255); }
+
+    static final class NoCard extends IOException { NoCard() { super("Im Kartenleser steckt keine SD-Karte."); } }
 
     private static final class Sense extends IOException {
         final int key, asc;
@@ -141,8 +143,14 @@ final class UsbDisk implements BlockDev {
             for (int i = 0; ; i++) {
                 try { cmd(c, b, off, n * block, op == 0x28); break; } catch (IOException e) {
                     // Karte gewechselt (Unit Attention) darf nie einfach weiterschreiben
-                    if (e instanceof Sense && ((Sense) e).key == 6) { dead = true; throw new IOException("Karte wurde gewechselt", e); }
-                    if (dead || i == 2 || (e instanceof Sense && ((Sense) e).key == 7)) throw e;
+                    int key = e instanceof Sense ? ((Sense) e).key : -1;
+                    if (key == 6 || (key == 2 && ((Sense) e).asc == 0x3A)) { dead = true; throw new IOException("Die SD-Karte wurde herausgezogen.", e); }
+                    if (dead || key == 7) throw e;
+                    if (i == 2) {
+                        // Antwortet der Leser gar nicht mehr, ist das gemerkte Wissen ueber die Karte nicht mehr sicher
+                        if (key < 0) dead = true;
+                        throw e;
+                    }
                 }
             }
             lba += n;
@@ -161,6 +169,15 @@ final class UsbDisk implements BlockDev {
     }
 
     @Override public boolean alive() { return !dead; }
+
+    @Override public boolean present() {
+        for (int i = 0; i < 2 && !dead; i++) {
+            try { cmd(new byte[6], null, 0, 0, true); return true; } catch (Sense s) {
+                if (s.key == 6 || (s.key == 2 && s.asc == 0x3A)) dead = true; else return true;
+            } catch (IOException e) { if (i == 1) dead = true; }
+        }
+        return false;
+    }
 
     @Override public void close() {
         if (dead && closed) return;
